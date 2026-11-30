@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { FileText, Search, Terminal, X } from "lucide-react";
+import { CalendarRange, FileText, Folder, Search, Tag, Terminal, X } from "lucide-react";
+import { hasFilters, matchesFilters, parseSearch } from "../lib/searchFilters";
 import { useStore } from "../store";
 import { duplicateNote } from "../lib/duplicateNote";
 import { trashNotes } from "../lib/undoDelete";
@@ -96,16 +97,21 @@ export default function CommandPalette({
 
   const matchCommands = (q: string) => commands.filter((c) => !q || c.label.toLowerCase().includes(q));
 
+  // Filtres (#tag, dossier:…, @semaine) mêlés au texte cherché.
+  const filters = parseSearch(commandMode ? "" : query);
+  const filtered = hasFilters(filters);
+  const searchText = filters.text;
+
   // Recherche plein texte (complète la recherche par titre)
   useEffect(() => {
-    if (commandMode || query.trim().length < 2) { setFtResults([]); return; }
+    if (commandMode || searchText.length < 2) { setFtResults([]); return; }
     const timer = setTimeout(() => {
-      invoke<{ id: string; title: string; folder: string | null; snippet: string }[]>("search_notes", { query })
+      invoke<{ id: string; title: string; folder: string | null; snippet: string }[]>("search_notes", { query: searchText })
         .then((r) => setFtResults(r))
         .catch(() => setFtResults([]));
     }, 250);
     return () => clearTimeout(timer);
-  }, [query, commandMode]);
+  }, [searchText, commandMode]);
 
   const entries: PaletteEntry[] = (() => {
     if (commandMode) return matchCommands(query.slice(1).trim().toLowerCase());
@@ -119,16 +125,25 @@ export default function CommandPalette({
       return [...recentNotes, ...others].slice(0, 8)
         .map((n) => ({ kind: "note" as const, id: n.id, title: n.title, folder: n.folder }));
     }
-    const q = query.toLowerCase();
+    const q = searchText.toLowerCase();
+    const byId = new Map(notes.map((n) => [n.id, n]));
+    const pass = (id: string) => { const n = byId.get(id); return !!n && matchesFilters(n, filters); };
+    // Filtres seuls : les notes concernées, les plus récemment modifiées d'abord.
+    if (!q) {
+      return notes.filter((n) => matchesFilters(n, filters))
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+        .slice(0, 40)
+        .map((n) => ({ kind: "note" as const, id: n.id, title: n.title, folder: n.folder }));
+    }
     const titleMatches = notes.filter((n) =>
-      n.title.toLowerCase().includes(q) || (n.folder ?? "").toLowerCase().includes(q)
-    ).slice(0, 8);
+      (n.title.toLowerCase().includes(q) || (n.folder ?? "").toLowerCase().includes(q)) && matchesFilters(n, filters)
+    ).slice(0, filtered ? 20 : 8);
     const titleIds = new Set(titleMatches.map((n) => n.id));
-    const contentMatches = ftResults.filter((r) => !titleIds.has(r.id)).slice(0, 6);
+    const contentMatches = ftResults.filter((r) => !titleIds.has(r.id) && pass(r.id)).slice(0, filtered ? 20 : 6);
     return [
       ...titleMatches.map((n) => ({ kind: "note" as const, id: n.id, title: n.title, folder: n.folder })),
       ...contentMatches.map((r) => ({ kind: "note" as const, id: r.id, title: r.title, folder: r.folder, snippet: r.snippet })),
-      ...matchCommands(q.trim()).slice(0, 4),
+      ...(filtered ? [] : matchCommands(q.trim()).slice(0, 4)),
     ];
   })();
 
@@ -177,6 +192,33 @@ export default function CommandPalette({
           )}
         </div>
 
+        {!commandMode && filtered && (
+          <div className="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b border-border text-[11px]" aria-label={t("Filtres")}>
+            {filters.tags.map((tag) => (
+              <span key={tag} className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-accent/10 text-accent"><Tag size={10} />{tag}</span>
+            ))}
+            {filters.folder && (
+              <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-accent/10 text-accent"><Folder size={10} />{filters.folder}</span>
+            )}
+            {filters.since && (
+              <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-accent/10 text-accent"><CalendarRange size={10} />{t("modifiées depuis le {date}", { date: new Date(`${filters.since}T00:00`).toLocaleDateString() })}</span>
+            )}
+          </div>
+        )}
+        {!commandMode && !query.trim() && (
+          <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2 text-[11px] text-muted">
+            <span>{t("Filtrer :")}</span>
+            {[["#tag", "#"], ["dossier:", "dossier:"], ["@semaine", "@semaine "], ["@mois", "@mois "]].map(([label, insert]) => (
+              <button
+                key={label}
+                onClick={() => { setQuery(insert); inputRef.current?.focus(); }}
+                className="px-1.5 py-0.5 rounded border border-border hover:border-accent/40 hover:text-primary font-mono"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         <div ref={listRef} className="max-h-80 overflow-y-auto">
           {!commandMode && !query.trim() && recentIds.length > 0 && (
             <div className="flex items-center gap-2 px-4 pt-2 pb-1">

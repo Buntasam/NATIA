@@ -676,7 +676,8 @@ pub(crate) fn build_notes_zip(db: &rusqlite::Connection, notes_dir: &std::path::
         let fp = notes_dir.join(format!("{}.html", id));
         let content = if fp.exists() {
             let raw = std::fs::read_to_string(&fp).map_err(|e| e.to_string())?;
-            maybe_dec(key, &raw)
+            // Images remises dans la page : chaque note de l'export se lit seule, hors de NATIA.
+            crate::images::inline_for_export(&maybe_dec(key, &raw), notes_dir, key)
         } else { String::new() };
         let safe_title = sanitize_name(&title_dec);
         let zip_path = match &folder {
@@ -697,7 +698,8 @@ pub(crate) fn build_notes_zip(db: &rusqlite::Connection, notes_dir: &std::path::
     // Fichiers joints, après metadata.json : `attachments/<id>` et leur index.
     let attachments = crate::attachments::load_attachments(db, key, None)?;
     let mut kept = Vec::new();
-    for a in attachments {
+    // Les images sont déjà dans les notes : à la restauration, elles sont de nouveau rangées à part.
+    for a in attachments.into_iter().filter(|a| !a.inline) {
         let Ok(bytes) = crate::attachments::read_attachment(notes_dir, key, &a.id) else { continue };
         zip.start_file(format!("{ATTACHMENTS_PREFIX}{}", a.id), options).map_err(|e| e.to_string())?;
         zip.write_all(&bytes).map_err(|e| e.to_string())?;
@@ -890,6 +892,8 @@ pub(crate) fn import_notes_in(
                 m.created_at.unwrap_or_else(|| now.clone()), m.updated_at.unwrap_or_else(|| now.clone()),
             ],
         ).map_err(|e| e.to_string())?;
+        // Images de la sauvegarde (remises dans les notes à l'export) : de nouveau rangées à part.
+        let content = crate::images::externalize(&tx, notes_dir, key, &id, &content)?.unwrap_or(content);
         std::fs::write(notes_dir.join(format!("{}.html", id)), maybe_enc(key, &content)).map_err(|e| e.to_string())?;
         save_version_inner(&tx, &id, &content, "Importé", &now, key, false).map_err(|e| e.to_string())?;
 
@@ -915,7 +919,7 @@ pub(crate) fn import_notes_in(
         if !note_exists || already { continue; }
         let Ok(f) = archive.by_name(&format!("{ATTACHMENTS_PREFIX}{}", a.id)) else { continue };
         let bytes = read_limited(f)?;
-        crate::attachments::store_attachment(&tx, notes_dir, key, &a.id, &a.note_id, &a.name, &bytes, &a.created_at)?;
+        crate::attachments::store_attachment(&tx, notes_dir, key, &a.id, &a.note_id, &a.name, &bytes, &a.created_at, a.inline)?;
     }
     tx.commit().map_err(|e| e.to_string())?;
     Ok(report)
@@ -954,7 +958,8 @@ pub fn export_note_to_path(note_id: String, path: String, state: State<AppState>
         std::fs::read_to_string(&file_path).map_err(|e| e.to_string())?
     } else { String::new() };
     let raw_content_dec = maybe_dec(&key, &raw_content);
-    let content = ammonia::clean(&raw_content_dec);
+    // Nettoyé, puis les images de la note remises dans la page.
+    let content = crate::images::inline_for_export(&ammonia::clean(&raw_content_dec), &state.notes_dir, &key);
     let title_esc = title.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let html = format!(
         "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>{t}</title>\n  <style>body{{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6}}</style>\n</head>\n<body>\n<h1>{t}</h1>\n{c}\n</body>\n</html>",
@@ -1231,9 +1236,17 @@ mod tests {
                 let tags: String = dst.db.query_row("SELECT tags FROM notes WHERE id=?1", [&id], |r| r.get(0)).unwrap();
                 assert_eq!(maybe_dec(&dst.key, &tags), r#"["perso","santé"]"#);
                 for keep in ["data-note-id=\"abc\"", "data-type=\"taskList\"", "data-checked=\"true\"", "type=\"checkbox\"",
-                             "data-due=\"2026-11-01\"", "class=\"language-rust\"", "data:image/png;base64", "background-color", "target=\"_blank\""] {
+                             "data-due=\"2026-11-01\"", "class=\"language-rust\"", "background-color", "target=\"_blank\""] {
                     assert!(content.contains(keep), "{:?} : « {} » perdu à l'import :\n{}", protection.map(|p| p.0), keep, content);
                 }
+                // L'image, remise dans la note à l'export, est de nouveau rangée à part (chiffrée)…
+                use base64::Engine;
+                let png = base64::engine::general_purpose::STANDARD.decode("iVBORw0KGgo=").unwrap();
+                let img = format!("{}{}", crate::images::URL_PREFIX, crate::images::image_id(&id, &png));
+                assert!(content.contains(&img) && !content.contains("data:image"), "image : {content}");
+                // … et revient intacte dans un export.
+                let exported = crate::images::inline_for_export(&content, &dst.dir, &dst.key);
+                assert!(exported.contains(r#"<img src="data:image/png;base64,iVBORw0KGgo=" alt="img">"#), "{exported}");
 
                 // Réimporter la même sauvegarde ne crée pas de doublon.
                 let again = import_notes_in(&dst.db, &dst.dir, &dst.key, unwrap_export(bytes, protection.map(|p| p.1)).unwrap()).unwrap();

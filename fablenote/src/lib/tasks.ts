@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { useStore } from "../store";
 import { callSaveNow } from "../components/CloseOverlay";
 import type { Note } from "../types";
+import { dueOf } from "./taskDates";
+import { nextDue, repeatOf } from "./taskRepeat";
 
 // Vue « Tâches » : les cases à cocher de toutes les notes (get_all_tasks, src-tauri/src/search.rs).
 
@@ -18,20 +20,57 @@ export interface TaskItem {
 
 export const getAllTasks = () => invoke<TaskItem[]>("get_all_tasks");
 
-/** Coche ou décoche la case n° `index` d'une note TipTap ; null si elle n'existe pas. */
-export function setTaskInHtml(html: string, index: number, checked: boolean): string | null {
-  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
-  const item = doc.body.querySelectorAll('li[data-type="taskItem"]')[index];
-  if (!item) return null;
+function setBox(item: Element, checked: boolean) {
   item.setAttribute("data-checked", checked ? "true" : "false");
   // La case elle-même : seulement la sienne, pas celles d'une sous-liste.
   const box = item.querySelector(":scope > label > input[type=checkbox]");
   if (box) { if (checked) box.setAttribute("checked", "checked"); else box.removeAttribute("checked"); }
+}
+
+/** Texte propre à une tâche (sans ses sous-tâches). */
+function ownText(item: Element): string {
+  const p = item.querySelector(":scope > div > p");
+  return p?.textContent ?? "";
+}
+
+/**
+ * Tâche récurrente cochée : ajoute juste après une copie non cochée, avec l'échéance
+ * suivante (le texte garde sa mise en forme ; les sous-tâches ne sont pas recopiées).
+ */
+function addNextOccurrence(item: Element, today: Date) {
+  const text = ownText(item);
+  const phrase = repeatOf(text);
+  const next = phrase && nextDue(phrase, dueOf(text), today);
+  if (!next) return;
+  const copy = item.cloneNode(true) as Element;
+  copy.querySelectorAll(":scope > div > :not(p:first-child)").forEach((el) => el.remove());
+  setBox(copy, false);
+  const p = copy.querySelector(":scope > div > p");
+  if (!p) return;
+  const walker = p.ownerDocument.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+  let replaced = false;
+  for (let n = walker.nextNode(); n && !replaced; n = walker.nextNode()) {
+    const value = n.nodeValue ?? "";
+    const updated = value.replace(/(📅\s?|@)\d{4}-\d{2}-\d{2}/u, (_m, prefix: string) => `${prefix}${next}`);
+    if (updated !== value) { n.nodeValue = updated; replaced = true; }
+  }
+  if (!replaced) p.append(p.ownerDocument.createTextNode(` 📅 ${next}`));
+  item.after(copy);
+}
+
+/** Coche ou décoche la case n° `index` d'une note TipTap ; null si elle n'existe pas. */
+export function setTaskInHtml(html: string, index: number, checked: boolean, today = new Date()): string | null {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const item = doc.body.querySelectorAll('li[data-type="taskItem"]')[index];
+  if (!item) return null;
+  const wasChecked = item.getAttribute("data-checked") === "true";
+  setBox(item, checked);
+  if (checked && !wasChecked) addNextOccurrence(item, today);
   return doc.body.innerHTML;
 }
 
 /** Attend la fin d'un enregistrement en cours (au plus 3 s). */
-async function waitSaved() {
+export async function waitSaved() {
   await new Promise((r) => setTimeout(r, 80));
   const start = Date.now();
   while (useStore.getState().isSaving && Date.now() - start < 3000) await new Promise((r) => setTimeout(r, 50));
@@ -58,6 +97,27 @@ async function rewriteNote(noteId: string, change: (html: string) => string | nu
     useStore.setState((s) => ({ notes: s.notes.map((n) => (n.id === note.id ? { ...n, updated_at: updated.updated_at } : n)) }));
   }
 }
+
+/** Change (ou retire, avec null) l'échéance de la case n° `index`, sans toucher à sa mise en forme. */
+export function setTaskDueInHtml(html: string, index: number, iso: string | null): string | null {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const item = doc.body.querySelectorAll('li[data-type="taskItem"]')[index];
+  const p = item?.querySelector(":scope > div > p");
+  if (!item || !p) return null;
+  const walker = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+  let done = false;
+  for (let n = walker.nextNode(); n && !done; n = walker.nextNode()) {
+    const value = n.nodeValue ?? "";
+    const updated = value.replace(/\s?(📅\s?|@)\d{4}-\d{2}-\d{2}/u, (_m, prefix: string) => (iso ? ` ${prefix}${iso}` : ""));
+    if (updated !== value) { n.nodeValue = updated; done = true; }
+  }
+  if (!done && iso) p.append(doc.createTextNode(` 📅 ${iso}`));
+  return doc.body.innerHTML;
+}
+
+/** Change l'échéance d'une tâche depuis la vue (glisser dans une colonne du tableau). */
+export const setTaskDue = (noteId: string, index: number, iso: string | null) =>
+  rewriteNote(noteId, (html) => setTaskDueInHtml(html, index, iso));
 
 /** Coche une tâche depuis la vue. */
 export const setTaskChecked = (noteId: string, index: number, checked: boolean) =>

@@ -1,26 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import DOMPurify from "dompurify";
-import { useEditor, EditorContent } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
-import Highlight from "@tiptap/extension-highlight";
-import Typography from "@tiptap/extension-typography";
-import Placeholder from "@tiptap/extension-placeholder";
-import TaskList from "@tiptap/extension-task-list";
-import TaskItem from "@tiptap/extension-task-item";
-import { Table } from "@tiptap/extension-table";
-import { TableRow } from "@tiptap/extension-table-row";
-import { TableHeader } from "@tiptap/extension-table-header";
-import { TableCell } from "@tiptap/extension-table-cell";
-import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import { createLowlight } from "lowlight";
-import { CODE_LANGUAGES } from "../lib/codeLanguages";
-import { PostIt } from "../extensions/PostIt";
-import { Wikilink } from "../extensions/Wikilink";
-import { Attachment } from "../extensions/Attachment";
-import { Reminder } from "../extensions/Reminder";
+import { useEditor, EditorContent, type Editor as TiptapEditor } from "@tiptap/react";
+import { CALLOUT_CSS } from "../lib/calloutCss";
+import { noteExtensions } from "./editor/extensions";
 import {
   BrainCircuit,
   Check,
@@ -48,7 +30,7 @@ import Tip from "./Tooltip";
 import { registerSaveNow } from "./CloseOverlay";
 import { markdownToHtml } from "../lib/markdown";
 import { useStore, isNewNoteTitle } from "../store";
-import { imageToDataUrl } from "../lib/imageToDataUrl";
+import { NOTE_RELOAD_EVENT, imageSrcFor, inlineImages } from "../lib/images";
 import { invoke } from "@tauri-apps/api/core";
 import { tr, trError, useLocale, useT } from "../i18n";
 import { attachFiles } from "../lib/attachments";
@@ -68,7 +50,6 @@ import { drag } from "./sidebar/dragState";
 
 const OUTLINE_KEY = "natia_outline_open";
 const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
-const lowlight = createLowlight(CODE_LANGUAGES);
 
 const AUTOSAVE_DELAY = 1500;
 
@@ -117,10 +98,31 @@ export default function Editor() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const shownIdRef = useRef<string | null>(null);
   const pendingIdRef = useRef<string | null>(null);
+  /** L'éditeur, pour les écouteurs déclarés avant sa création. */
+  const editorRef = useRef<TiptapEditor | null>(null);
   const [copied, setCopied] = useState(false);
   const [dropError, setDropError] = useState("");
   const [showShare, setShowShare] = useState(false);
-  // Commande « Sommaire » de la palette.
+  // Note ouverte réécrite sur le disque (images rangées à part) : l'éditeur reprend ce contenu.
+  useEffect(() => {
+    const onReload = async (e: Event) => {
+      const ids = (e as CustomEvent<string[]>).detail ?? [];
+      const current = useStore.getState().activeNote;
+      if (!current || !ids.includes(current.id)) return;
+      try {
+        const note = await invoke<{ content: string }>("get_note", { id: current.id });
+        if (useStore.getState().activeNote?.id !== current.id) return;
+        lastSavedContent.current = note.content;
+        useStore.getState().setActiveNoteContent(note.content);
+        editorRef.current?.commands.setContent(note.content, { emitUpdate: false });
+      } catch (err) {
+        console.error("Rechargement de la note :", err);
+      }
+    };
+    window.addEventListener(NOTE_RELOAD_EVENT, onReload);
+    return () => window.removeEventListener(NOTE_RELOAD_EVENT, onReload);
+  }, []);
+  // Commande « Partager la note » de la palette.
   useEffect(() => {
     const toggle = () => setShowOutline((s) => !s);
     window.addEventListener(OUTLINE_EVENT, toggle);
@@ -192,6 +194,9 @@ export default function Editor() {
   useEffect(() => { notesRef.current = notes; }, [notes]);
 
   const editor = useEditor({
+    // TipTap 3 ne redessine plus à chaque frappe par défaut : la barre d'outils et la barre de
+    // mise en forme lisent editor.isActive() au rendu, il faut garder l'ancien comportement.
+    shouldRerenderOnTransaction: true,
     editorProps: {
       handleDrop: (view, event) => {
         // Note glissée depuis la barre latérale → lien [[…]] à l'endroit du dépôt.
@@ -222,7 +227,7 @@ export default function Editor() {
         const images = files.filter((f) => f.type.startsWith("image/"));
         const others = files.filter((f) => !f.type.startsWith("image/"));
         images.forEach((file) => {
-          imageToDataUrl(file).then((src) => {
+          imageSrcFor(file, useStore.getState().activeNote?.id).then((src) => {
             const node = view.state.schema.nodes.image.create({ src });
             view.dispatch(view.state.tr.insert(Math.min(at, view.state.doc.content.size), node));
           }).catch((err) => console.error("Image :", err));
@@ -252,7 +257,7 @@ export default function Editor() {
           if (item.type.startsWith("image/")) {
             const file = item.getAsFile();
             if (!file) continue;
-            imageToDataUrl(file).then((src) => {
+            imageSrcFor(file, useStore.getState().activeNote?.id).then((src) => {
               const node = view.state.schema.nodes.image.create({ src });
               view.dispatch(view.state.tr.replaceSelectionWith(node));
             }).catch((err) => console.error("Image :", err));
@@ -262,28 +267,7 @@ export default function Editor() {
         return false;
       },
     },
-    extensions: [
-      StarterKit.configure({ codeBlock: false }),
-      Underline,
-      Highlight.configure({ multicolor: true }),
-      Typography,
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Placeholder.configure({
-        placeholder: () => tr("Commence à écrire… ou tape / pour insérer un élément"),
-      }),
-      Table.configure({ resizable: true }),
-      TableRow,
-      TableHeader,
-      TableCell,
-      Image.configure({ inline: false, allowBase64: true }),
-      Link.configure({ openOnClick: false, HTMLAttributes: { class: "note-link" } }),
-      CodeBlockLowlight.configure({ lowlight }),
-      PostIt,
-      Wikilink,
-      Reminder,
-      Attachment,
-    ],
+    extensions: noteExtensions(),
     content: "",
     onUpdate: ({ editor }) => {
       if (!activeNote) return;
@@ -308,6 +292,7 @@ export default function Editor() {
       }, delay);
     },
   });
+  editorRef.current = editor;
 
   // ─── Slash command detection ───────────────────────────────────────────────
 
@@ -439,7 +424,8 @@ export default function Editor() {
     const saved = switched ? getPosition(id) : undefined;
     if (switched) { shownIdRef.current = null; pendingIdRef.current = id; }
     if (activeNote.content !== lastSavedContent.current) {
-      editor.commands.setContent(activeNote.content || "");
+      // TipTap 3 : sans emitUpdate: false, charger une note déclencherait un enregistrement.
+      editor.commands.setContent(activeNote.content || "", { emitUpdate: false });
       lastSavedContent.current = activeNote.content;
     }
     if (switched) {
@@ -572,20 +558,22 @@ ${htmlToMarkdown(editor.getHTML())}`, title, "md").catch((e) => console.error("E
 ${editor.getText()}`, title, "txt").catch((e) => console.error("Export :", e));
   };
 
-  const exportHtml = () => {
+  const exportHtml = async () => {
     if (!editor || !activeNote) return;
     setShowMoreMenu(false);
     const title = escapeHtml(localTitle || activeNote.title);
+    // Images remises dans la page : le fichier se lit seul, hors de NATIA.
+    const body = await inlineImages(editor.getHTML());
     const page = `<!DOCTYPE html>
 <html lang="${document.documentElement.lang || "fr"}">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6}img{max-width:100%}</style>
+<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6}img{max-width:100%}${CALLOUT_CSS}</style>
 </head>
 <body>
 <h1>${title}</h1>
-${editor.getHTML()}
+${body}
 </body>
 </html>
 `;
@@ -655,7 +643,7 @@ ${editor.getHTML()}
 
     const note = await createNote();
     await updateNote(note.id, title, html, [], note.folder);
-    if (editor) editor.commands.setContent(html);
+    if (editor) editor.commands.setContent(html, { emitUpdate: false });
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
@@ -1061,7 +1049,7 @@ ${editor.getHTML()}
         <TemplatesPanel
           onClose={() => setShowTemplates(false)}
           onApply={(content, title) => {
-            if (editor) editor.commands.setContent(content);
+            if (editor) editor.commands.setContent(content, { emitUpdate: false });
             if (title !== tr("Note vide")) {
               setLocalTitle(title);
               if (activeNote) renameNote(activeNote.id, title);

@@ -205,6 +205,33 @@ body,
 .ProseMirror ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
 .ProseMirror li { margin-bottom: 0.25rem; }
 
+/* ─── Encadrés (extensions/Callout.ts) ───────────────────────────────────────── */
+.ProseMirror .callout {
+  --callout: #3b82f6;
+  position: relative;
+  margin: 0.9rem 0;
+  padding: 0.55rem 0.9rem 0.55rem 2.6rem;
+  border-left: 4px solid var(--callout);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--callout) 10%, transparent);
+}
+.ProseMirror .callout[data-callout="tip"] { --callout: #16a34a; }
+.ProseMirror .callout[data-callout="warning"] { --callout: #d97706; }
+.ProseMirror .callout[data-callout="danger"] { --callout: #dc2626; }
+.ProseMirror .callout-icon {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.55rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+}
+.ProseMirror .callout-icon:hover { background: color-mix(in srgb, var(--callout) 20%, transparent); }
+.ProseMirror .callout-content > :first-child { margin-top: 0; }
+.ProseMirror .callout-content > :last-child { margin-bottom: 0; }
+
 .ProseMirror blockquote {
   border-left: 3px solid var(--color-accent);
   padding-left: 1rem;
@@ -587,6 +614,10 @@ body,
   #natia-print ul, #natia-print ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
   #natia-print li { margin-bottom: 0.25rem; color: #1a1814; }
   #natia-print blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: #645c52; font-style: italic; margin: 0.75rem 0; }
+  #natia-print .callout { border-left: 4px solid #3b82f6; background: #eef4ff; border-radius: 6px; padding: 0.5rem 0.9rem; margin: 0.75rem 0; }
+  #natia-print .callout[data-callout="tip"] { border-color: #16a34a; background: #edf8f0; }
+  #natia-print .callout[data-callout="warning"] { border-color: #d97706; background: #fdf4e7; }
+  #natia-print .callout[data-callout="danger"] { border-color: #dc2626; background: #fdeeee; }
   #natia-print code { background: #f0ede8; padding: 0.1em 0.4em; border-radius: 3px; font-size: 0.875em; font-family: monospace; }
   #natia-print pre { background: #f0ede8; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
   #natia-print pre code { background: none; padding: 0; }

@@ -1,0 +1,140 @@
+import { useRef, useState } from "react";
+import { CalendarClock, CheckSquare, Repeat, Square } from "lucide-react";
+import type { TaskItem } from "../../lib/tasks";
+import { dueOf, dueStatus, isoDate, withoutDue } from "../../lib/taskDates";
+import { repeatOf, withoutRepeat } from "../../lib/taskRepeat";
+import { useT } from "../../i18n";
+
+// Vue « Tableau » des tâches : une colonne par échéance, plus « Faites ».
+// Glisser une carte dans une colonne change son échéance (ou la coche).
+
+export type Column = "overdue" | "today" | "upcoming" | "none" | "done";
+const COLUMNS: Column[] = ["overdue", "today", "upcoming", "none", "done"];
+/** Au-delà, la colonne « Faites » n'affiche que les premières. */
+const MAX_DONE = 60;
+
+export function columnOf(x: TaskItem, now = new Date()): Column {
+  if (x.checked) return "done";
+  const s = dueStatus(dueOf(x.text), now);
+  return s === "week" || s === "later" ? "upcoming" : s;
+}
+
+/** Ce que fait le dépôt d'une carte dans une colonne. */
+export function dropAction(x: TaskItem, to: Column, now = new Date()):
+  | { kind: "check"; checked: boolean; due?: string | null }
+  | { kind: "due"; due: string | null }
+  | null {
+  const from = columnOf(x, now);
+  if (from === to || to === "overdue") return null;
+  const today = isoDate(now);
+  const tomorrow = isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const due = dueOf(x.text);
+  const target = to === "today" ? today
+    : to === "upcoming" ? (due && due > today ? due : tomorrow)
+    : to === "none" ? null
+    : undefined;
+  if (to === "done") return { kind: "check", checked: true };
+  if (from === "done") return { kind: "check", checked: false, due: target };
+  return { kind: "due", due: target ?? null };
+}
+
+export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
+  tasks: TaskItem[];
+  onToggle: (x: TaskItem) => void;
+  onDrop: (x: TaskItem, to: Column) => void;
+  onOpen: (noteId: string) => void;
+  dueLabel: (iso: string) => string;
+}) {
+  const t = useT();
+  const dragged = useRef<TaskItem | null>(null);
+  const [over, setOver] = useState<Column | null>(null);
+
+  const TITLES: Record<Column, string> = {
+    overdue: t("En retard"), today: t("Aujourd'hui"), upcoming: t("À venir"), none: t("Sans échéance"), done: t("Faites"),
+  };
+  const ACCENT: Record<Column, string> = {
+    overdue: "text-red-500", today: "text-amber-600", upcoming: "text-accent", none: "text-muted", done: "text-green-600",
+  };
+
+  const byColumn = new Map<Column, TaskItem[]>(COLUMNS.map((c) => [c, []]));
+  for (const x of tasks) byColumn.get(columnOf(x))!.push(x);
+  for (const c of ["overdue", "today", "upcoming"] as Column[]) {
+    byColumn.get(c)!.sort((a, b) => (dueOf(a.text) ?? "").localeCompare(dueOf(b.text) ?? ""));
+  }
+
+  return (
+    <div className="flex-1 min-h-0 overflow-x-auto p-3">
+      <div className="flex gap-2 h-full min-w-max">
+        {COLUMNS.map((col) => {
+          const items = byColumn.get(col)!;
+          const shown = col === "done" ? items.slice(0, MAX_DONE) : items;
+          const canDrop = col !== "overdue";
+          return (
+            <section
+              key={col}
+              aria-label={TITLES[col]}
+              onDragOver={(e) => { if (canDrop && dragged.current) { e.preventDefault(); setOver(col); } }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setOver(null);
+                const x = dragged.current;
+                dragged.current = null;
+                if (x && canDrop) onDrop(x, col);
+              }}
+              className={`w-56 shrink-0 flex flex-col rounded-lg border transition-colors ${
+                over === col ? "border-accent/60 bg-accent/5" : "border-border bg-base/40"
+              }`}
+            >
+              <p className={`px-3 py-2 text-xs font-semibold ${ACCENT[col]}`}>
+                {TITLES[col]} <span className="font-normal text-muted">({items.length})</span>
+              </p>
+              <div className="flex-1 overflow-y-auto px-2 pb-2 flex flex-col gap-1.5">
+                {shown.map((x) => {
+                  const due = dueOf(x.text);
+                  const repeat = repeatOf(x.text);
+                  return (
+                    <div
+                      key={`${x.note_id}:${x.index}`}
+                      draggable
+                      onDragStart={(e) => { dragged.current = x; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", x.text); }}
+                      onDragEnd={() => { dragged.current = null; setOver(null); }}
+                      className="group px-2 py-1.5 rounded-md bg-panel border border-border shadow-sm cursor-grab active:cursor-grabbing"
+                    >
+                      <div className="flex items-start gap-1.5">
+                        <button
+                          role="checkbox"
+                          aria-checked={x.checked}
+                          onClick={() => onToggle(x)}
+                          className={`mt-0.5 shrink-0 ${x.checked ? "text-accent" : "text-muted hover:text-primary"}`}
+                        >
+                          {x.checked ? <CheckSquare size={13} /> : <Square size={13} />}
+                        </button>
+                        <span className={`text-xs leading-snug break-words min-w-0 ${x.checked ? "text-muted line-through" : "text-primary"}`}>
+                          {withoutRepeat(withoutDue(x.text))}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1 pl-5 text-[10px] text-muted min-w-0">
+                        {due && <span className="flex items-center gap-0.5 shrink-0"><CalendarClock size={9} />{dueLabel(due)}</span>}
+                        {repeat && <span className="flex items-center gap-0.5 shrink-0" title={repeat}><Repeat size={9} /></span>}
+                        <button onClick={() => onOpen(x.note_id)} className="truncate hover:text-accent text-left min-w-0">
+                          {x.note_title || t("Sans titre")}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {items.length > shown.length && (
+                  <p className="text-[10px] text-muted text-center py-1">{t("… et {n} autres", { n: items.length - shown.length })}</p>
+                )}
+                {items.length === 0 && canDrop && (
+                  <p className="text-[10px] text-muted/70 text-center py-3">{t("Glissez une tâche ici")}</p>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

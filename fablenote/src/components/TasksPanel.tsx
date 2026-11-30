@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, CheckSquare, FileText, Loader2, Plus, Search, Square, X } from "lucide-react";
+import { CalendarClock, CheckSquare, FileText, Loader2, Plus, Repeat, Search, Square, X } from "lucide-react";
 import { useStore } from "../store";
-import { TaskItem, addTask, ensureTasksNote, getAllTasks, setTaskChecked } from "../lib/tasks";
+import { TaskItem, addTask, ensureTasksNote, getAllTasks, setTaskChecked, setTaskDue } from "../lib/tasks";
+import { Column, TaskBoard, dropAction } from "./tasks/TaskBoard";
 import { ensureDailyNote } from "../lib/dailyNote";
-import { DueStatus, dueOf, dueStatus, resolveDueShortcut, setDue, withoutDue } from "../lib/taskDates";
+import { DueStatus, dueOf, dueStatus, setDue, withoutDue } from "../lib/taskDates";
+import { repeatOf, resolveTaskShortcuts, withoutRepeat } from "../lib/taskRepeat";
 import { trError, useLocale, useT } from "../i18n";
 import { fold } from "../lib/related";
 
 type Filter = "todo" | "done" | "all";
-type GroupBy = "note" | "due";
+type GroupBy = "note" | "due" | "board";
 
 /** Où va une tâche créée depuis la vue : la note « Tâches », la note du jour ou une note choisie. */
 const DEST_KEY = "natia_tasks_dest";
@@ -35,7 +37,10 @@ export default function TasksPanel() {
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [groupBy, setGroupBy] = useState<GroupBy>(() => {
-    try { return localStorage.getItem(GROUP_KEY) === "due" ? "due" : "note"; } catch { return "note"; }
+    try {
+      const g = localStorage.getItem(GROUP_KEY);
+      return g === "due" || g === "board" ? g : "note";
+    } catch { return "note"; }
   });
   const chooseGroup = (g: GroupBy) => { setGroupBy(g); try { localStorage.setItem(GROUP_KEY, g); } catch { /* stockage indisponible */ } };
 
@@ -61,7 +66,7 @@ export default function TasksPanel() {
   const destValue = dest === INBOX || dest === DAILY || destNotes.some((n) => n.id === dest) ? dest : INBOX;
 
   const create = async () => {
-    let text = resolveDueShortcut(newText.trim());
+    let text = resolveTaskShortcuts(newText.trim());
     if (!text || adding) return;
     if (newDue) text = setDue(text, newDue);
     setAdding(true); setError("");
@@ -82,10 +87,11 @@ export default function TasksPanel() {
 
   const shown = useMemo(() => {
     const q = fold(query.trim());
+    // Le tableau a sa propre colonne « Faites » : il montre toutes les tâches.
     return (tasks ?? []).filter((x) =>
-      (filter === "all" || (filter === "done") === x.checked) &&
+      (groupBy === "board" || filter === "all" || (filter === "done") === x.checked) &&
       (!q || fold(x.text).includes(q) || fold(x.note_title).includes(q)));
-  }, [tasks, filter, query]);
+  }, [tasks, filter, query, groupBy]);
 
   // Par note (dans l'ordre des notes), ou par échéance (en retard d'abord, puis par date).
   const groups = useMemo(() => {
@@ -107,8 +113,30 @@ export default function TasksPanel() {
     setError("");
     const flip = (v: boolean) => setTasks((all) => all?.map((y) => (y.note_id === x.note_id && y.index === x.index ? { ...y, checked: v } : y)) ?? null);
     flip(!x.checked);
-    try { await setTaskChecked(x.note_id, x.index, !x.checked); }
+    try {
+      await setTaskChecked(x.note_id, x.index, !x.checked);
+      // Tâche récurrente cochée : la suivante vient d'être ajoutée dans la note.
+      if (!x.checked && repeatOf(x.text)) await reload();
+    }
     catch (e) { flip(x.checked); setError(trError(e)); }
+  };
+
+  /** Carte déposée dans une colonne du tableau. */
+  const dropOn = async (x: TaskItem, to: Column) => {
+    const action = dropAction(x, to);
+    if (!action) return;
+    setError("");
+    try {
+      if (action.kind === "check") {
+        await setTaskChecked(x.note_id, x.index, action.checked);
+        if (action.due !== undefined) await setTaskDue(x.note_id, x.index, action.due);
+      } else {
+        await setTaskDue(x.note_id, x.index, action.due);
+      }
+    } catch (e) {
+      setError(trError(e));
+    }
+    await reload();
   };
 
   const open = (noteId: string) => { selectNote(noteId); toggleTasks(); };
@@ -147,7 +175,7 @@ export default function TasksPanel() {
           {x.checked ? <CheckSquare size={15} /> : <Square size={15} />}
         </button>
         <span className="flex-1 min-w-0">
-          <span className={`text-sm leading-snug ${x.checked ? "text-muted line-through" : "text-primary"}`}>{withoutDue(x.text)}</span>
+          <span className={`text-sm leading-snug ${x.checked ? "text-muted line-through" : "text-primary"}`}>{withoutRepeat(withoutDue(x.text))}</span>
           {groupBy === "due" && (
             <button
               onClick={(e) => { e.preventDefault(); open(x.note_id); }}
@@ -157,6 +185,11 @@ export default function TasksPanel() {
             </button>
           )}
         </span>
+        {repeatOf(x.text) && (
+          <span className="shrink-0 mt-0.5 flex items-center gap-1 px-1.5 py-px rounded border border-border text-[10px] text-muted" title={t("Tâche récurrente")}>
+            <Repeat size={10} />{repeatOf(x.text)}
+          </span>
+        )}
         {due && (
           <span className={`shrink-0 mt-0.5 flex items-center gap-1 px-1.5 py-px rounded border text-[10px] ${x.checked ? "text-muted border-border" : DUE_COLOR[status]}`}>
             <CalendarClock size={10} />{dueLabel(due)}
@@ -169,11 +202,11 @@ export default function TasksPanel() {
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t("Tâches")}>
       <div className="fixed inset-0 bg-black/40" onClick={toggleTasks} />
-      <div className="relative z-10 w-[660px] max-w-[94vw] h-[75vh] bg-panel border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden">
+      <div className={`relative z-10 ${groupBy === "board" ? "w-[1220px]" : "w-[660px]"} max-w-[96vw] h-[80vh] bg-panel border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden`}>
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
           <CheckSquare size={15} className="text-accent" />
           <span className="text-sm font-semibold text-primary">{t("Tâches")}</span>
-          <div className="flex items-center gap-1 ml-3">
+          <div className={`flex items-center gap-1 ml-3 ${groupBy === "board" ? "invisible" : ""}`}>
             {tab("todo", t("À faire ({n})", { n: todo }))}
             {tab("done", t("Faites ({n})", { n: done }))}
             {tab("all", t("Toutes"))}
@@ -188,7 +221,7 @@ export default function TasksPanel() {
             value={newText}
             onChange={(e) => setNewText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); create(); } }}
-            placeholder={t("Nouvelle tâche… (@demain, @vendredi, @15/11)")}
+            placeholder={t("Nouvelle tâche… (@demain, @15/11, @chaque lundi)")}
             aria-label={t("Nouvelle tâche")}
             disabled={adding}
             className="flex-1 min-w-0 bg-transparent text-sm text-primary placeholder-muted outline-none"
@@ -231,18 +264,21 @@ export default function TasksPanel() {
             className="flex-1 bg-transparent text-sm text-primary placeholder-muted outline-none"
           />
           <div className="flex items-center gap-0.5 text-[11px]" role="group" aria-label={t("Regrouper")}>
-            {(["note", "due"] as GroupBy[]).map((g) => (
+            {(["note", "due", "board"] as GroupBy[]).map((g) => (
               <button
                 key={g}
                 onClick={() => chooseGroup(g)}
                 className={`px-2 py-0.5 rounded ${groupBy === g ? "bg-hover text-primary" : "text-muted hover:text-primary"}`}
               >
-                {g === "note" ? t("Par note") : t("Par échéance")}
+                {g === "note" ? t("Par note") : g === "due" ? t("Par échéance") : t("Tableau")}
               </button>
             ))}
           </div>
         </div>
         {error && <p className="px-4 pt-2 text-xs text-red-500">{error}</p>}
+        {groupBy === "board" && tasks !== null ? (
+          <TaskBoard tasks={shown} onToggle={toggle} onDrop={dropOn} onOpen={open} dueLabel={dueLabel} />
+        ) : (
         <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
           {tasks === null && <Loader2 size={16} className="animate-spin text-muted mx-auto mt-8" />}
           {tasks !== null && groups.length === 0 && (
@@ -273,6 +309,7 @@ export default function TasksPanel() {
             </section>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

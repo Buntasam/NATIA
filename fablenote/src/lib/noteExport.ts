@@ -40,6 +40,9 @@ export function htmlToMarkdown(html: string, opts: MarkdownOptions = {}): string
     }
     if (el.hasAttribute("data-wikilink")) return `[[${el.getAttribute("data-note-title") || el.textContent}]]`;
     const children = Array.from(el.childNodes).map(nodeToMd).join("");
+    // Encadré : callout Obsidian « > [!info] ».
+    if (el.hasAttribute("data-callout")) return `> [!${el.getAttribute("data-callout") || "info"}]
+${quote(children)}`;
     switch (el.tagName) {
       case "H1": return `# ${children}\n\n`;
       case "H2": return `## ${children}\n\n`;
@@ -72,7 +75,8 @@ export function htmlToMarkdown(html: string, opts: MarkdownOptions = {}): string
       case "IMG": {
         const src = el.getAttribute("src") ?? "";
         const alt = el.getAttribute("alt") ?? "";
-        if (src.startsWith("data:")) {
+        // Image dans la note (data:) ou rangée à part (http://natiaimg.localhost/…) : fichier à côté.
+        if (src.startsWith("data:") || src.startsWith("http://natiaimg.localhost/")) {
           const path = opts.image?.(src, alt);
           return path ? `![${alt}](${encodeURI(path)})\n\n` : "";
         }

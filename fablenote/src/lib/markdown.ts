@@ -1,3 +1,4 @@
+import { calloutType } from "../extensions/Callout";
 // ─── Markdown → HTML (léger, sans dépendance) ────────────────────────────────
 
 export function inlineMd(text: string): string {
@@ -33,6 +34,20 @@ export function markdownToHtml(md: string): string {
     if (line.startsWith("### ")) { result.push(`<h3>${inlineMd(line.slice(4))}</h3>`); i++; continue; }
     if (line.startsWith("#### ")) { result.push(`<h4>${inlineMd(line.slice(5))}</h4>`); i++; continue; }
     if (line.startsWith("---")) { result.push("<hr>"); i++; continue; }
+
+    // Callout Obsidian : « > [!info] Titre » puis des lignes « > … ».
+    const callout = line.match(/^>\s*\[!(\w+)\][+-]?\s*(.*)$/);
+    if (callout) {
+      const body: string[] = callout[2] ? [`<p><strong>${inlineMd(callout[2])}</strong></p>`] : [];
+      i++;
+      while (i < lines.length && lines[i].startsWith(">")) {
+        const text = lines[i].replace(/^>\s?/, "");
+        if (text.trim()) body.push(`<p>${inlineMd(text)}</p>`);
+        i++;
+      }
+      result.push(`<div data-callout="${calloutType(callout[1])}">${body.join("") || "<p></p>"}</div>`);
+      continue;
+    }
 
     if (line.startsWith("> ")) {
       result.push(`<blockquote><p>${inlineMd(line.slice(2))}</p></blockquote>`);

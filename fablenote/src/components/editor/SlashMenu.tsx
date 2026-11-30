@@ -13,7 +13,12 @@ import {
   Quote,
   StickyNote,
   Table as TableIcon,
+  Info,
+  Lightbulb,
+  TriangleAlert,
+  OctagonAlert,
 } from "lucide-react";
+import type { CalloutType } from "../../extensions/Callout";
 import { msg, tr, useT } from "../../i18n";
 import React from "react";
 
@@ -66,6 +71,15 @@ const SLASH_ITEMS: SlashItem[] = [
     keywords: ["citation", "quote", "blockquote"],
     apply: (e) => e?.chain().focus().toggleBlockquote().run(),
   },
+  ...([
+    ["info", msg("Encadré info"), msg("Bloc bleu pour une information"), <Info size={14} />, ["info", "note", "encadre", "callout"]],
+    ["tip", msg("Encadré astuce"), msg("Bloc vert pour un conseil"), <Lightbulb size={14} />, ["astuce", "tip", "conseil", "encadre", "callout"]],
+    ["warning", msg("Encadré attention"), msg("Bloc orange pour une mise en garde"), <TriangleAlert size={14} />, ["attention", "warning", "avertissement", "encadre", "callout"]],
+    ["danger", msg("Encadré danger"), msg("Bloc rouge pour un point critique"), <OctagonAlert size={14} />, ["danger", "erreur", "important", "encadre", "callout"]],
+  ] as [CalloutType, string, string, React.ReactNode, string[]][]).map(([type, label, desc, icon, keywords]): SlashItem => ({
+    id: `callout-${type}`, label, desc, icon, keywords,
+    apply: (e) => e?.chain().focus().setCallout(type).run(),
+  })),
   {
     id: "code", label: msg("Bloc de code"), desc: msg("Code avec coloration syntaxique"), icon: <Code size={14} />,
     keywords: ["code", "bloc"],

@@ -6,6 +6,7 @@ use tauri::Manager;
 
 mod ai;
 mod attachments;
+mod images;
 mod capture;
 mod backup;
 mod crypto;
@@ -234,6 +235,12 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(capture::plugin())
+        // Images des notes (images.rs), déchiffrées à la demande : http://natiaimg.localhost/<id>.
+        .register_asynchronous_uri_scheme_protocol(images::SCHEME, |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            let path = request.uri().path().to_string();
+            std::thread::spawn(move || responder.respond(images::serve(&app, &path)));
+        })
         .setup(|app| {
             // Copies déchiffrées laissées par une fermeture brutale.
             attachments::clear_open_copies();
@@ -321,6 +328,11 @@ pub fn run() {
             llm::llm_download_model,
             llm::llm_cancel_download,
             llm::llm_delete_model,
+            images::add_image,
+            images::migrate_inline_images,
+            images::image_extensions,
+            llm::llm_add_custom_models,
+            llm::llm_remove_custom_model,
             llm::llm_chat,
             llm::llm_stream,
             llm::llm_stop,

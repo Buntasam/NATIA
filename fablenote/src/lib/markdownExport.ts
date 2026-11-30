@@ -34,7 +34,11 @@ export function frontMatter(note: Pick<NoteMetadata, "tags" | "created_at" | "up
 }
 
 /** Fichiers d'une note : le .md, ses images et ses fichiers joints. */
-export function noteEntries(note: Note, used: Map<string, Set<string>>, untitled: string): Entry[] {
+export function noteEntries(
+  note: Note, used: Map<string, Set<string>>, untitled: string,
+  /** Extension (« .webp ») des images rangées à part, par identifiant. */
+  imageExt: Record<string, string> = {},
+): Entry[] {
   const folder = (note.folder ?? "").split("/").filter(Boolean).map((p) => fileName(p, "_")).join("/");
   const inFolder = (sub: string) => {
     const key = `${folder}/${sub}`.toLowerCase();
@@ -49,6 +53,14 @@ export function noteEntries(note: Note, used: Map<string, Set<string>>, untitled
 
   const body = htmlToMarkdown(note.content, {
     image: (src) => {
+      // Image rangée à part : recopiée depuis son fichier (déchiffré par md_export.rs).
+      const stored = src.match(/^http:\/\/natiaimg\.localhost\/([0-9a-f-]{36})$/);
+      if (stored) {
+        imageN += 1;
+        const name = uniqueName(`${base}-${imageN}`, imageExt[stored[1]] ?? ".png", inFolder("_images"));
+        extra.push({ path: `${prefix}_images/${name}`, attachment_id: stored[1] });
+        return `_images/${name}`;
+      }
       const m = src.match(/^data:([^;,]+);base64,(.*)$/s);
       if (!m) return null;
       imageN += 1;
@@ -79,7 +91,9 @@ export async function exportAllMarkdown(
   for (let i = 0; i < notes.length; i++) {
     onProgress(i, notes.length);
     const note = await invoke<Note>("get_note", { id: notes[i].id });
-    await invoke("write_markdown_files", { entries: noteEntries(note, used, untitled) });
+    const ids = [...new Set(note.content.match(/(?<=http:\/\/natiaimg\.localhost\/)[0-9a-f-]{36}/g) ?? [])];
+    const imageExt = ids.length ? await invoke<Record<string, string>>("image_extensions", { ids }) : {};
+    await invoke("write_markdown_files", { entries: noteEntries(note, used, untitled, imageExt) });
   }
   onProgress(notes.length, notes.length);
   return target;

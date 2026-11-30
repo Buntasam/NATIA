@@ -7,12 +7,13 @@ const FLAGS: Record<Lang, string> = { fr: flagFr, en: flagEn };
 
 /**
  * Langue des prompts envoyés à l'IA. `compact` : deux petits drapeaux (panneau IA) ;
- * sinon, avec l'option « Comme l'interface » (Paramètres → Prompts).
+ * sinon, deux boutons avec le nom de la langue (Paramètres → Prompts). Tant qu'aucune
+ * langue n'est choisie, les prompts suivent celle de l'interface.
  */
 export default function PromptLangPicker({ compact = false }: { compact?: boolean }) {
   const t = useT();
   const lang = usePromptLang();
-  const { choice, setChoice } = usePromptLangChoice();
+  const { setChoice } = usePromptLangChoice();
 
   if (compact) {
     return (
@@ -40,11 +41,8 @@ export default function PromptLangPicker({ compact = false }: { compact?: boolea
 
   return (
     <div role="radiogroup" aria-label={t("Langue des prompts")} className="flex flex-wrap gap-1.5">
-      <button role="radio" aria-checked={choice === null} onClick={() => setChoice(null)} className={option(choice === null)}>
-        {t("Comme l'interface")}
-      </button>
       {LANGUAGES.map((l) => (
-        <button key={l.code} role="radio" aria-checked={choice === l.code} onClick={() => setChoice(l.code)} className={option(choice === l.code)}>
+        <button key={l.code} role="radio" aria-checked={lang === l.code} onClick={() => setChoice(l.code)} className={option(lang === l.code)}>
           <img src={FLAGS[l.code]} alt="" width={24} height={16} className="rounded-[2px] shadow-sm" />
           {l.label}
         </button>

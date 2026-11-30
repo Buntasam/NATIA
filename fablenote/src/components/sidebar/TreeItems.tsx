@@ -6,7 +6,9 @@ import { locale, useT } from "../../i18n";
 import React from "react";
 import { drag } from "./dragState";
 import { TreeFolder } from "../../lib/noteTree";
-import { ROW_ATTR, clearSelection, selectRange, setAnchor, toggleSelected, useSelection } from "./selection";
+import { ROW_ATTR, clearSelection, selectRange, setAnchor, targetsFor, toggleSelected, useSelection } from "./selection";
+import { ROW, focusRow, handleNavKey, menuEventFor } from "./keyboard";
+import { trashNotes } from "../../lib/undoDelete";
 
 // Éléments de l'arbre de la barre latérale.
 
@@ -107,7 +109,7 @@ export function FolderNode({
           setIsDragging(true);
         }}
         onDragEnd={() => { drag.current = null; setIsDragging(false); }}
-        className={`group flex items-center gap-1.5 px-2 py-1 rounded-lg cursor-grab active:cursor-grabbing transition-colors select-none ${
+        className={`group flex items-center gap-1.5 px-2 py-1 rounded-lg cursor-grab active:cursor-grabbing transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
           isDragOver
             ? "bg-accent/15 ring-1 ring-accent/40"
             : isDragging
@@ -116,6 +118,23 @@ export function FolderNode({
         }`}
         style={{ paddingLeft: `${8 + pl}px` }}
         onClick={() => onToggle(folder.path)}
+        {...{ [ROW]: `folder:${folder.path}` }}
+        tabIndex={-1}
+        role="treeitem"
+        aria-expanded={isOpen}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return; // touche sur un bouton de la ligne
+          if (handleNavKey(e)) return;
+          const el = e.currentTarget;
+          if (e.key === "ArrowRight") { e.preventDefault(); if (!isOpen) onToggle(folder.path); else focusRow(el, 1); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); if (isOpen) onToggle(folder.path); }
+          else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(folder.path); }
+          else if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+            e.preventDefault();
+            const m = menuEventFor(el);
+            onFolderMenu(m, { kind: "folder", path: folder.path, x: m.clientX, y: m.clientY });
+          }
+        }}
         onContextMenu={(e) => onFolderMenu(e, { kind: "folder", path: folder.path, x: e.clientX, y: e.clientY })}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -235,8 +254,40 @@ export function NoteItem({
   return (
     <div
       draggable
-      {...{ [ROW_ATTR]: note.id }}
+      {...{ [ROW_ATTR]: note.id, [ROW]: `note:${note.id}` }}
       aria-selected={selected || undefined}
+      aria-current={active || undefined}
+      role="treeitem"
+      // Seule la note ouverte est atteinte par Tab ; les flèches passent aux autres.
+      tabIndex={active ? 0 : -1}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return; // touche sur un bouton de la ligne
+        const el = e.currentTarget;
+        // Maj+flèche : étend la sélection à la note atteinte.
+        if (e.shiftKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          e.preventDefault();
+          if (!useSelection.getState().anchor) setAnchor(note.id);
+          const next = focusRow(el, e.key === "ArrowDown" ? 1 : -1);
+          const id = next?.getAttribute(ROW_ATTR);
+          if (id) selectRange(id);
+          return;
+        }
+        if (handleNavKey(e)) return;
+        if (e.key === "Enter") { e.preventDefault(); clearSelection(); setAnchor(note.id); onSelect(); }
+        else if (e.key === " ") { e.preventDefault(); toggleSelected(note.id); }
+        else if (e.key === "Delete") {
+          e.preventDefault();
+          const ids = targetsFor(note.id);
+          // Le focus passe à la ligne suivante avant que celle-ci disparaisse.
+          focusRow(el, 1) === el && focusRow(el, -1);
+          clearSelection();
+          trashNotes(ids).catch((err) => console.error(err));
+        } else if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+          e.preventDefault();
+          if (!useSelection.getState().ids.has(note.id)) clearSelection();
+          onMenu(menuEventFor(el));
+        }
+      }}
       onDragStart={(e) => {
         drag.current = { type: "note", id: note.id };
         e.dataTransfer.setData("text/plain", `note:${note.id}`);
@@ -256,7 +307,7 @@ export function NoteItem({
         if (!useSelection.getState().ids.has(note.id)) clearSelection();
         onMenu(e);
       }}
-      className={`group px-3 py-2 rounded-lg cursor-grab active:cursor-grabbing mb-0.5 transition-colors select-none ${
+      className={`group px-3 py-2 rounded-lg cursor-grab active:cursor-grabbing mb-0.5 transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
         selected
           ? "bg-accent/15 ring-1 ring-inset ring-accent/40 text-primary"
           : active ? "bg-active text-primary" : "text-secondary hover:bg-hover hover:text-primary"

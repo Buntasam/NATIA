@@ -11,7 +11,19 @@ export const UPDATED_FROM_KEY = "natia_updated_from";
 
 export const RELEASES: Release[] = [
   {
-    version: "6.4.1",
+    version: "6.5.0",
+    items: [
+      msg("Tâches récurrentes (@chaque lundi) et vue Tableau des tâches, à glisser d'une colonne à l'autre."),
+      msg("Encadrés colorés (info, astuce, attention, danger), compatibles avec Obsidian."),
+      msg("Filtres dans la palette : #tag, dossier:…, @semaine, @mois."),
+      msg("IA : proposer des tags et extraire les tâches de la note ouverte."),
+      msg("Barre latérale au clavier (Ctrl+Shift+E, flèches, Entrée, Suppr)."),
+      msg("Images rangées à part, chiffrées : notes plus légères, texte des images cherchable."),
+      msg("Mes modèles : ajoutez vos propres modèles .gguf à l'IA intégrée."),
+    ],
+  },
+  {
+    version: "6.4.2",
     items: [
       msg("Capture rapide (Ctrl+Alt+N, depuis n'importe quelle application) : une note ou une tâche en deux secondes."),
       msg("Échéances des tâches (@demain, @vendredi, date) : rappel Windows le jour J, vue « Par échéance », calendrier."),

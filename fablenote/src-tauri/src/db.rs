@@ -108,6 +108,8 @@ pub(crate) fn init_db(db: &Connection) -> SqlResult<()> {
     let _ = db.execute("ALTER TABLE note_versions ADD COLUMN session_start TEXT", []);
     // Texte d'un fichier joint (PDF…) pour la recherche ; NULL = pas encore lu, '' = rien à lire.
     let _ = db.execute("ALTER TABLE attachments ADD COLUMN text TEXT", []);
+    // Image d'une note (images.rs) : cachée des « Fichiers liés ».
+    let _ = db.execute("ALTER TABLE attachments ADD COLUMN inline INTEGER NOT NULL DEFAULT 0", []);
     Ok(())
 }
 

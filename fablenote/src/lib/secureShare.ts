@@ -1,3 +1,4 @@
+import { CALLOUT_CSS } from "./calloutCss";
 import DOMPurify from "dompurify";
 import { tr } from "../i18n";
 
@@ -80,6 +81,7 @@ export async function buildProtectedHtml(title: string, html: string, password: 
 body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6}
 img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid var(--line);padding:4px 8px}
 pre{background:rgba(127,127,127,.12);padding:12px;border-radius:8px;overflow:auto}
+${CALLOUT_CSS}
 #gate{max-width:360px;margin:15vh auto;text-align:center}
 #gate p{color:var(--muted);font-size:14px}
 #gate input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font-size:15px}

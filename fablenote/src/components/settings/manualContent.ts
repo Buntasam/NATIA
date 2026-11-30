@@ -66,6 +66,13 @@ export const MANUAL: ManualChapter[] = [
             "Clic droit → **Dupliquer** : copie de la note (contenu, tags, dossier), ouverte aussitôt. Les fichiers joints restent ceux de la note d'origine.",
             "Glisser une note de la barre latérale dans une autre note y insère un lien `[[…]]`.",
           ] },
+          { p: "**Au clavier** : `Ctrl+Shift+E` place le curseur dans la barre latérale. Puis `↑` `↓` (`Début`, `Fin`) pour passer d'une note ou d'un dossier à l'autre, `Entrée` pour ouvrir, `→` / `←` pour déplier ou replier un dossier, `Espace` pour sélectionner, `Maj+↑↓` pour étendre la sélection, `Suppr` pour mettre à la corbeille, `Maj+F10` pour le menu." },
+        ],
+      },
+      {
+        title: "Couleur d'accent",
+        blocks: [
+          { p: "Paramètres → Apparence → **Couleur d'accent** : la couleur des boutons, liens, citations, cases à cocher et de la sélection. « Celle du thème » (le premier rond) revient à la couleur prévue par le thème choisi." },
         ],
       },
       {
@@ -88,7 +95,9 @@ export const MANUAL: ManualChapter[] = [
         title: "Mise en forme",
         blocks: [
           { p: "La barre d'outils au-dessus de la note propose : titres, gras, italique, souligné, barré, surlignage, couleurs, listes, cases à cocher, citations, blocs de code, liens, images et tableaux." },
+          { p: "**Sélectionnez du texte** : une petite barre apparaît juste au-dessus, avec gras, italique, souligné, barré, surligné, code, lien et titres H1 à H3. Elle marche aussi en mode focus, sans barre d'outils. Le nombre de mots sélectionnés s'affiche en bas de la note." },
           { p: "Le Markdown fonctionne aussi en tapant : `# ` pour un titre, `- ` pour une liste, `[ ] ` pour une case à cocher, `**texte**` pour du gras. Tapez `/` pour ouvrir le menu d'insertion." },
+          { p: "**Encadrés** : `/` puis « Encadré » (info bleu, astuce vert, attention orange, danger rouge) encadre le paragraphe. Cliquez sur l'icône de l'encadré pour changer sa couleur. Ils deviennent des callouts Obsidian (`> [!info]`) à l'export Markdown, et inversement à l'import." },
           { tip: "Les images collées ou insérées sont réduites automatiquement (1600 px au maximum) pour que la base reste légère." },
         ],
       },
@@ -165,6 +174,7 @@ export const MANUAL: ManualChapter[] = [
             "**Palette** `Ctrl+P` : tapez quelques lettres du titre ou du contenu, puis `Entrée`. Les commandes qui correspondent s'affichent sous les notes (thème, corbeille, verrouillage, synchroniser, partager…) ; `Ctrl+Shift+P` (ou `>`) n'affiche que les commandes.",
             "**Onglets** : chaque note ouverte prend un onglet au-dessus de l'éditeur. `Ctrl+Tab` / `Ctrl+Shift+Tab` pour passer de l'un à l'autre, `Ctrl+1…9` pour aller à un onglet, `Ctrl+W` ou clic du milieu pour fermer ; glissez un onglet pour le déplacer. Paramètres → Apparence pour les masquer.",
             "**Recherche globale** `Ctrl+Shift+F` : cherche dans les titres, le contenu et le texte des PDF joints, sans tenir compte des majuscules ni des accents.",
+            "**Filtres** dans la palette `Ctrl+P`, mêlés au texte cherché : `#tag`, `dossier:Travail` (sous-dossiers compris, `dossier:\"Mes projets\"` avec des espaces), `@aujourdhui`, `@hier`, `@semaine`, `@mois`, `@annee` ou `@15j` (modifiées depuis). Exemple : `budget #client @mois`. Les filtres seuls listent les notes concernées, les plus récentes d'abord.",
             "`Alt+←` / `Alt+→` : note précédente / suivante.",
             "**Sommaire** `Ctrl+Shift+O` (ou l'icône de liste à côté du titre) : les titres de la note, à gauche ; un clic y amène, le titre de la section en cours est surligné.",
             "Une note rouverte reprend **là où vous l'aviez laissée** (défilement et curseur).",
@@ -189,6 +199,8 @@ export const MANUAL: ManualChapter[] = [
             "**Note du jour** `Ctrl+D` (ou le calendrier à côté de « Nouvelle note ») : ouvre la note d'aujourd'hui, titrée par la date (« 2026-11-10 ») et rangée dans le dossier **Journal**. Elle est créée la première fois.",
             "**Tâches** `Ctrl+Shift+T` (ou l'icône de liste cochée en haut de la barre latérale) : toutes les cases à cocher de toutes vos notes, regroupées par note. Filtrez **À faire** / **Faites**, cherchez, cochez directement, ou cliquez sur le nom d'une note pour l'ouvrir. Pour **créer une tâche**, tapez-la dans le champ du haut puis `Entrée` : elle va dans la note « Tâches » (créée au besoin), la note du jour ou la note choisie à côté.",
             "**Échéance** : écrivez `@demain`, `@vendredi`, `@15/11` dans la tâche (ou choisissez une date à côté) ; elle devient « 📅 2026-11-15 ». Dans une note, écrivez directement `📅 2026-11-15` ou `@2026-11-15`. **Par échéance** regroupe les tâches en retard, du jour, de la semaine ; le calendrier les montre (point vert) et une notification Windows rappelle celles du jour.",
+            "**Tâches récurrentes** : `@chaque lundi`, `@tous les jours`, `@toutes les 2 semaines`, `@chaque mois`, `@chaque année` (ou `@every monday`…) deviennent « 🔁 chaque lundi » avec une première échéance. En cochant la tâche (dans la vue ou dans la note), la suivante est ajoutée juste en dessous avec sa nouvelle date.",
+            "**Tableau** : colonnes En retard, Aujourd'hui, À venir, Sans échéance et Faites. Glissez une tâche dans une colonne pour changer son échéance (ou la cocher en la mettant dans « Faites »).",
           ] },
         ],
       },
@@ -214,6 +226,7 @@ export const MANUAL: ManualChapter[] = [
             ["Ctrl+Alt+N", "Capture rapide (depuis n'importe où)"],
             ["Ctrl+Shift+T", "Tâches"],
             ["Ctrl+Shift+O", "Sommaire de la note"],
+            ["Ctrl+Shift+E", "Aller dans la barre latérale"],
             ["Ctrl+P", "Palette (notes et commandes)"],
             ["Ctrl+Shift+P", "Commandes"],
             ["Ctrl+Tab", "Onglet suivant"],
@@ -282,6 +295,22 @@ export const MANUAL: ManualChapter[] = [
             ["Mistral 7B", "4,4 Go", "Carte graphique de 6 Go ou plus"],
             ["Gemma 3 12B", "7,3 Go", "Carte graphique de 10 Go ou plus"],
           ] } },
+        ],
+      },
+      {
+        title: "Ajouter vos propres modèles",
+        blocks: [
+          { steps: [
+            "Téléchargez un modèle au format **.gguf**, par exemple sur Hugging Face (lien « Trouver des modèles sur Hugging Face » dans les paramètres). Prenez une version « Instruct » ou « Chat », de préférence quantifiée en **Q4_K_M**.",
+            "Paramètres → Intelligence artificielle → **Mes modèles** → **Ajouter des modèles (.gguf)…** : choisissez un ou plusieurs fichiers.",
+            "Cliquez sur **Utiliser**, ou choisissez-le dans la liste des modèles du panneau IA.",
+          ] },
+          { list: [
+            "Le fichier n'est pas copié : NATIA retient son emplacement. S'il est déplacé, ajoutez-le à nouveau.",
+            "**Retirer** l'enlève de la liste sans supprimer le fichier.",
+            "Choisissez un modèle plus petit que la mémoire de votre carte graphique (ou que la moitié de votre RAM), sinon il sera lent ou ne démarrera pas.",
+          ] },
+          { tip: "Ces modèles ne sont pas vérifiés par NATIA : prenez-les chez des auteurs connus (ggml-org, bartowski, unsloth, lmstudio-community…)." },
         ],
       },
       {
@@ -438,6 +467,7 @@ export const MANUAL: ManualChapter[] = [
           { list: [
             "**Corriger** : orthographe et grammaire, avec les changements surlignés avant d'appliquer.",
             "**Résumer**, **Renommer** (donne un titre à la note), **Trier toutes les notes** (propose un dossier pour chaque note).",
+            "**Proposer des tags** (de préférence parmi vos tags existants) et **Extraire les tâches** (les actions écrites dans le texte, avec leur échéance) : cochez ce que vous gardez, puis ajoutez-le à la note.",
             "**Traduire**, **Formaliser** (reformule en email), **Continuer** le texte.",
           ] },
         ],
@@ -461,6 +491,7 @@ export const MANUAL: ManualChapter[] = [
           { p: "Le texte des **PDF** (et des fichiers texte) joints est lu par NATIA : la recherche trouve la note qui contient le fichier, avec un extrait « 📎 nom du fichier »." },
           { p: "Les **images** (photo d'un tableau, capture d'écran) et les **PDF scannés** sont lus par l'OCR intégré à Windows : leur texte est cherchable aussi, sans rien télécharger. Les langues reconnues sont celles installées dans Windows (Paramètres → Heure et langue)." },
           { p: "Les fichiers sont rangés avec vos notes, chiffrés si un mot de passe est actif, et inclus dans les exports, sauvegardes et la synchronisation. Supprimer définitivement une note supprime ses fichiers." },
+          { p: "Les **images** collées ou glissées dans une note sont rangées de la même façon (chiffrées, à part du texte) sans apparaître dans « Fichiers liés » : la note reste légère et leur texte est cherchable. Les exports (HTML, Markdown, partage, sauvegarde) les remettent dans la page." },
         ],
       },
       {

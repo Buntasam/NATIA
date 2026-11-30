@@ -28,6 +28,9 @@ pub struct Attachment {
     pub name: String,
     pub size: u64,
     pub created_at: String,
+    /// Image d'une note (images.rs), affichée dans la note et cachée des « Fichiers liés ».
+    #[serde(default)]
+    pub inline: bool,
 }
 
 #[derive(Serialize, Debug)]
@@ -59,29 +62,29 @@ pub fn clear_open_copies() {
     let _ = std::fs::remove_dir_all(open_dir());
 }
 
-fn row_to_attachment(key: &Key, id: String, note_id: String, name: String, size: i64, created_at: String) -> Attachment {
-    Attachment { id, note_id, name: maybe_dec(key, &name), size: size.max(0) as u64, created_at }
+fn row_to_attachment(key: &Key, id: String, note_id: String, name: String, size: i64, created_at: String, inline: bool) -> Attachment {
+    Attachment { id, note_id, name: maybe_dec(key, &name), size: size.max(0) as u64, created_at, inline }
 }
 
 pub(crate) fn load_attachments(db: &Connection, key: &Key, note_id: Option<&str>) -> Result<Vec<Attachment>, String> {
-    let sql = "SELECT id, note_id, name, size, created_at FROM attachments WHERE (?1 IS NULL OR note_id=?1) ORDER BY created_at DESC";
+    let sql = "SELECT id, note_id, name, size, created_at, inline FROM attachments WHERE (?1 IS NULL OR note_id=?1) ORDER BY created_at DESC";
     let mut stmt = db.prepare(sql).map_err(|e| e.to_string())?;
-    let rows = stmt.query_map([note_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)))
+    let rows = stmt.query_map([note_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get::<_, i64>(5)? != 0)))
         .map_err(|e| e.to_string())?;
-    rows.map(|r| r.map(|(a, b, c, d, e)| row_to_attachment(key, a, b, c, d, e)).map_err(|e| e.to_string())).collect()
+    rows.map(|r| r.map(|(a, b, c, d, e, f)| row_to_attachment(key, a, b, c, d, e, f)).map_err(|e| e.to_string())).collect()
 }
 
 /// Enregistre un fichier joint ; `bytes` est le contenu en clair.
 pub(crate) fn store_attachment(
     db: &Connection, notes_dir: &Path, key: &Key,
-    id: &str, note_id: &str, name: &str, bytes: &[u8], created_at: &str,
+    id: &str, note_id: &str, name: &str, bytes: &[u8], created_at: &str, inline: bool,
 ) -> Result<(), String> {
     let dir = attachments_dir(notes_dir);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     std::fs::write(dir.join(id), maybe_enc_bytes(key, bytes)).map_err(|e| e.to_string())?;
     db.execute(
-        "INSERT INTO attachments (id, note_id, name, size, created_at) VALUES (?1,?2,?3,?4,?5)",
-        params![id, note_id, maybe_enc(key, name), bytes.len() as i64, created_at],
+        "INSERT INTO attachments (id, note_id, name, size, created_at, inline) VALUES (?1,?2,?3,?4,?5,?6)",
+        params![id, note_id, maybe_enc(key, name), bytes.len() as i64, created_at, inline as i64],
     ).map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -227,9 +230,9 @@ fn add_one(db: &Connection, state: &AppState, key: &Key, note_id: &str, name: St
     }
     let a = Attachment {
         id: Uuid::new_v4().to_string(), note_id: note_id.to_string(), name,
-        size: bytes.len() as u64, created_at: Utc::now().to_rfc3339(),
+        size: bytes.len() as u64, created_at: Utc::now().to_rfc3339(), inline: false,
     };
-    store_attachment(db, &state.notes_dir, key, &a.id, &a.note_id, &a.name, bytes, &a.created_at)?;
+    store_attachment(db, &state.notes_dir, key, &a.id, &a.note_id, &a.name, bytes, &a.created_at, false)?;
     Ok(a)
 }
 
@@ -285,7 +288,8 @@ pub fn list_attachments(note_id: Option<String>, state: State<AppState>) -> Resu
     crate::require_unlocked(&state)?;
     let key = key_of(&state)?;
     let db = state.db.lock().map_err(|e| e.to_string())?;
-    let list = load_attachments(&db, &key, note_id.as_deref())?;
+    // Les images des notes s'affichent dans la note : pas dans « Fichiers liés ».
+    let list: Vec<Attachment> = load_attachments(&db, &key, note_id.as_deref())?.into_iter().filter(|a| !a.inline).collect();
     Ok(list.into_iter().map(|a| {
         let note: Option<(String, Option<String>)> = db
             .query_row("SELECT title, deleted_at FROM notes WHERE id=?1", [&a.note_id], |r| Ok((r.get(0)?, r.get(1)?)))
@@ -350,7 +354,7 @@ mod tests {
         let key: Key = Some([7u8; 32]);
         let note = Uuid::new_v4().to_string();
         let id = Uuid::new_v4().to_string();
-        store_attachment(&db, &notes_dir, &key, &id, &note, "devis.pdf", b"%PDF contenu", "2026-10-23T10:00:00Z").unwrap();
+        store_attachment(&db, &notes_dir, &key, &id, &note, "devis.pdf", b"%PDF contenu", "2026-10-23T10:00:00Z", false).unwrap();
 
         let on_disk = std::fs::read(file_path(&notes_dir, &id)).unwrap();
         assert!(!on_disk.windows(7).any(|w| w == b"contenu"), "le contenu n'est pas en clair sur le disque");
@@ -381,7 +385,7 @@ mod tests {
         db.execute("INSERT INTO notes (id, title, tags, created_at, updated_at) VALUES (?1,'Devis','[]','t','t')", [&note]).unwrap();
         std::fs::write(src.join("notes").join(format!("{note}.html")), "<p>voir pièce jointe</p>").unwrap();
         let id = Uuid::new_v4().to_string();
-        store_attachment(&db, &src.join("notes"), &None, &id, &note, "devis.pdf", b"PDF", "t").unwrap();
+        store_attachment(&db, &src.join("notes"), &None, &id, &note, "devis.pdf", b"PDF", "t", false).unwrap();
 
         let zip = crate::notes::build_notes_zip(&db, &src.join("notes"), &None).unwrap();
         let fresh = Connection::open_in_memory().unwrap();
@@ -407,7 +411,7 @@ mod tests {
         let db = Connection::open_in_memory().unwrap();
         crate::db::init_db(&db).unwrap();
         let id = Uuid::new_v4().to_string();
-        store_attachment(&db, &notes_dir, &None, &id, &Uuid::new_v4().to_string(), "photo.jpg", b"JPEGDATA", "t").unwrap();
+        store_attachment(&db, &notes_dir, &None, &id, &Uuid::new_v4().to_string(), "photo.jpg", b"JPEGDATA", "t", false).unwrap();
         let key = [3u8; 32];
         crate::crypto::encrypt_all_data(&db, &notes_dir, &key).unwrap();
         assert!(crate::crypto::is_encrypted_bytes(&std::fs::read(file_path(&notes_dir, &id)).unwrap()));

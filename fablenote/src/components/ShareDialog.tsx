@@ -1,3 +1,4 @@
+import { inlineImages } from "../lib/images";
 import { useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
@@ -30,7 +31,8 @@ export default function ShareDialog({ title, html, onClose }: { title: string; h
     if (!path) return;
     setBusy(true);
     try {
-      const page = await buildProtectedHtml(title, html, pw, document.documentElement.lang || "fr");
+      // Images remises dans la page : la personne qui reçoit le fichier n'a pas NATIA.
+      const page = await buildProtectedHtml(title, await inlineImages(html), pw, document.documentElement.lang || "fr");
       await invoke("write_export_file", { path, content: page });
       setSavedTo(path);
     } catch (e) {

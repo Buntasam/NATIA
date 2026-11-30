@@ -12,6 +12,7 @@ import {
   Download,
   FileText,
   Languages,
+  ListChecks,
   Loader2,
   Mail,
   MessagesSquare,
@@ -33,6 +34,8 @@ import { buildMemoryContext } from "../lib/memoryContext";
 import { locale, msg, tr, trError, useT } from "../i18n";
 import { useStore } from "../store";
 import PromptLangPicker from "./PromptLangPicker";
+import { promptLang } from "../i18n/prompts";
+import { addTagsToNote, addTasksToNote, parseTags, parseTasks, tagsPrompt, tasksPrompt } from "../lib/noteAssist";
 import Tip from "./Tooltip";
 import { addAiLog } from "../debug/logger";
 import { AddKeyForm } from "./ai/AddKeyForm";
@@ -84,10 +87,19 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
   const [localModels, setLocalModels] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => {
     if (localProvider !== "local") return;
-    invoke<{ models: { id: string; name: string; installed: boolean }[] }>("llm_status")
-      .then((s) => setLocalModels(s.models.filter((m) => m.installed)))
+    invoke<{
+      models: { id: string; name: string; installed: boolean }[];
+      custom_models?: { id: string; name: string; available: boolean }[];
+    }>("llm_status")
+      .then((s) => setLocalModels([
+        ...s.models.filter((m) => m.installed),
+        // Modèles personnels (.gguf ajoutés dans les paramètres).
+        ...(s.custom_models ?? []).filter((m) => m.available),
+      ]))
       .catch(() => setLocalModels([]));
   }, [localProvider]);
+  /** Nom affiché du modèle intégré choisi (un modèle personnel a un identifiant illisible). */
+  const localModelName = localModels.find((m) => m.id === settings.local_model)?.name ?? settings.local_model;
   const chooseLocalModel = (id: string) => {
     const st = useStore.getState();
     st.saveSettings({ ...st.settings, local_model: id }).catch(() => {});
@@ -188,6 +200,61 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
       setError(t("Erreur : {e}", { e: msg }));
       logError("Résumer", msg);
     } finally { setIsRunning(false); setActiveOp(null); }
+  };
+
+  // Tags proposés / tâches extraites : choisis un par un avant d'être ajoutés à la note.
+  const [assist, setAssist] = useState<{ kind: "tags" | "tasks"; items: { text: string; on: boolean }[] } | null>(null);
+
+  // Propositions faites pour une autre note : on les oublie.
+  useEffect(() => { setAssist(null); }, [activeNote?.id]);
+
+  const runAssist = async (kind: "tags" | "tasks") => {
+    if (!activeNote || isRunning) return;
+    const label = kind === "tags" ? "Tags" : "Tâches";
+    setError(""); setResponse(""); setAppliedMsg(""); setResponseOp(null); setAssist(null);
+    setIsRunning(true); setActiveOp(label);
+    const text = getPlainText();
+    const allTags = [...new Set(useStore.getState().notes.flatMap((n) => n.tags))];
+    const message = kind === "tags" ? tagsPrompt(text, allTags, promptLang()) : tasksPrompt(text, promptLang());
+    const traceBase: TraceEntry = {
+      operation: label, model: activeModel(effectiveSettings, selectedModel), system: shadowPrompt,
+      user: message.slice(0, 600), response: "", elapsed: 0, status: "running", error: "",
+    };
+    setLastTrace(traceBase); startTimeRef.current = Date.now(); startTimer();
+    try {
+      const result = await doChat(shadowPrompt, message);
+      stopTimer();
+      setLastTrace({ ...traceBase, response: result.slice(0, 600), elapsed: Math.round((Date.now() - startTimeRef.current) / 100) / 10, status: "done" });
+      const items = kind === "tags" ? parseTags(result, allTags, activeNote.tags) : parseTasks(result);
+      if (items.length === 0) {
+        setAppliedMsg(kind === "tags" ? t("Aucun nouveau tag à proposer") : t("Aucune tâche trouvée dans la note"));
+        setTimeout(() => setAppliedMsg(""), 3000);
+      } else {
+        setAssist({ kind, items: items.map((text) => ({ text, on: true })) });
+      }
+    } catch (e: unknown) {
+      stopTimer();
+      const m = e instanceof Error ? e.message : trError(e);
+      setLastTrace({ ...traceBase, error: m, status: "error" });
+      setError(t("Erreur : {e}", { e: m }));
+      logError(label, m);
+    } finally { setIsRunning(false); setActiveOp(null); }
+  };
+
+  const applyAssist = async () => {
+    if (!assist || !activeNote) return;
+    const chosen = assist.items.filter((i) => i.on).map((i) => i.text);
+    try {
+      if (assist.kind === "tags") await addTagsToNote(activeNote.id, chosen);
+      else await addTasksToNote(activeNote.id, chosen);
+      setAssist(null);
+      setAppliedMsg(assist.kind === "tags"
+        ? t("✓ {n} tag(s) ajouté(s)", { n: chosen.length })
+        : t("✓ {n} tâche(s) ajoutée(s) à la fin de la note", { n: chosen.length }));
+      setTimeout(() => setAppliedMsg(""), 3000);
+    } catch (e) {
+      setError(t("Erreur : {e}", { e: trError(e) }));
+    }
   };
 
   const insertSummary = async () => {
@@ -824,7 +891,7 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
             : localProvider === "claude_cli" ? "Claude CLI" : localProvider === "local" ? t("IA intégrée") : "Ollama";
           const currentSub = isConnectionActive
             ? activeConn?.model || activeConn?.provider || ""
-            : localProvider === "claude_cli" ? "claude" : localProvider === "local" ? (settings.local_model || t("aucun modèle")) : selectedModel;
+            : localProvider === "claude_cli" ? "claude" : localProvider === "local" ? (localModelName || t("aucun modèle")) : selectedModel;
 
           const intensityIdx = Math.max(0, INTENSITY.findIndex((l) => l.key === (settings.prompt_intensity ?? "medium")));
           const intensityActive = INTENSITY[intensityIdx];
@@ -862,7 +929,7 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
                         <span className="w-2 h-2 rounded-full shrink-0 bg-green-500" />
                         <span className="flex-1 min-w-0">
                           <span className="block text-xs font-medium text-primary">{t("IA intégrée")}</span>
-                          <span className="block text-[10px] text-muted truncate">{t("sur ce PC")} · {settings.local_model || t("aucun modèle")}</span>
+                          <span className="block text-[10px] text-muted truncate">{t("sur ce PC")} · {localModelName || t("aucun modèle")}</span>
                         </span>
                         {!isConnectionActive && localProvider === "local" && <CheckCheck size={12} className="text-accent shrink-0" />}
                       </button>
@@ -1236,6 +1303,22 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
               />
               <OpButton
                 icon={<Tag size={14} />}
+                label={t("Proposer des tags")}
+                description={t("Choisissez lesquels ajouter à la note")}
+                active={activeOp === "Tags"}
+                loading={isRunning && activeOp === "Tags"}
+                onClick={() => runAssist("tags")}
+              />
+              <OpButton
+                icon={<ListChecks size={14} />}
+                label={t("Extraire les tâches")}
+                description={t("Les actions du texte, en cases à cocher à la fin de la note")}
+                active={activeOp === "Tâches"}
+                loading={isRunning && activeOp === "Tâches"}
+                onClick={() => runAssist("tasks")}
+              />
+              <OpButton
+                icon={<Tag size={14} />}
                 label={t("Renommer")}
                 description={t("Applique le titre automatiquement")}
                 active={activeOp === "Renommer"}
@@ -1364,6 +1447,48 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
                   </button>
                   <button
                     onClick={() => setSortProposals([])}
+                    className="px-3 text-xs py-1.5 rounded-lg bg-hover hover:bg-active text-muted hover:text-primary transition-colors"
+                  >✕</button>
+                </div>
+              </div>
+            )}
+
+            {/* Tags proposés / tâches extraites */}
+            {assist && (
+              <div className="flex flex-col gap-2">
+                <p className="text-xs text-muted">{assist.kind === "tags" ? t("Tags proposés") : t("Tâches trouvées")}</p>
+                <div className={assist.kind === "tags" ? "flex flex-wrap gap-1.5" : "flex flex-col gap-1 max-h-56 overflow-y-auto"}>
+                  {assist.items.map((item, i) => {
+                    const toggle = () => setAssist((a) => a && { ...a, items: a.items.map((x, j) => (j === i ? { ...x, on: !x.on } : x)) });
+                    return assist.kind === "tags" ? (
+                      <button
+                        key={i}
+                        onClick={toggle}
+                        aria-pressed={item.on}
+                        className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${item.on ? "bg-accent/15 border-accent/40 text-accent" : "bg-hover border-border text-muted line-through"}`}
+                      >
+                        #{item.text}
+                      </button>
+                    ) : (
+                      <label key={i} className="flex items-start gap-2 px-2 py-1 rounded-lg bg-hover text-xs text-secondary cursor-pointer">
+                        <input type="checkbox" checked={item.on} onChange={toggle} className="mt-0.5 accent-[var(--color-accent)]" />
+                        <span className={item.on ? "" : "line-through text-muted"}>{item.text}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={applyAssist}
+                    disabled={!assist.items.some((i) => i.on)}
+                    className="flex-1 text-xs py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-40 text-white transition-colors"
+                  >
+                    {assist.kind === "tags"
+                      ? t("Ajouter les tags ({n})", { n: assist.items.filter((i) => i.on).length })
+                      : t("Ajouter à la note ({n})", { n: assist.items.filter((i) => i.on).length })}
+                  </button>
+                  <button
+                    onClick={() => setAssist(null)}
                     className="px-3 text-xs py-1.5 rounded-lg bg-hover hover:bg-active text-muted hover:text-primary transition-colors"
                   >✕</button>
                 </div>

@@ -8,11 +8,11 @@ describe("nouveautés", () => {
     expect(compareVersions("6.2.6", "6.3.0")).toBe(-1);
   });
   it("montre les versions sautées, la plus récente d'abord", () => {
-    const list = releasesBetween("6.2.6", "6.4.1");
-    expect(list.map((r) => r.version)).toEqual(["6.4.1", "6.3.0"]);
+    const list = releasesBetween("6.2.6", "6.4.2");
+    expect(list.map((r) => r.version)).toEqual(["6.4.2", "6.3.0"]);
   });
   it("rien sans mise à jour, rien pour une version future", () => {
-    expect(releasesBetween("6.4.1", "6.4.1")).toEqual([]);
+    expect(releasesBetween("6.4.2", "6.4.2")).toEqual([]);
     expect(releasesBetween("6.2.6", "6.3.0").map((r) => r.version)).toEqual(["6.3.0"]);
   });
   it("la liste est rangée de la plus récente à la plus ancienne", () => {

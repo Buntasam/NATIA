@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Check, Cpu, Download, ExternalLink, Library, Loader2, ShieldCheck, Trash2, X } from "lucide-react";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
+import { AlertTriangle, Check, Cpu, Download, ExternalLink, FolderOpen, Library, Loader2, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { useStore } from "../../store";
 import { msg, trError, useLocale, useT } from "../../i18n";
 import { SettingsFormProps } from "./types";
@@ -12,9 +13,13 @@ import { SettingsFormProps } from "./types";
 
 interface ModelInfo { id: string; name: string; size: number; license: string; license_url: string; installed: boolean }
 interface Gpu { name: string; vram_mib: number }
+interface CustomModel { id: string; name: string; path: string; size: number; available: boolean }
+
+/** Modèles GGUF sur Hugging Face, les plus utilisés en ce moment. */
+const HF_GGUF_URL = "https://huggingface.co/models?library=gguf&sort=trending";
 interface LlmStatus {
   engine_installed: boolean; engine_version: string; engine_size: number;
-  models: ModelInfo[]; embed_model: ModelInfo; recommended: string; ram_gb: number; gpu: Gpu | null;
+  models: ModelInfo[]; embed_model: ModelInfo; custom_models: CustomModel[]; recommended: string; ram_gb: number; gpu: Gpu | null;
   running: string | null; downloading: boolean;
 }
 interface Progress { kind: "engine" | "model"; id: string; received: number; total: number }
@@ -85,6 +90,31 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
 
   const deleteModel = (id: string) => run(id, async () => {
     await invoke("llm_delete_model", { id });
+    setConfirmDelete(null);
+    if (form.local_model === id) set("local_model", "");
+  });
+
+  /** Choisit un ou plusieurs fichiers .gguf déjà téléchargés. */
+  const addCustom = () => run("custom", async () => {
+    const picked = await openDialog({
+      multiple: true,
+      title: t("Ajouter des modèles"),
+      filters: [{ name: t("Modèles GGUF"), extensions: ["gguf"] }],
+    });
+    const paths = Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
+    if (paths.length === 0) return;
+    const report = await invoke<{ added: number; errors: string[] }>("llm_add_custom_models", { paths });
+    const s = await refresh();
+    // Premier modèle ajouté sans autre modèle choisi : il devient celui de l'IA intégrée.
+    if (report.added > 0 && !form.local_model) {
+      const first = s.custom_models.find((m) => paths.includes(m.path));
+      if (first) await useModel(first.id);
+    }
+    if (report.errors.length) throw new Error([t("Non ajouté :"), ...report.errors].join("\n"));
+  });
+
+  const removeCustom = (id: string) => run(id, async () => {
+    await invoke("llm_remove_custom_model", { id });
     setConfirmDelete(null);
     if (form.local_model === id) set("local_model", "");
   });
@@ -195,6 +225,64 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
               );
             })}
           </div>
+          {/* Modèles personnels : fichiers .gguf téléchargés par l'utilisateur */}
+          <div className="flex flex-col gap-1.5 pt-1">
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-medium text-secondary flex-1">{t("Mes modèles")}</p>
+              <button onClick={() => openUrl(HF_GGUF_URL).catch(() => {})}
+                className="flex items-center gap-1 text-[11px] text-muted hover:text-accent transition-colors">
+                {t("Trouver des modèles sur Hugging Face")}<ExternalLink size={9} />
+              </button>
+            </div>
+            {status.custom_models.map((m) => {
+              const active = form.ai_provider === "local" && form.local_model === m.id;
+              return (
+                <div key={m.id} className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${active ? "bg-accent/10 border-accent/30" : "bg-hover border-border"}`}>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-primary flex items-center gap-1.5 flex-wrap">
+                      <span className="truncate">{m.name}</span>
+                      {active && <span className="text-[9px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-500 border border-green-500/25">{t("Utilisé")}</span>}
+                    </p>
+                    <p className="text-[10px] text-muted mt-0.5 truncate" title={m.path}>
+                      {m.available
+                        ? <>{gb(m.size)} · {m.path}</>
+                        : <span className="text-amber-500 inline-flex items-center gap-1"><AlertTriangle size={9} />{t("Fichier introuvable (déplacé ou supprimé ?)")} · {m.path}</span>}
+                    </p>
+                  </div>
+                  {busy === m.id ? (
+                    <Loader2 size={13} className="animate-spin text-accent shrink-0" />
+                  ) : (
+                    <div className="flex items-center gap-1 shrink-0">
+                      {!active && m.available && (
+                        <button onClick={() => useModel(m.id)} disabled={locked}
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg bg-accent/10 border border-accent/30 text-[11px] text-accent hover:bg-accent/20 transition-colors disabled:opacity-50">
+                          <Check size={10} />{t("Utiliser")}
+                        </button>
+                      )}
+                      <button
+                        onClick={() => (confirmDelete === m.id ? removeCustom(m.id) : setConfirmDelete(m.id))}
+                        disabled={locked}
+                        title={t("Retirer de la liste (le fichier reste sur le PC)")}
+                        className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] transition-colors disabled:opacity-50 ${confirmDelete === m.id ? "bg-red-400/15 text-red-400 border border-red-400/30" : "text-muted hover:text-red-400"}`}
+                      >
+                        <X size={10} />{confirmDelete === m.id && t("Retirer")}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <button onClick={addCustom} disabled={locked}
+              className="self-start flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover border border-dashed border-border text-[11px] text-secondary hover:text-primary hover:border-accent/40 transition-colors disabled:opacity-50">
+              {busy === "custom" ? <Loader2 size={11} className="animate-spin" /> : <Plus size={11} />}
+              <FolderOpen size={11} />
+              {t("Ajouter des modèles (.gguf)…")}
+            </button>
+            <p className="text-[10px] text-muted leading-relaxed">
+              {t("Prenez un fichier .gguf d'un modèle « Instruct » ou « Chat », de préférence en Q4_K_M, plus petit que la mémoire de la carte graphique (ou que la moitié de la RAM). Le fichier n'est pas copié : laissez-le où il est.")}
+            </p>
+          </div>
+
           <p className="text-[10px] text-muted">
             {t("Moteur llama.cpp {v} (licence MIT). Le premier message charge le modèle en mémoire : quelques secondes avec une carte graphique, jusqu'à une minute sans.", { v: status.engine_version })}
           </p>

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Editor } from "@tiptap/react";
-import { imageToDataUrl } from "../lib/imageToDataUrl";
+import { imageSrcFor } from "../lib/images";
 import {
   Bell,
   Bold,
@@ -213,7 +213,7 @@ export default function Toolbar({ editor }: { editor: Editor | null }) {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
-    imageToDataUrl(file)
+    imageSrcFor(file, useStore.getState().activeNote?.id)
       .then((src) => editor.chain().focus().setImage({ src }).run())
       .catch((err) => console.error("Image :", err));
   };

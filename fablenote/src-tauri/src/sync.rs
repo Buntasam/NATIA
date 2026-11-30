@@ -398,7 +398,7 @@ fn sync_attachments(db: &Connection, notes_dir: &Path, key: &Key, dir: &Path, fk
                 let bytes = decrypt_bytes(fkey, &raw)?;
                 // La note a pu ne pas encore arriver : on réessaiera à la prochaine synchro.
                 if db.query_row("SELECT 1 FROM notes WHERE id=?1", [&a.note_id], |_| Ok(())).is_err() { continue; }
-                crate::attachments::store_attachment(db, notes_dir, key, &a.id, &a.note_id, &a.name, &bytes, &a.created_at)?;
+                crate::attachments::store_attachment(db, notes_dir, key, &a.id, &a.note_id, &a.name, &bytes, &a.created_at, a.inline)?;
                 db.execute("INSERT OR IGNORE INTO sync_attachments(id) VALUES(?1)", [id]).map_err(|e| e.to_string())?;
             }
             (Some(_), Some(_), _) => {

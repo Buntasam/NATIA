@@ -3,7 +3,27 @@
 Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur la page
 [Releases](https://github.com/Buntasam/NATIA/releases).
 
-## [6.4.1] — 2026-11-30
+## [Non publié]
+
+### Nouveautés
+- **Mes modèles** (Paramètres → Intelligence artificielle) : ajouter à l'IA intégrée un ou plusieurs modèles `.gguf` déjà téléchargés, avec un lien vers Hugging Face pour en trouver. Ils se choisissent aussi dans le panneau IA.
+- **Tâches récurrentes** : `@chaque lundi`, `@tous les jours`, `@toutes les 2 semaines`, `@chaque mois`… En cochant la tâche (vue Tâches ou note), la suivante est ajoutée avec sa nouvelle échéance.
+- **Vue Tableau des tâches** : colonnes En retard / Aujourd'hui / À venir / Sans échéance / Faites ; glisser une tâche change son échéance ou la coche.
+- **Encadrés** (info, astuce, attention, danger) via `/` ; un clic sur l'icône change la couleur. Callouts Obsidian (`> [!note]`) à l'import et à l'export Markdown.
+- **Filtres dans la palette** (`Ctrl+P`) : `#tag`, `dossier:…`, `@aujourdhui`, `@semaine`, `@mois`, `@15j`…
+- **IA sur la note ouverte** : « Proposer des tags » et « Extraire les tâches », à valider avant d'ajouter.
+
+### Ergonomie
+- **Barre latérale au clavier** : `Ctrl+Shift+E`, flèches, `Entrée`, `Espace`, `Maj+↑↓`, `Suppr`, `Maj+F10`.
+- Langue des prompts : seulement Français / English (l'option « Comme l'interface » disparaît, c'est le choix par défaut).
+
+### Performances
+- **Images rangées à part** : les images des notes sont des fichiers chiffrés au lieu d'être écrites dans le texte. Notes, sauvegardes et synchronisation plus légères, texte des images cherchable (OCR). Les anciennes notes sont converties automatiquement ; les exports remettent les images dans la page.
+
+### Projet
+- Éditeur passé à **TipTap 3** (3.34.0). Un test vérifie que relire puis réécrire une note garde tout son contenu.
+
+## [6.4.2] — 2026-11-30
 
 ### Nouveautés
 - **Capture rapide** (`Ctrl+Alt+N`, depuis n'importe quelle application) : une petite fenêtre pour noter une idée ou une tâche, même NATIA réduite.
@@ -95,7 +115,7 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 ## Versions précédentes
 Voir la page [Releases](https://github.com/Buntasam/NATIA/releases).
 
-[6.4.1]: https://github.com/Buntasam/NATIA/releases/tag/v6.4.1
+[6.4.2]: https://github.com/Buntasam/NATIA/releases/tag/v6.4.2
 [6.3.0]: https://github.com/Buntasam/NATIA/releases/tag/v6.3.0
 [6.2.6]: https://github.com/Buntasam/NATIA/releases/tag/v6.2.6
 [6.2.5]: https://github.com/Buntasam/NATIA/releases/tag/v6.2.5

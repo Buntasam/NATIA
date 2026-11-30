@@ -263,6 +263,60 @@ fn tiptap_tasks(html: &str) -> String {
         .replace(UNCHECKED, "<li data-type=\"taskItem\" data-checked=\"false\">")
 }
 
+/// Type d'encadré de l'éditeur pour un callout Obsidian (`[!tip]`) ou une alerte GitHub (`[!CAUTION]`).
+pub(crate) fn callout_type(name: &str) -> &'static str {
+    match name.to_ascii_lowercase().as_str() {
+        "tip" | "hint" | "important" | "success" | "check" | "done" => "tip",
+        "warning" | "caution" | "attention" => "warning",
+        "danger" | "error" | "failure" | "fail" | "missing" | "bug" => "danger",
+        _ => "info",
+    }
+}
+
+/// Callouts Obsidian (`> [!note] Titre`) → encadrés de l'éditeur (`<div data-callout="info">`).
+/// pulldown-cmark les rend en `<blockquote>\n<p>[!note] …` : on remplace le bloc et sa fermeture.
+pub(crate) fn obsidian_callouts(html: &str) -> String {
+    const OPEN: &str = "<blockquote>\n<p>[!";
+    if !html.contains(OPEN) { return html.to_string(); }
+    let mut out = String::with_capacity(html.len());
+    // Pour chaque <blockquote> ouvert : est-ce un encadré ?
+    let mut stack: Vec<bool> = Vec::new();
+    let mut rest = html;
+    loop {
+        let next_open = rest.find("<blockquote>");
+        let next_close = rest.find("</blockquote>");
+        match (next_open, next_close) {
+            (Some(o), c) if c.map_or(true, |c| o < c) => {
+                out.push_str(&rest[..o]);
+                rest = &rest[o..];
+                let marker = rest.strip_prefix(OPEN).and_then(|after| {
+                    let end = after.find(']')?;
+                    let name = &after[..end];
+                    (!name.is_empty() && name.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '-')).then_some((name, end))
+                });
+                if let Some((name, end)) = marker {
+                    out.push_str(&format!("<div data-callout=\"{}\">\n<p>", callout_type(name)));
+                    // Après « [!type] » : signe de repli (+/-) et espaces ignorés.
+                    let after = &rest[OPEN.len() + end + 1..];
+                    rest = after.trim_start_matches(['+', '-']).trim_start_matches(' ');
+                    stack.push(true);
+                } else {
+                    out.push_str("<blockquote>");
+                    rest = &rest["<blockquote>".len()..];
+                    stack.push(false);
+                }
+            }
+            (_, Some(c)) => {
+                out.push_str(&rest[..c]);
+                out.push_str(if stack.pop().unwrap_or(false) { "</div>" } else { "</blockquote>" });
+                rest = &rest[c + "</blockquote>".len()..];
+            }
+            _ => { out.push_str(rest); break; }
+        }
+    }
+    out
+}
+
 fn markdown_to_html(md: &str, base_dir: &str, links: &HashMap<String, String>, assets: &Assets) -> String {
     let (md, parts) = extract_wikilinks(md, base_dir, links, assets);
     let opts = Options::ENABLE_TABLES | Options::ENABLE_TASKLISTS | Options::ENABLE_STRIKETHROUGH;
@@ -278,7 +332,7 @@ fn markdown_to_html(md: &str, base_dir: &str, links: &HashMap<String, String>, a
     });
     let mut out = String::new();
     html::push_html(&mut out, parser);
-    let mut out = tiptap_tasks(&out);
+    let mut out = obsidian_callouts(&tiptap_tasks(&out));
     for (i, part) in parts.iter().enumerate() {
         out = out.replace(&format!("\u{E000}{i}\u{E001}"), part);
     }
@@ -349,6 +403,8 @@ fn import_files(
             "INSERT INTO notes (id, title, tags, folder, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6)",
             params![id, maybe_enc(key, title), maybe_enc(key, &tags_json), maybe_enc_opt(key, &folder_opt), date, date],
         ).map_err(|e| e.to_string())?;
+        // Images du coffre : rangées à part (images.rs), pas dans le texte de la note.
+        let content = crate::images::externalize(&tx, notes_dir, key, id, &content)?.unwrap_or(content);
         std::fs::write(notes_dir.join(format!("{}.html", id)), maybe_enc(key, &content)).map_err(|e| e.to_string())?;
         save_version_inner(&tx, id, &content, "Importé", &now, key, false).map_err(|e| e.to_string())?;
         let mut prefix = String::new();
@@ -390,6 +446,45 @@ pub async fn import_markdown(path: String, state: State<'_, AppState>) -> Result
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn obsidian_callouts_become_editor_callouts() {
+        let html = obsidian_callouts("<blockquote>
+<p>[!warning] Attention
+Texte</p>
+</blockquote>
+<blockquote>
+<p>Citation</p>
+</blockquote>
+");
+        assert_eq!(html, "<div data-callout=\"warning\">
+<p>Attention
+Texte</p>
+</div>
+<blockquote>
+<p>Citation</p>
+</blockquote>
+");
+        // Citation dans un encadré, et types inconnus ou GitHub.
+        let nested = obsidian_callouts("<blockquote>
+<p>[!TIP]-
+A</p>
+<blockquote>
+<p>B</p>
+</blockquote>
+</blockquote>");
+        assert_eq!(nested, "<div data-callout=\"tip\">
+<p>
+A</p>
+<blockquote>
+<p>B</p>
+</blockquote>
+</div>");
+        assert_eq!(callout_type("CAUTION"), "warning");
+        assert_eq!(callout_type("bug"), "danger");
+        assert_eq!(callout_type("abstract"), "info");
+        assert_eq!(obsidian_callouts("<p>[!note] pas une citation</p>"), "<p>[!note] pas une citation</p>");
+    }
 
     fn no_assets() -> Assets<'static> { Assets { by_path: HashMap::new(), by_name: HashMap::new() } }
 

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { lockOrSetup, lockSafely } from "../lib/lockSafely";
 import { indexAttachments } from "../lib/attachments";
+import { migrateImages } from "../lib/images";
 import { useT } from "../i18n";
 import D20Roller from "./D20Roller";
 import Editor from "./Editor";
@@ -19,6 +20,7 @@ import UndoDeleteToast from "./UndoDeleteToast";
 import { openDailyNote } from "../lib/dailyNote";
 import CommandPalette from "./CommandPalette";
 import { setFocusFullscreen } from "../lib/focus";
+import { focusSidebar } from "./sidebar/keyboard";
 // Chargés à l'ouverture : ces panneaux (et d3 / diff) ne pèsent plus sur le démarrage.
 // Chargés à la première ouverture : le panneau IA, la conversation et leurs dépendances (diff…).
 const AiPanel = lazy(() => import("./AiPanel"));
@@ -61,7 +63,8 @@ export default function Layout() {
   }, [settings.auto_lock_minutes, isLocked]);
 
   // Texte des fichiers joints pas encore lus (PDF importés, synchronisés…), pour la recherche.
-  useEffect(() => { indexAttachments(); }, []);
+  // Puis les images encore écrites dans les notes (anciennes notes, imports) : rangées à part.
+  useEffect(() => { indexAttachments(); migrateImages(); }, []);
 
   // Un fichier lâché hors de la note ne doit pas remplacer la fenêtre par son contenu.
   useEffect(() => {
@@ -107,6 +110,8 @@ export default function Layout() {
       // Ctrl+D : note du jour ; Ctrl+Shift+T : vue Tâches
       if (ctrl && !e.altKey && e.key.toLowerCase() === "d" && !e.shiftKey) { e.preventDefault(); openDailyNote().catch(() => {}); return; }
       if (ctrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === "t") { e.preventDefault(); useStore.getState().toggleTasks(); return; }
+      // Ctrl+Shift+E : aller dans la barre latérale (puis flèches, Entrée, Suppr).
+      if (ctrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === "e") { e.preventDefault(); focusSidebar(); return; }
 
       // F11 : mode focus en plein écran
       if (e.key === "F11") { e.preventDefault(); toggleFocusMode(); return; }

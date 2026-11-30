@@ -35,6 +35,7 @@ const GROUPS: { title: string; items: { keys: string; label: string }[] }[] = [
       { keys: "Ctrl+Shift+H", label: msg("Historique des versions") },
       { keys: "Ctrl+Shift+T", label: msg("Tâches") },
       { keys: "Ctrl+Shift+O", label: msg("Sommaire de la note") },
+      { keys: "Ctrl+Shift+E", label: msg("Aller dans la barre latérale") },
       { keys: "Ctrl+G", label: msg("Mémoire IA (graphe)") },
       { keys: "F11", label: msg("Mode focus (plein écran)") },
       { keys: "Ctrl+,", label: msg("Paramètres") },

@@ -15,7 +15,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use rand::RngCore;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -97,6 +97,132 @@ pub const EMBED_MODEL: CatalogModel = CatalogModel {
 
 fn catalog_model(id: &str) -> Result<&'static CatalogModel, String> {
     CATALOG.iter().chain(std::iter::once(&EMBED_MODEL)).find(|m| m.id == id).ok_or_else(|| "Modèle inconnu".to_string())
+}
+
+// ─── Modèles personnels ───────────────────────────────────────────────────────
+//
+// Fichiers .gguf téléchargés par l'utilisateur (Hugging Face…). Ils ne sont pas copiés :
+// NATIA retient leur emplacement (llm/custom_models.json) et les lance avec le même moteur.
+
+const CUSTOM_PREFIX: &str = "perso-";
+const CUSTOM_LIST: &str = "custom_models.json";
+/// En dessous, ce n'est pas un modèle de langage utilisable.
+const CUSTOM_MIN_SIZE: u64 = 10_000_000;
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct CustomModel {
+    pub id: String,
+    pub name: String,
+    pub path: String,
+    pub size: u64,
+}
+
+/// Identifiant stable d'un fichier : le même chemin donne le même identifiant.
+pub(crate) fn custom_id(path: &str) -> String {
+    let digest = Sha256::digest(path.to_lowercase().as_bytes());
+    format!("{}{}", CUSTOM_PREFIX, &hex(&digest)[..12])
+}
+
+/// Nom affiché : le nom du fichier sans « .gguf ».
+pub(crate) fn custom_name(path: &Path) -> String {
+    path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Modèle".to_string())
+}
+
+/// Vérifie qu'un fichier est bien un modèle GGUF (extension et signature) et renvoie sa taille.
+pub(crate) fn check_gguf(path: &Path) -> Result<u64, String> {
+    let ext_ok = path.extension().map(|e| e.eq_ignore_ascii_case("gguf")).unwrap_or(false);
+    if !ext_ok { return Err("ce n'est pas un fichier .gguf".to_string()); }
+    let mut magic = [0u8; 4];
+    let mut f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    std::io::Read::read_exact(&mut f, &mut magic).map_err(|_| "fichier illisible ou vide".to_string())?;
+    if &magic != b"GGUF" { return Err("ce fichier n'est pas un modèle GGUF valide".to_string()); }
+    let size = f.metadata().map_err(|e| e.to_string())?.len();
+    if size < CUSTOM_MIN_SIZE { return Err("fichier trop petit pour être un modèle".to_string()); }
+    Ok(size)
+}
+
+fn custom_list_path(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(llm_dir(app)?.join(CUSTOM_LIST))
+}
+
+fn load_custom(app: &AppHandle) -> Vec<CustomModel> {
+    custom_list_path(app)
+        .ok()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default()
+}
+
+fn save_custom(app: &AppHandle, list: &[CustomModel]) -> Result<(), String> {
+    let path = custom_list_path(app)?;
+    if let Some(dir) = path.parent() { std::fs::create_dir_all(dir).map_err(|e| e.to_string())?; }
+    let json = serde_json::to_string_pretty(list).map_err(|e| e.to_string())?;
+    std::fs::write(path, json).map_err(|e| e.to_string())
+}
+
+/// Ajoute des fichiers à la liste (ceux déjà présents sont ignorés). Renvoie (liste, ajoutés, erreurs).
+pub(crate) fn add_to_list(mut list: Vec<CustomModel>, paths: &[String]) -> (Vec<CustomModel>, usize, Vec<String>) {
+    let mut added = 0;
+    let mut errors = Vec::new();
+    for raw in paths {
+        let path = Path::new(raw);
+        let id = custom_id(raw);
+        if list.iter().any(|m| m.id == id) { continue; }
+        match check_gguf(path) {
+            Ok(size) => {
+                list.push(CustomModel { id, name: custom_name(path), path: raw.clone(), size });
+                added += 1;
+            }
+            Err(e) => errors.push(format!("{} : {}", custom_name(path), e)),
+        }
+    }
+    (list, added, errors)
+}
+
+/// Modèle à lancer : du catalogue (dans le dossier de NATIA) ou personnel (là où il est).
+struct ModelRef {
+    id: String,
+    name: String,
+    path: PathBuf,
+    custom: bool,
+}
+
+fn catalog_ref(app: &AppHandle, m: &CatalogModel) -> Result<ModelRef, String> {
+    Ok(ModelRef { id: m.id.to_string(), name: m.name.to_string(), path: model_path(app, m)?, custom: false })
+}
+
+fn resolve_model(app: &AppHandle, id: &str) -> Result<ModelRef, String> {
+    if id.starts_with(CUSTOM_PREFIX) {
+        let m = load_custom(app).into_iter().find(|m| m.id == id).ok_or("Modèle personnel inconnu : ajoutez-le à nouveau (Paramètres → Intelligence artificielle)")?;
+        return Ok(ModelRef { id: m.id, name: m.name, path: PathBuf::from(m.path), custom: true });
+    }
+    catalog_ref(app, catalog_model(id)?)
+}
+
+#[derive(Serialize)]
+pub struct AddReport {
+    added: usize,
+    errors: Vec<String>,
+}
+
+#[tauri::command]
+pub fn llm_add_custom_models(app: AppHandle, paths: Vec<String>) -> Result<AddReport, String> {
+    let (list, added, errors) = add_to_list(load_custom(&app), &paths);
+    if added > 0 { save_custom(&app, &list)?; }
+    Ok(AddReport { added, errors })
+}
+
+/// Retire un modèle personnel de la liste. Le fichier, lui, reste où il est.
+#[tauri::command]
+pub async fn llm_remove_custom_model(app: AppHandle, state: State<'_, LlmState>, id: String) -> Result<(), String> {
+    {
+        let mut server = state.server.lock().await;
+        if server.as_ref().is_some_and(|s| s.model_id == id) {
+            if let Some(mut s) = server.take() { let _ = s.child.kill(); let _ = s.child.wait(); }
+        }
+    }
+    let list: Vec<CustomModel> = load_custom(&app).into_iter().filter(|m| m.id != id).collect();
+    save_custom(&app, &list)
 }
 
 /// Modèle conseillé selon la mémoire de la carte graphique dédiée et la RAM (en Go).
@@ -233,12 +359,23 @@ pub struct ModelInfo {
 }
 
 #[derive(Serialize)]
+pub struct CustomModelInfo {
+    id: String,
+    name: String,
+    path: String,
+    size: u64,
+    /// Faux si le fichier a été déplacé ou supprimé.
+    available: bool,
+}
+
+#[derive(Serialize)]
 pub struct LlmStatus {
     engine_installed: bool,
     engine_version: &'static str,
     engine_size: u64,
     models: Vec<ModelInfo>,
     embed_model: ModelInfo,
+    custom_models: Vec<CustomModelInfo>,
     recommended: &'static str,
     ram_gb: f64,
     gpu: Option<Gpu>,
@@ -259,6 +396,10 @@ pub async fn llm_status(app: AppHandle, state: State<'_, LlmState>) -> Result<Ll
     };
     let models = CATALOG.iter().map(info).collect();
     let embed_model = info(&EMBED_MODEL);
+    let custom_models = load_custom(&app)
+        .into_iter()
+        .map(|m| CustomModelInfo { available: Path::new(&m.path).is_file(), id: m.id, name: m.name, path: m.path, size: m.size })
+        .collect();
     let running = state.server.lock().await.as_ref().map(|s| s.model_id.clone());
     Ok(LlmStatus {
         engine_installed: installed,
@@ -266,6 +407,7 @@ pub async fn llm_status(app: AppHandle, state: State<'_, LlmState>) -> Result<Ll
         engine_size: ENGINE_SIZE,
         models,
         embed_model,
+        custom_models,
         recommended: recommend(ram_gb, vram_gb),
         ram_gb,
         gpu,
@@ -495,13 +637,13 @@ fn log_tail(path: &Path) -> String {
 
 /// Démarre le serveur pour `model_id` (ou réutilise celui qui tourne) et renvoie (port, clé).
 async fn ensure_server(app: &AppHandle, state: &LlmState, model_id: &str) -> Result<(u16, String), String> {
-    let m = catalog_model(model_id)?;
+    let m = resolve_model(app, model_id)?;
     start_server(app, state, &state.server, m, &["-c", CONTEXT_SIZE, "-np", "1"]).await
 }
 
 async fn start_server(
     app: &AppHandle, state: &LlmState, slot: &tokio::sync::Mutex<Option<Server>>,
-    m: &'static CatalogModel, args: &[&str],
+    m: ModelRef, args: &[&str],
 ) -> Result<(u16, String), String> {
     let mut server = slot.lock().await;
     if let Some(s) = server.as_mut() {
@@ -514,8 +656,14 @@ async fn start_server(
     }
 
     if !engine_installed(app) { return Err("IA intégrée non installée : Paramètres → Intelligence artificielle".to_string()); }
-    let model = model_path(app, m)?;
-    if !model.is_file() { return Err(format!("Modèle {} non téléchargé : Paramètres → Intelligence artificielle", m.name)); }
+    let model = m.path.clone();
+    if !model.is_file() {
+        return Err(if m.custom {
+            format!("Fichier du modèle {} introuvable (déplacé ou supprimé ?) : ajoutez-le à nouveau dans Paramètres → Intelligence artificielle", m.name)
+        } else {
+            format!("Modèle {} non téléchargé : Paramètres → Intelligence artificielle", m.name)
+        });
+    }
 
     let dir = engine_dir(app)?;
     let port = free_port()?;
@@ -559,7 +707,7 @@ async fn start_server(
         tokio::time::sleep(Duration::from_millis(400)).await;
     }
 
-    *server = Some(Server { child, port, key: key.clone(), model_id: m.id.to_string() });
+    *server = Some(Server { child, port, key: key.clone(), model_id: m.id });
     Ok((port, key))
 }
 
@@ -587,7 +735,7 @@ const EMBED_BATCH: &str = "2048";
 pub(crate) async fn embed(app: &AppHandle, state: &LlmState, texts: &[String]) -> Result<Vec<Vec<f32>>, String> {
     if texts.is_empty() { return Ok(vec![]); }
     let (port, key) = start_server(
-        app, state, &state.embed_server, &EMBED_MODEL,
+        app, state, &state.embed_server, catalog_ref(app, &EMBED_MODEL)?,
         &["--embedding", "-c", EMBED_BATCH, "-b", EMBED_BATCH, "-ub", EMBED_BATCH, "-np", "1"],
     ).await?;
     let resp = local_client()?
@@ -753,6 +901,45 @@ mod tests {
         for no in ["llama-cli.exe", "llama-cli-impl.dll", "llama-quantize.exe", "../evil.dll", "sub/llama.dll"] {
             assert!(!is_engine_file(no), "{}", no);
         }
+    }
+
+    #[test]
+    fn personal_models_must_be_real_gguf_files() {
+        let dir = std::env::temp_dir().join(format!("natia-gguf-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("Qwen2.5-3B-Instruct-Q4_K_M.gguf");
+        let mut data = b"GGUF".to_vec();
+        data.resize(CUSTOM_MIN_SIZE as usize + 10, 0);
+        std::fs::write(&good, &data).unwrap();
+        let fake = dir.join("faux.gguf");
+        std::fs::write(&fake, vec![0u8; CUSTOM_MIN_SIZE as usize + 10]).unwrap();
+        let small = dir.join("petit.gguf");
+        std::fs::write(&small, b"GGUF").unwrap();
+        let wrong_ext = dir.join("modele.bin");
+        std::fs::write(&wrong_ext, &data).unwrap();
+
+        assert_eq!(check_gguf(&good).unwrap(), data.len() as u64);
+        assert!(check_gguf(&fake).is_err());
+        assert!(check_gguf(&small).is_err());
+        assert!(check_gguf(&wrong_ext).is_err());
+        assert!(check_gguf(&dir.join("absent.gguf")).is_err());
+
+        let s = |p: &Path| p.to_string_lossy().to_string();
+        let (list, added, errors) = add_to_list(vec![], &[s(&good), s(&fake), s(&good)]);
+        assert_eq!((added, list.len(), errors.len()), (1, 1, 1));
+        assert_eq!(list[0].name, "Qwen2.5-3B-Instruct-Q4_K_M");
+        assert!(list[0].id.starts_with(CUSTOM_PREFIX));
+        // Déjà dans la liste : rien n'est ajouté une seconde fois.
+        let (list, added, _) = add_to_list(list, &[s(&good)]);
+        assert_eq!((added, list.len()), (0, 1));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn personal_model_ids_are_stable_and_distinct() {
+        assert_eq!(custom_id(r"C:\Modeles\a.gguf"), custom_id(r"c:\modeles\A.gguf"));
+        assert_ne!(custom_id(r"C:\Modeles\a.gguf"), custom_id(r"C:\Modeles\b.gguf"));
+        assert!(!CATALOG.iter().any(|m| m.id.starts_with(CUSTOM_PREFIX)));
     }
 
     #[test]

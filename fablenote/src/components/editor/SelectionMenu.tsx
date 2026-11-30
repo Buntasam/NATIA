@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { BubbleMenu, type Editor } from "@tiptap/react";
+import type { Editor } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
 import { NodeSelection } from "@tiptap/pm/state";
 import { Bold, Check, Code, Highlighter, Italic, Link, Strikethrough, Underline, Unlink } from "lucide-react";
 import { useT } from "../../i18n";
@@ -52,7 +53,7 @@ export function SelectionMenu({ editor }: { editor: Editor | null }) {
     <BubbleMenu
       editor={editor}
       updateDelay={120}
-      tippyOptions={{ duration: 120, placement: "top", maxWidth: "none", onHidden: () => setLinkValue(null) }}
+      options={{ placement: "top", offset: 8, flip: true, shift: { padding: 8 }, onHide: () => setLinkValue(null) }}
       shouldShow={({ editor: ed, state, from, to }) => {
         if (!ed.isEditable || from === to) return false;
         // Seulement quand on travaille dans la note (pas après une sélection rétablie à l'ouverture).

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useStore } from "../store";
 import { tr } from "../i18n";
+import { migrateImages } from "./images";
 import { Note } from "../types";
 
 /** Titre de la copie : « Titre (copie) », « Titre (copie 2) »… sans doublon. */
@@ -27,6 +28,8 @@ export async function duplicateNote(id: string): Promise<void> {
     tags: source.tags,
     folder: source.folder,
   });
+  // Images de la note d'origine : recopiées dans la copie, qui ne dépend plus de l'original.
+  await migrateImages();
   await st.loadNotes();
   await st.selectNote(copy.id);
 }

@@ -46,6 +46,13 @@ export const MANUAL_EN: ManualChapter[] = [
             "Right-click → **Duplicate**: a copy of the note (content, tags, folder), opened right away. Attached files stay those of the original note.",
             "Dragging a note from the sidebar into another note inserts a `[[…]]` link to it.",
           ] },
+          { p: "**With the keyboard**: `Ctrl+Shift+E` moves to the sidebar. Then `↑` `↓` (`Home`, `End`) go from note to note or folder, `Enter` opens, `→` / `←` expand or collapse a folder, `Space` selects, `Shift+↑↓` extends the selection, `Delete` moves to the trash, `Shift+F10` opens the menu." },
+        ],
+      },
+      {
+        title: "Accent color",
+        blocks: [
+          { p: "Settings → Appearance → **Accent color**: the color of buttons, links, quotes, checkboxes and the selection. “Theme default” (the first circle) goes back to the color of the chosen theme." },
         ],
       },
       {
@@ -68,7 +75,9 @@ export const MANUAL_EN: ManualChapter[] = [
         title: "Formatting",
         blocks: [
           { p: "The toolbar above the note offers: headings, bold, italic, underline, strikethrough, highlight, colours, lists, checkboxes, quotes, code blocks, links, images and tables." },
+          { p: "**Select some text**: a small bar appears right above it, with bold, italic, underline, strikethrough, highlight, code, link and H1 to H3 headings. It also works in focus mode, without the toolbar. The number of selected words shows at the bottom of the note." },
           { p: "Markdown also works as you type: `# ` for a heading, `- ` for a list, `[ ] ` for a checkbox, `**text**` for bold. Type `/` to open the insert menu." },
+          { p: "**Callouts**: `/` then “callout” (blue info, green tip, orange warning, red danger) frames the paragraph. Click the callout's icon to change its color. They become Obsidian callouts (`> [!info]`) in Markdown exports, and the other way round on import." },
           { tip: "Pasted or inserted images are automatically reduced (1600 px max) so the database stays light." },
         ],
       },
@@ -145,6 +154,7 @@ export const MANUAL_EN: ManualChapter[] = [
             "**Palette** `Ctrl+P`: type a few letters of the title or content, then `Enter`. Matching commands show below the notes (theme, trash, lock, sync, share…); `Ctrl+Shift+P` (or `>`) shows commands only.",
             "**Tabs**: every opened note gets a tab above the editor. `Ctrl+Tab` / `Ctrl+Shift+Tab` to switch, `Ctrl+1…9` to jump to a tab, `Ctrl+W` or middle-click to close; drag a tab to move it. Settings → Appearance to hide them.",
             "**Global search** `Ctrl+Shift+F`: searches titles, content and the text of attached PDFs, ignoring case and accents.",
+            "**Filters** in the `Ctrl+P` palette, mixed with the searched text: `#tag`, `folder:Work` (subfolders included, `folder:\"My projects\"` with spaces), `@today`, `@yesterday`, `@week`, `@month`, `@year` or `@15d` (modified since). Example: `budget #client @month`. Filters alone list the matching notes, most recent first.",
             "`Alt+←` / `Alt+→`: previous / next note.",
             "**Outline** `Ctrl+Shift+O` (or the list icon next to the title): the note's headings, on the left; click one to jump there, the current section is highlighted.",
             "A reopened note picks up **where you left it** (scroll position and cursor).",
@@ -169,6 +179,8 @@ export const MANUAL_EN: ManualChapter[] = [
             "**Today's note** `Ctrl+D` (or the calendar next to “New note”): opens today's note, titled with the date (“2026-11-10”) and filed in the **Journal** folder. It is created the first time.",
             "**Tasks** `Ctrl+Shift+T` (or the checklist icon at the top of the sidebar): every checkbox from all your notes, grouped by note. Filter **To do** / **Done**, search, tick them directly, or click a note's name to open it. To **create a task**, type it in the top field then `Enter`: it goes to the “Tasks” note (created if needed), today's note or the note chosen next to it.",
             "**Due date**: write `@tomorrow`, `@friday`, `@15/11` in the task (or pick a date next to it); it becomes “📅 2026-11-15”. In a note, write `📅 2026-11-15` or `@2026-11-15` directly. **By due date** groups overdue, today's and this week's tasks; the calendar shows them (green dot) and a Windows notification reminds you of today's.",
+            "**Recurring tasks**: `@every monday`, `@every day`, `@every 2 weeks`, `@every month`, `@every year` (or `@chaque lundi`…) become “🔁 every monday” with a first due date. When you tick the task (in the view or in the note), the next one is added right below with its new date.",
+            "**Board**: Overdue, Today, Upcoming, No due date and Done columns. Drag a task to a column to change its due date (or tick it by dropping it in “Done”).",
           ] },
         ],
       },
@@ -194,6 +206,7 @@ export const MANUAL_EN: ManualChapter[] = [
             ["Ctrl+Alt+N", "Quick capture (from anywhere)"],
             ["Ctrl+Shift+T", "Tasks"],
             ["Ctrl+Shift+O", "Note outline"],
+            ["Ctrl+Shift+E", "Go to the sidebar"],
             ["Ctrl+P", "Palette (notes and commands)"],
             ["Ctrl+Shift+P", "Commands"],
             ["Ctrl+Tab", "Next tab"],
@@ -262,6 +275,22 @@ export const MANUAL_EN: ManualChapter[] = [
             ["Mistral 7B", "4.4 GB", "Graphics card with 6 GB or more"],
             ["Gemma 3 12B", "7.3 GB", "Graphics card with 10 GB or more"],
           ] } },
+        ],
+      },
+      {
+        title: "Add your own models",
+        blocks: [
+          { steps: [
+            "Download a model in **.gguf** format, for example from Hugging Face (“Find models on Hugging Face” link in the settings). Pick an “Instruct” or “Chat” version, ideally quantized as **Q4_K_M**.",
+            "Settings → Artificial intelligence → **My models** → **Add models (.gguf)…**: choose one or more files.",
+            "Click **Use**, or pick it from the model list in the AI panel.",
+          ] },
+          { list: [
+            "The file is not copied: NATIA remembers where it is. If you move it, add it again.",
+            "**Remove** takes it off the list without deleting the file.",
+            "Choose a model smaller than your graphics card memory (or half your RAM), otherwise it will be slow or won't start.",
+          ] },
+          { tip: "These models are not checked by NATIA: get them from well-known authors (ggml-org, bartowski, unsloth, lmstudio-community…)." },
         ],
       },
       {
@@ -418,6 +447,7 @@ export const MANUAL_EN: ManualChapter[] = [
           { list: [
             "**Correct**: spelling and grammar, with changes highlighted before applying.",
             "**Summarise**, **Rename** (gives the note a title), **Sort all notes** (suggests a folder for each note).",
+            "**Suggest tags** (preferably among your existing tags) and **Extract tasks** (the action items written in the text, with their due date): tick what you keep, then add it to the note.",
             "**Translate**, **Formalise** (rewrites as an email), **Continue** the text.",
           ] },
         ],
@@ -441,6 +471,7 @@ export const MANUAL_EN: ManualChapter[] = [
           { p: "NATIA reads the text of attached **PDFs** (and text files): search finds the note that holds the file, with a “📎 file name” excerpt." },
           { p: "**Images** (a photo of a whiteboard, a screenshot) and **scanned PDFs** are read by the OCR built into Windows: their text is searchable too, with nothing to download. Recognized languages are those installed in Windows (Settings → Time & language)." },
           { p: "Files are stored with your notes, encrypted if a password is set, and included in exports, backups and sync. Permanently deleting a note deletes its files." },
+          { p: "**Images** pasted or dropped into a note are stored the same way (encrypted, apart from the text) without showing in “Linked files”: the note stays light and their text is searchable. Exports (HTML, Markdown, sharing, backup) put them back into the page." },
         ],
       },
       {

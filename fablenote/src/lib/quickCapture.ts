@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useStore } from "../store";
 import { tr } from "../i18n";
 import { addTask, ensureTasksNote } from "./tasks";
-import { resolveDueShortcut } from "./taskDates";
+import { resolveTaskShortcuts } from "./taskRepeat";
 import type { Note } from "../types";
 
 // Capture rapide : la petite fenêtre (CaptureWindow.tsx) envoie le texte ici, dans la
@@ -34,7 +34,7 @@ async function save(req: CaptureRequest): Promise<void> {
   const st = useStore.getState();
   if (req.kind === "task") {
     const noteId = await ensureTasksNote(tr("Tâches"));
-    await addTask(noteId, resolveDueShortcut(req.text.replace(/\s*\n\s*/g, " ")));
+    await addTask(noteId, resolveTaskShortcuts(req.text.replace(/\s*\n\s*/g, " ")));
     return;
   }
   const { title, content } = captureToNote(req.text);

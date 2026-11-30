@@ -1,5 +1,5 @@
-// Les images sont stockées dans la note (et dans chacune de ses versions) :
-// on les réduit avant insertion pour que la base ne gonfle pas.
+// Images réduites avant d'être rangées (lib/images.ts) : moins de place sur le disque,
+// dans les sauvegardes et la synchronisation.
 
 const MAX_SIDE = 1600;
 const MAX_UNTOUCHED_BYTES = 300 * 1024;
