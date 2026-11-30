@@ -3,7 +3,7 @@
 Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur la page
 [Releases](https://github.com/Buntasam/NATIA/releases).
 
-## [Non publié]
+## [6.4.1] — 2026-11-30
 
 ### Nouveautés
 - **Capture rapide** (`Ctrl+Alt+N`, depuis n'importe quelle application) : une petite fenêtre pour noter une idée ou une tâche, même NATIA réduite.
@@ -17,9 +17,23 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 - **Conflits de synchronisation** : un nuage orange les signale ; comparaison côte à côte, garder l'une ou l'autre version.
 - **Écran « Nouveautés »** après une mise à jour (et depuis la palette).
 
+### Ergonomie
+- **Sommaire** de la note (`Ctrl+Shift+O`) : les titres à gauche, un clic y amène, la section en cours est surlignée.
+- **Barre de mise en forme** au-dessus du texte sélectionné : gras, italique, souligné, barré, surligné, code, lien, titres.
+- Une note rouverte reprend **là où on l'avait laissée** (défilement et curseur).
+- **« Annuler »** pendant quelques secondes après avoir supprimé une note.
+- **Sélection de plusieurs notes** (`Ctrl+clic`, `Maj+clic`) : déplacer, épingler ou supprimer d'un coup.
+- **Dupliquer** une note (clic droit ou palette).
+- Glisser une note de la barre latérale dans une autre note insère un lien `[[…]]` (plus fiable).
+- **Couleur d'accent** au choix (Paramètres → Apparence) ; liens, citations et cases à cocher la suivent.
+- Nombre de mots sélectionnés dans la barre d'état.
+
 ### Performances
 - Barre latérale plus fluide avec beaucoup de notes (moins de rafraîchissements, éléments hors écran non dessinés).
-- Démarrage plus léger : le panneau IA, la conversation, l'écran des conditions et le manuel se chargent à l'ouverture ; coloration du code limitée aux langages courants (fichier principal : 1,26 Mo → 1,03 Mo).
+- Démarrage plus léger : le panneau IA, la conversation, l'écran des conditions et le manuel se chargent à l'ouverture ; coloration du code limitée aux langages courants (fichier principal : 1,26 Mo → 1,11 Mo).
+
+### Sécurité
+- ammonia (nettoyage du HTML importé) mis à jour : faille XSS corrigée en amont. url et cookie mis à jour.
 
 ### Projet
 - `Editor.tsx` et `Sidebar.tsx` découpés (`components/editor/`, `components/sidebar/`, `lib/noteExport.ts`, `lib/noteTree.ts`).
@@ -81,6 +95,7 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 ## Versions précédentes
 Voir la page [Releases](https://github.com/Buntasam/NATIA/releases).
 
+[6.4.1]: https://github.com/Buntasam/NATIA/releases/tag/v6.4.1
 [6.3.0]: https://github.com/Buntasam/NATIA/releases/tag/v6.3.0
 [6.2.6]: https://github.com/Buntasam/NATIA/releases/tag/v6.2.6
 [6.2.5]: https://github.com/Buntasam/NATIA/releases/tag/v6.2.5

@@ -54,7 +54,18 @@ export const MANUAL: ManualChapter[] = [
       {
         title: "Corbeille",
         blocks: [
-          { p: "Une note ou un dossier supprimé va dans la corbeille (bouton en bas de la barre latérale). Vous pouvez le restaurer ou le supprimer définitivement." },
+          { p: "Une note ou un dossier supprimé va dans la corbeille (bouton en bas de la barre latérale). Vous pouvez le restaurer ou le supprimer définitivement. Juste après la suppression d'une note, « Annuler » en bas de la fenêtre la fait revenir." },
+        ],
+      },
+      {
+        title: "Plusieurs notes à la fois",
+        blocks: [
+          { list: [
+            "`Ctrl+clic` sur une note l'ajoute à la sélection (avec la note ouverte) ; `Maj+clic` sélectionne toutes les notes entre deux.",
+            "La barre qui apparaît en bas de la liste permet de **déplacer**, **épingler** ou **supprimer** toute la sélection ; glisser une note sélectionnée sur un dossier emmène les autres. `Échap` vide la sélection.",
+            "Clic droit → **Dupliquer** : copie de la note (contenu, tags, dossier), ouverte aussitôt. Les fichiers joints restent ceux de la note d'origine.",
+            "Glisser une note de la barre latérale dans une autre note y insère un lien `[[…]]`.",
+          ] },
         ],
       },
       {
@@ -155,6 +166,8 @@ export const MANUAL: ManualChapter[] = [
             "**Onglets** : chaque note ouverte prend un onglet au-dessus de l'éditeur. `Ctrl+Tab` / `Ctrl+Shift+Tab` pour passer de l'un à l'autre, `Ctrl+1…9` pour aller à un onglet, `Ctrl+W` ou clic du milieu pour fermer ; glissez un onglet pour le déplacer. Paramètres → Apparence pour les masquer.",
             "**Recherche globale** `Ctrl+Shift+F` : cherche dans les titres, le contenu et le texte des PDF joints, sans tenir compte des majuscules ni des accents.",
             "`Alt+←` / `Alt+→` : note précédente / suivante.",
+            "**Sommaire** `Ctrl+Shift+O` (ou l'icône de liste à côté du titre) : les titres de la note, à gauche ; un clic y amène, le titre de la section en cours est surligné.",
+            "Une note rouverte reprend **là où vous l'aviez laissée** (défilement et curseur).",
           ] },
         ],
       },
@@ -200,6 +213,7 @@ export const MANUAL: ManualChapter[] = [
             ["Ctrl+D", "Note du jour"],
             ["Ctrl+Alt+N", "Capture rapide (depuis n'importe où)"],
             ["Ctrl+Shift+T", "Tâches"],
+            ["Ctrl+Shift+O", "Sommaire de la note"],
             ["Ctrl+P", "Palette (notes et commandes)"],
             ["Ctrl+Shift+P", "Commandes"],
             ["Ctrl+Tab", "Onglet suivant"],

@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { FileText, Search, Terminal, X } from "lucide-react";
 import { useStore } from "../store";
+import { duplicateNote } from "../lib/duplicateNote";
+import { trashNotes } from "../lib/undoDelete";
+import { OUTLINE_EVENT } from "./editor/OutlinePanel";
 import { lockSafely } from "../lib/lockSafely";
 import { syncNow, useSyncState } from "../lib/sync";
 import { useT } from "../i18n";
@@ -72,6 +75,9 @@ export default function CommandPalette({
       const id = st.activeNote.id;
       cmds.push({ id: "share", label: t("Partager la note (protégée par mot de passe)"), run: () => window.dispatchEvent(new CustomEvent(SHARE_EVENT)) });
       cmds.push({ id: "close-tab", label: t("Fermer l'onglet"), shortcut: "Ctrl+W", run: () => st.closeTab(id) });
+      cmds.push({ id: "duplicate", label: t("Dupliquer la note"), run: () => { duplicateNote(id).catch((e) => console.error(e)); } });
+      cmds.push({ id: "outline", label: t("Sommaire de la note"), shortcut: "Ctrl+Shift+O", run: () => window.dispatchEvent(new CustomEvent(OUTLINE_EVENT)) });
+      cmds.push({ id: "delete", label: t("Supprimer la note"), run: () => { trashNotes([id]).catch((e) => console.error(e)); } });
       if (st.openTabs.length > 1) {
         cmds.push({
           id: "close-others", label: t("Fermer les autres onglets"),

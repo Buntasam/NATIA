@@ -32,6 +32,7 @@ import {
   FileOutput,
   LayoutTemplate,
   Link2,
+  ListTree,
   Maximize2,
   Minimize2,
   MoreHorizontal,
@@ -60,6 +61,13 @@ import { WikilinkMenu } from "./editor/WikilinkMenu";
 import { FindReplaceBar } from "./editor/FindReplaceBar";
 import { TagsBar } from "./editor/TagsBar";
 import { escapeHtml, htmlToMarkdown, safeFilename, saveExport } from "../lib/noteExport";
+import { OUTLINE_EVENT, OutlinePanel } from "./editor/OutlinePanel";
+import { SelectionMenu } from "./editor/SelectionMenu";
+import { flushPositions, getPosition, savePosition } from "../lib/notePosition";
+import { drag } from "./sidebar/dragState";
+
+const OUTLINE_KEY = "natia_outline_open";
+const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 const lowlight = createLowlight(CODE_LANGUAGES);
 
 const AUTOSAVE_DELAY = 1500;
@@ -96,9 +104,28 @@ export default function Editor() {
   const [showBacklinks, setShowBacklinks] = useState(false);
   const [showFindReplace, setShowFindReplace] = useState(false);
   const [wordCount, setWordCount] = useState(0);
+  const [selectedWords, setSelectedWords] = useState(0);
+  const [showOutline, _setShowOutline] = useState(() => {
+    try { return localStorage.getItem(OUTLINE_KEY) === "1"; } catch { return false; }
+  });
+  const setShowOutline = (v: boolean | ((p: boolean) => boolean)) => _setShowOutline((prev) => {
+    const next = typeof v === "function" ? v(prev) : v;
+    try { localStorage.setItem(OUTLINE_KEY, next ? "1" : "0"); } catch { /* préférence non conservée */ }
+    return next;
+  });
+  /** Zone qui défile, et note dont la position y est suivie (null pendant un changement de note). */
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const shownIdRef = useRef<string | null>(null);
+  const pendingIdRef = useRef<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [dropError, setDropError] = useState("");
   const [showShare, setShowShare] = useState(false);
+  // Commande « Sommaire » de la palette.
+  useEffect(() => {
+    const toggle = () => setShowOutline((s) => !s);
+    window.addEventListener(OUTLINE_EVENT, toggle);
+    return () => window.removeEventListener(OUTLINE_EVENT, toggle);
+  }, []);
   // Commande « Partager la note » de la palette.
   useEffect(() => {
     const open = () => setShowShare(true);
@@ -167,11 +194,16 @@ export default function Editor() {
   const editor = useEditor({
     editorProps: {
       handleDrop: (view, event) => {
-        // Detect note drag from sidebar → insert wikilink
+        // Note glissée depuis la barre latérale → lien [[…]] à l'endroit du dépôt.
+        // dataTransfer n'est pas fiable dans WebView2 : l'élément glissé est aussi gardé dans `drag`.
         const plain = event.dataTransfer?.getData("text/plain") ?? "";
-        if (plain.startsWith("note:")) {
-          const noteId = plain.slice(5);
-          const note = notesRef.current.find((n) => n.id === noteId);
+        const draggedId = drag.current?.type === "note" ? drag.current.id
+          : plain.startsWith("note:") ? plain.slice(5) : null;
+        if (drag.current?.type === "folder") { drag.current = null; return true; }
+        if (draggedId) {
+          drag.current = null;
+          event.preventDefault();
+          const note = notesRef.current.find((n) => n.id === draggedId);
           if (note) {
             const pos = view.posAtCoords({ left: event.clientX, top: event.clientY });
             if (pos) {
@@ -359,13 +391,22 @@ export default function Editor() {
 
   useEffect(() => {
     if (!editor) return;
-    const update = () => {
-      const text = editor.getText();
-      setWordCount(text.trim() ? text.trim().split(/\s+/).length : 0);
+    const update = () => setWordCount(countWords(editor.getText()));
+    // Mots sélectionnés, et position du curseur gardée pour la prochaine ouverture de la note.
+    const onSelection = () => {
+      const { from, to, empty } = editor.state.selection;
+      setSelectedWords(empty ? 0 : countWords(editor.state.doc.textBetween(from, to, " ")));
+      if (shownIdRef.current) savePosition(shownIdRef.current, { from, to });
     };
     editor.on("update", update);
-    return () => { editor.off("update", update); };
+    editor.on("selectionUpdate", onSelection);
+    return () => { editor.off("update", update); editor.off("selectionUpdate", onSelection); };
   }, [editor]);
+
+  useEffect(() => {
+    window.addEventListener("pagehide", flushPositions);
+    return () => { window.removeEventListener("pagehide", flushPositions); flushPositions(); };
+  }, []);
 
   // ─── Horodatage de la dernière sauvegarde ──────────────────────────────────
 
@@ -390,16 +431,35 @@ export default function Editor() {
   // ─── Load note content ─────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (!editor || !activeNote) return;
+    if (!activeNote) { shownIdRef.current = null; return; }
+    if (!editor) return;
+    const id = activeNote.id;
+    const switched = shownIdRef.current !== id;
+    // Lu avant le changement de contenu, qui fait défiler la zone et bouger le curseur.
+    const saved = switched ? getPosition(id) : undefined;
+    if (switched) { shownIdRef.current = null; pendingIdRef.current = id; }
     if (activeNote.content !== lastSavedContent.current) {
       editor.commands.setContent(activeNote.content || "");
       lastSavedContent.current = activeNote.content;
     }
+    if (switched) {
+      setSelectedWords(0);
+      // Reprendre là où on s'était arrêté : défilement et curseur.
+      requestAnimationFrame(() => {
+        if (pendingIdRef.current !== id) return; // une autre note a été ouverte entre-temps
+        if (saved) {
+          const size = editor.state.doc.content.size;
+          const clamp = (p: number) => Math.max(0, Math.min(p, size));
+          try { editor.commands.setTextSelection({ from: clamp(saved.from), to: clamp(saved.to) }); } catch { /* position plus valable */ }
+        }
+        if (scrollRef.current) scrollRef.current.scrollTop = saved?.scroll ?? 0;
+        shownIdRef.current = id;
+      });
+    }
     // Ne pas remettre « Nouvelle note » pendant que l'utilisateur écrit le titre.
     if (!(titleFocused.current && isNewNoteTitle(activeNote.title))) setLocalTitle(activeNote.title);
     // Recalculate word count on note switch
-    const text = editor.getText();
-    setWordCount(text.trim() ? text.trim().split(/\s+/).length : 0);
+    setWordCount(countWords(editor.getText()));
   }, [activeNote?.id, activeNote?.updated_at]);
 
   // ─── Global keyboard shortcuts ─────────────────────────────────────────────
@@ -445,6 +505,12 @@ export default function Editor() {
       if (ctrl && !e.shiftKey && (e.key === "f" || e.key === "h")) {
         e.preventDefault();
         setShowFindReplace((s) => !s);
+      }
+
+      // Ctrl+Shift+O — sommaire de la note
+      if (ctrl && e.shiftKey && e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        setShowOutline((s) => !s);
       }
     };
     window.addEventListener("keydown", onKey, true);
@@ -683,6 +749,18 @@ ${editor.getHTML()}
                 </button>
               </Tip>
             )}
+            <Tip label={t("Sommaire")} shortcut="Ctrl+Shift+O">
+              <button
+                onClick={() => setShowOutline((s) => !s)}
+                aria-label={t("Sommaire")}
+                aria-pressed={showOutline}
+                className={`p-1.5 rounded transition-colors ${
+                  showOutline ? "text-accent bg-accent/10" : "text-secondary hover:text-primary hover:bg-hover"
+                }`}
+              >
+                <ListTree size={17} />
+              </button>
+            </Tip>
             <Tip label={t("Liens & notes liées")}>
               <button
                 onClick={() => setShowBacklinks((s) => !s)}
@@ -831,8 +909,17 @@ ${editor.getHTML()}
 
       {/* Editor area */}
       <div className="flex flex-1 overflow-hidden">
+        {showOutline && (
+          <div className="w-56 border-r border-border shrink-0 overflow-hidden bg-sidebar/40">
+            <OutlinePanel editor={editor} onClose={() => setShowOutline(false)} />
+          </div>
+        )}
         <div
+          ref={scrollRef}
           className="flex-1 overflow-y-auto px-8 py-5"
+          onScroll={(e) => {
+            if (shownIdRef.current) savePosition(shownIdRef.current, { scroll: e.currentTarget.scrollTop });
+          }}
           onClick={(e) => {
             const target = e.target as HTMLElement;
             if (!target.closest(".ProseMirror") && editor) {
@@ -904,6 +991,7 @@ ${editor.getHTML()}
             }}
           >
             <EditorContent editor={editor} className="min-h-full" />
+            <SelectionMenu editor={editor} />
           </div>
         </div>
         {showBacklinks && (
@@ -946,6 +1034,11 @@ ${editor.getHTML()}
           <span className="text-[11px] text-muted/40 capitalize">{settings.ai_provider}</span>
         </div>
         <div className="flex items-center gap-3">
+          {selectedWords > 0 && (
+            <span className="text-[11px] text-accent">
+              {selectedWords === 1 ? t("1 mot sélectionné") : t("{n} mots sélectionnés", { n: selectedWords })}
+            </span>
+          )}
           <span className="text-[11px] text-muted">
             {wordCount === 1 ? t("{n} mot", { n: 1 }) : t("{n} mots", { n: wordCount })}
           </span>

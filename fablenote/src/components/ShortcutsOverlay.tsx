@@ -34,6 +34,7 @@ const GROUPS: { title: string; items: { keys: string; label: string }[] }[] = [
       { keys: "Ctrl+Shift+A", label: msg("Panneau IA") },
       { keys: "Ctrl+Shift+H", label: msg("Historique des versions") },
       { keys: "Ctrl+Shift+T", label: msg("Tâches") },
+      { keys: "Ctrl+Shift+O", label: msg("Sommaire de la note") },
       { keys: "Ctrl+G", label: msg("Mémoire IA (graphe)") },
       { keys: "F11", label: msg("Mode focus (plein écran)") },
       { keys: "Ctrl+,", label: msg("Paramètres") },
@@ -47,6 +48,8 @@ const GROUPS: { title: string; items: { keys: string; label: string }[] }[] = [
       { keys: "/", label: msg("Menu d'insertion (titres, listes, tableau…)") },
       { keys: "[[", label: msg("Lien vers une note (wikilink)") },
       { keys: "Ctrl+B / I / U", label: msg("Gras / italique / souligné") },
+      { keys: msg("Sélectionner du texte"), label: msg("Barre de mise en forme (gras, lien, titre…)") },
+      { keys: msg("Ctrl+clic / Maj+clic"), label: msg("Sélectionner plusieurs notes (barre latérale)") },
     ],
   },
 ];

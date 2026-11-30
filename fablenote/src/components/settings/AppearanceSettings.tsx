@@ -1,13 +1,16 @@
 import { useState } from "react";
+import { Check } from "lucide-react";
 import { useStore } from "../../store";
 import { Section } from "./SettingsWidgets";
 import { SettingsFormProps } from "./types";
 import { msg, useT } from "../../i18n";
 import LanguagePicker from "../LanguagePicker";
+import { ACCENTS, AccentKey, getAccent, setAccent } from "../../lib/accent";
 
 export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps, "form" | "set">) {
   const { theme, setTheme, showTabs, setShowTabs } = useStore();
   const t = useT();
+  const [accent, setAccentState] = useState<AccentKey>(getAccent);
   const [diceEnabled, setDiceEnabled] = useState(() => localStorage.getItem("natia_dice_enabled") === "1");
   return (
     <>
@@ -53,6 +56,36 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
                   {active && (
                     <div className="absolute top-1 right-1 w-2 h-2 rounded-full" style={{ backgroundColor: accent }} />
                   )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div>
+            <p className="text-sm text-secondary">{t("Couleur d'accent")}</p>
+            <p className="text-[10px] text-muted mt-0.5">{t("Boutons, liens, sélection. « Celle du thème » suit le thème choisi.")}</p>
+          </div>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Couleur d'accent")}>
+            {ACCENTS.map((a) => {
+              const active = accent === a.key;
+              return (
+                <button
+                  key={a.key}
+                  role="radio"
+                  aria-checked={active}
+                  title={t(a.label)}
+                  aria-label={t(a.label)}
+                  onClick={() => { setAccent(a.key); setAccentState(a.key); }}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform hover:scale-110 ${
+                    active ? "ring-2 ring-offset-2 ring-offset-panel ring-primary/60" : ""
+                  }`}
+                  style={a.color
+                    ? { backgroundColor: a.color }
+                    : { background: "conic-gradient(#d97757, #818cf8, #22d3ee, #e8b84b, #d97757)" }}
+                >
+                  {active && <Check size={13} className="text-white drop-shadow" />}
                 </button>
               );
             })}

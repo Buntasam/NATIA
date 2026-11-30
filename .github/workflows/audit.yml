@@ -39,6 +39,10 @@ jobs:
       # Ignorées, car NATIA n'utilise pas le code concerné :
       # - zip (RUSTSEC-2026-0367/0368/0369/0429) : ne touchent que ZipArchive::extract(),
       #   jamais appelé (les archives sont lues entrée par entrée) ;
+      # - zip (RUSTSEC-2026-0548) : ne touche que ZipStreamReader, jamais utilisé ;
+      # - zip (RUSTSEC-2026-0545) : entrée AES tronquée rendue sans vérification. Ne sert
+      #   qu'à restaurer une sauvegarde protégée : le contenu déchiffré est relu comme un ZIP
+      #   (CRC vérifiés) et son HTML nettoyé. zip 4.x vient aussi du plugin de mise à jour ;
       # - quick-xml (RUSTSEC-2026-0194/0195) : dépendance de Tauri, qui ne lit que ses
       #   propres fichiers XML, pas des fichiers fournis par l'utilisateur.
       - name: cargo audit
@@ -48,3 +52,4 @@ jobs:
           --ignore RUSTSEC-2026-0367 --ignore RUSTSEC-2026-0368
           --ignore RUSTSEC-2026-0369 --ignore RUSTSEC-2026-0429
           --ignore RUSTSEC-2026-0194 --ignore RUSTSEC-2026-0195
+          --ignore RUSTSEC-2026-0545 --ignore RUSTSEC-2026-0548

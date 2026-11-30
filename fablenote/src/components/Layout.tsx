@@ -15,6 +15,7 @@ import SplitPane from "./SplitPane";
 import NoteTabs from "./NoteTabs";
 import WhatsNew from "./WhatsNew";
 import TaskDueDaemon from "./TaskDueDaemon";
+import UndoDeleteToast from "./UndoDeleteToast";
 import { openDailyNote } from "../lib/dailyNote";
 import CommandPalette from "./CommandPalette";
 import { setFocusFullscreen } from "../lib/focus";
@@ -247,6 +248,7 @@ export default function Layout() {
       <SyncDaemon />
       <WhatsNew />
       <TaskDueDaemon />
+      <UndoDeleteToast />
 
 
       {/* Quick open modal */}

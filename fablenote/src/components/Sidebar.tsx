@@ -6,6 +6,7 @@ import {
   ListChecks,
   ChevronRight,
   Columns2,
+  Copy,
   Download,
   FilePlus,
   Folder,
@@ -43,6 +44,10 @@ import { drag } from "./sidebar/dragState";
 import { buildTree } from "../lib/noteTree";
 import type { MenuAction } from "./sidebar/TreeItems";
 import { FolderNode, NoteItem, NewFolderInput } from "./sidebar/TreeItems";
+import { SelectionBar } from "./sidebar/SelectionBar";
+import { targetsFor } from "./sidebar/selection";
+import { trashNotes } from "../lib/undoDelete";
+import { duplicateNote } from "../lib/duplicateNote";
 // Chargés à l'ouverture : ces panneaux (et d3 / diff) ne pèsent plus sur le démarrage.
 const TreeMapPanel = lazy(() => import("./TreeMapPanel"));
 const CalendarPanel = lazy(() => import("./CalendarPanel"));
@@ -173,7 +178,7 @@ export default function Sidebar() {
   const renameRef = useRef<HTMLInputElement>(null);
 
   type LastMove =
-    | { type: "note"; id: string; fromFolder: string | null; toFolder: string | null }
+    | { type: "notes"; moves: { id: string; fromFolder: string | null }[] }
     | { type: "folder"; oldPath: string; newPath: string };
   const [lastMove, setLastMove] = useState<LastMove | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -186,7 +191,7 @@ export default function Sidebar() {
 
   const handleUndo = () => {
     if (!lastMove) return;
-    if (lastMove.type === "note") moveNote(lastMove.id, lastMove.fromFolder);
+    if (lastMove.type === "notes") lastMove.moves.forEach((m) => moveNote(m.id, m.fromFolder));
     else renameFolder(lastMove.newPath, lastMove.oldPath);
     setLastMove(null);
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
@@ -267,12 +272,18 @@ export default function Sidebar() {
     [notes, folders],
   );
 
-  const handleNoteDrop = (noteId: string, toFolder: string | null) => {
-    const fromFolder = notes.find((n) => n.id === noteId)?.folder ?? null;
-    if (fromFolder === toFolder) return;
-    moveNote(noteId, toFolder);
-    recordMove({ type: "note", id: noteId, fromFolder, toFolder });
+  /** Déplace des notes (annulable) ; celles déjà dans le dossier ne bougent pas. */
+  const moveNotes = (ids: string[], toFolder: string | null) => {
+    const moves = ids
+      .map((id) => ({ id, fromFolder: notes.find((n) => n.id === id)?.folder ?? null }))
+      .filter((m) => m.fromFolder !== toFolder);
+    if (moves.length === 0) return;
+    moves.forEach((m) => moveNote(m.id, toFolder));
+    recordMove({ type: "notes", moves });
   };
+
+  // Une note glissée qui fait partie de la sélection emmène toute la sélection.
+  const handleNoteDrop = (noteId: string, toFolder: string | null) => moveNotes(targetsFor(noteId), toFolder);
 
   const handleFolderDrop = (draggedPath: string, targetFolderPath: string | null) => {
     const lastName = draggedPath.split("/").pop()!;
@@ -623,10 +634,14 @@ export default function Sidebar() {
             ))}
         </div>
 
+        <SelectionBar folders={allFolderPaths} onMove={moveNotes} />
+
         {lastMove && (
           <div className="mx-2 mb-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-hover border border-border text-xs text-secondary">
             <span className="flex-1 truncate">
-              {lastMove.type === "note" ? t("Note déplacée") : t("Dossier déplacé")}
+              {lastMove.type === "folder" ? t("Dossier déplacé")
+                : lastMove.moves.length > 1 ? t("{n} notes déplacées", { n: lastMove.moves.length })
+                : t("Note déplacée")}
             </span>
             <button
               onClick={handleUndo}
@@ -713,6 +728,13 @@ export default function Sidebar() {
                   <Columns2 size={13} />
                   {t("Ouvrir côte à côte")}
                 </button>
+                <button
+                  className="w-full flex items-center gap-2 px-3 py-2 text-sm text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  onClick={() => { closeMenu(); duplicateNote(menu.note.id).catch((e) => console.error("duplicate:", e)); }}
+                >
+                  <Copy size={13} />
+                  {t("Dupliquer")}
+                </button>
                 <div className="border-t border-border my-1" />
 
                 {/* Color picker */}
@@ -757,7 +779,7 @@ export default function Sidebar() {
                   <div className="absolute left-full top-0 ml-1 bg-panel border border-border rounded-lg shadow-xl py-1 min-w-40 hidden group-hover:block z-50">
                     <button
                       className="w-full flex items-center gap-2 px-3 py-2 text-sm text-secondary hover:text-primary hover:bg-hover transition-colors"
-                      onClick={() => { moveNote(menu.note.id, null); closeMenu(); }}
+                      onClick={() => { moveNotes(targetsFor(menu.note.id), null); closeMenu(); }}
                     >
                       — {t("Racine")}
                     </button>
@@ -765,7 +787,7 @@ export default function Sidebar() {
                       <button
                         key={fp}
                         className="w-full flex items-center gap-2 px-3 py-2 text-sm text-secondary hover:text-primary hover:bg-hover transition-colors"
-                        onClick={() => { moveNote(menu.note.id, fp); closeMenu(); }}
+                        onClick={() => { moveNotes(targetsFor(menu.note.id), fp); closeMenu(); }}
                       >
                         <Folder size={11} className="text-muted shrink-0" />
                         <span className="truncate">{fp}</span>
@@ -796,10 +818,12 @@ export default function Sidebar() {
                 <div className="border-t border-border my-1" />
                 <button
                   className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-hover transition-colors"
-                  onClick={() => { deleteNote(menu.note.id); closeMenu(); }}
+                  onClick={() => { trashNotes(targetsFor(menu.note.id)).catch((e) => console.error(e)); closeMenu(); }}
                 >
                   <Trash2 size={13} />
-                  {t("Supprimer")}
+                  {targetsFor(menu.note.id).length > 1
+                    ? t("Supprimer les {n} notes", { n: targetsFor(menu.note.id).length })
+                    : t("Supprimer")}
                 </button>
               </>
             )}

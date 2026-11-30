@@ -69,7 +69,10 @@ pub fn worker_main(kind: &str) {
     if std::io::stdin().read_to_end(&mut bytes).is_err() { return; }
     #[cfg(windows)]
     unsafe {
+        use windows::Win32::System::Diagnostics::Debug::{SetErrorMode, SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX};
         use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
+        // Si Windows plante sur un fichier abîmé, pas de fenêtre « NATIA a cessé de fonctionner ».
+        SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
         let _ = RoInitialize(RO_INIT_MULTITHREADED);
     }
     let text = match kind {

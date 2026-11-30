@@ -34,7 +34,18 @@ export const MANUAL_EN: ManualChapter[] = [
       {
         title: "Trash",
         blocks: [
-          { p: "A deleted note or folder goes to the trash (button at the bottom of the sidebar). You can restore it or delete it permanently." },
+          { p: "A deleted note or folder goes to the trash (button at the bottom of the sidebar). You can restore it or delete it permanently. Right after deleting a note, “Undo” at the bottom of the window brings it back." },
+        ],
+      },
+      {
+        title: "Several notes at once",
+        blocks: [
+          { list: [
+            "`Ctrl+click` a note to add it to the selection (along with the open note); `Shift+click` selects every note in between.",
+            "The bar that appears below the list lets you **move**, **pin** or **delete** the whole selection; dragging a selected note onto a folder takes the others along. `Esc` clears the selection.",
+            "Right-click → **Duplicate**: a copy of the note (content, tags, folder), opened right away. Attached files stay those of the original note.",
+            "Dragging a note from the sidebar into another note inserts a `[[…]]` link to it.",
+          ] },
         ],
       },
       {
@@ -135,6 +146,8 @@ export const MANUAL_EN: ManualChapter[] = [
             "**Tabs**: every opened note gets a tab above the editor. `Ctrl+Tab` / `Ctrl+Shift+Tab` to switch, `Ctrl+1…9` to jump to a tab, `Ctrl+W` or middle-click to close; drag a tab to move it. Settings → Appearance to hide them.",
             "**Global search** `Ctrl+Shift+F`: searches titles, content and the text of attached PDFs, ignoring case and accents.",
             "`Alt+←` / `Alt+→`: previous / next note.",
+            "**Outline** `Ctrl+Shift+O` (or the list icon next to the title): the note's headings, on the left; click one to jump there, the current section is highlighted.",
+            "A reopened note picks up **where you left it** (scroll position and cursor).",
           ] },
         ],
       },
@@ -180,6 +193,7 @@ export const MANUAL_EN: ManualChapter[] = [
             ["Ctrl+D", "Today's note"],
             ["Ctrl+Alt+N", "Quick capture (from anywhere)"],
             ["Ctrl+Shift+T", "Tasks"],
+            ["Ctrl+Shift+O", "Note outline"],
             ["Ctrl+P", "Palette (notes and commands)"],
             ["Ctrl+Shift+P", "Commands"],
             ["Ctrl+Tab", "Next tab"],

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Clipboard, Loader2, Stethoscope, X } from "lucide-react";
 import { buildDiagnostics } from "../../lib/diagnostics";
 import { useT } from "../../i18n";
@@ -18,10 +18,17 @@ export default function DiagnosticsButton() {
 
   const copy = async () => {
     if (!text) return;
-    await navigator.clipboard.writeText(text).catch(() => {});
+    try { await navigator.clipboard.writeText(text); } catch { return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  useEffect(() => {
+    if (text === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setText(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [text]);
 
   return (
     <>

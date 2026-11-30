@@ -11,7 +11,7 @@ export const UPDATED_FROM_KEY = "natia_updated_from";
 
 export const RELEASES: Release[] = [
   {
-    version: "6.4.0",
+    version: "6.4.1",
     items: [
       msg("Capture rapide (Ctrl+Alt+N, depuis n'importe quelle application) : une note ou une tâche en deux secondes."),
       msg("Échéances des tâches (@demain, @vendredi, date) : rappel Windows le jour J, vue « Par échéance », calendrier."),
@@ -21,6 +21,9 @@ export const RELEASES: Release[] = [
       msg("Vue Tâches : toutes les cases à cocher de toutes vos notes ; créez une tâche directement depuis la vue."),
       msg("« Demander à mes notes » lit aussi le texte des PDF joints."),
       msg("Conflits de synchronisation : liste des copies, comparaison côte à côte, garder l'une ou l'autre."),
+      msg("Sommaire de la note (Ctrl+Shift+O), barre de mise en forme sur le texte sélectionné, retour là où vous en étiez."),
+      msg("Plusieurs notes à la fois (Ctrl+clic, Maj+clic), dupliquer une note, « Annuler » juste après une suppression."),
+      msg("Couleur d'accent au choix (Paramètres → Apparence)."),
       msg("Démarrage plus rapide : les panneaux lourds se chargent à l'ouverture."),
     ],
   },

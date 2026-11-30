@@ -4,6 +4,10 @@ import "./debug/logger"; // installe les intercepteurs console + window.onerror 
 import App from "./App";
 import CaptureWindow from "./components/CaptureWindow";
 import "./index.css";
+import { initAccent } from "./lib/accent";
+
+// Couleur d'accent choisie (Paramètres → Apparence), dans chaque fenêtre.
+initAccent();
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },

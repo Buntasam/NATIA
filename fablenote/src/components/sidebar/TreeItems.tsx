@@ -6,6 +6,7 @@ import { locale, useT } from "../../i18n";
 import React from "react";
 import { drag } from "./dragState";
 import { TreeFolder } from "../../lib/noteTree";
+import { ROW_ATTR, clearSelection, selectRange, setAnchor, toggleSelected, useSelection } from "./selection";
 
 // Éléments de l'arbre de la barre latérale.
 
@@ -125,8 +126,8 @@ export function FolderNode({
           className={`text-muted shrink-0 transition-transform ${isOpen ? "rotate-90" : ""}`}
         />
         {isOpen
-          ? <FolderOpen size={14} className="shrink-0" style={{ color: folderColor ?? "#d97757" }} />
-          : <Folder size={14} className="shrink-0" style={{ color: isDragOver ? "#d97757" : (folderColor ?? "var(--color-muted)") }} />}
+          ? <FolderOpen size={14} className="shrink-0" style={{ color: folderColor ?? "var(--color-accent)" }} />
+          : <Folder size={14} className="shrink-0" style={{ color: isDragOver ? "var(--color-accent)" : (folderColor ?? "var(--color-muted)") }} />}
 
         {renamingPath === folder.path ? (
           <input
@@ -230,19 +231,35 @@ export function NoteItem({
   onMenu: (e: React.MouseEvent) => void;
 }) {
   const t = useT();
+  const selected = useSelection((s) => s.ids.has(note.id));
   return (
     <div
       draggable
+      {...{ [ROW_ATTR]: note.id }}
+      aria-selected={selected || undefined}
       onDragStart={(e) => {
         drag.current = { type: "note", id: note.id };
         e.dataTransfer.setData("text/plain", `note:${note.id}`);
-        e.dataTransfer.effectAllowed = "move";
+        // « copy » : la note peut aussi être déposée dans l'éditeur (lien [[…]]).
+        e.dataTransfer.effectAllowed = "copyMove";
       }}
       onDragEnd={() => { drag.current = null; }}
-      onClick={onSelect}
-      onContextMenu={onMenu}
+      onClick={(e) => {
+        // Ctrl+clic : ajouter ou retirer de la sélection ; Maj+clic : sélectionner une plage.
+        if (e.ctrlKey || e.metaKey) { toggleSelected(note.id); return; }
+        if (e.shiftKey) { e.preventDefault(); selectRange(note.id); return; }
+        clearSelection();
+        setAnchor(note.id);
+        onSelect();
+      }}
+      onContextMenu={(e) => {
+        if (!useSelection.getState().ids.has(note.id)) clearSelection();
+        onMenu(e);
+      }}
       className={`group px-3 py-2 rounded-lg cursor-grab active:cursor-grabbing mb-0.5 transition-colors select-none ${
-        active ? "bg-active text-primary" : "text-secondary hover:bg-hover hover:text-primary"
+        selected
+          ? "bg-accent/15 ring-1 ring-inset ring-accent/40 text-primary"
+          : active ? "bg-active text-primary" : "text-secondary hover:bg-hover hover:text-primary"
       }`}
       // Hors de l'écran, le navigateur ne calcule pas son rendu : la liste reste fluide avec
       // des milliers de notes.
@@ -259,7 +276,11 @@ export function NoteItem({
           <span className="text-xs text-muted">{formatDate(note.updated_at)}</span>
           <button
             className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-primary transition-all"
-            onClick={(e) => { e.stopPropagation(); onMenu(e); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!useSelection.getState().ids.has(note.id)) clearSelection();
+              onMenu(e);
+            }}
             aria-label={t("Plus d'actions")}
           >
             <MoreHorizontal size={11} />
