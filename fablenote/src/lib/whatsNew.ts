@@ -11,6 +11,15 @@ export const UPDATED_FROM_KEY = "natia_updated_from";
 
 export const RELEASES: Release[] = [
   {
+    version: "6.6.0",
+    items: [
+      msg("Nouvel assistant de bienvenue : thème, IA en un clic, mot de passe et sauvegarde réglés sans ouvrir les paramètres (Paramètres → Application → Revoir le guide)."),
+      msg("Démarrage plus rapide : l'animation du logo ne s'affiche en entier qu'après une mise à jour."),
+      msg("Panneau IA : installation de l'IA intégrée en un clic quand aucune IA n'est prête."),
+      msg("Dictée vocale réparée : transcription par Whisper sur ce PC, hors ligne."),
+    ],
+  },
+  {
     version: "6.5.0",
     items: [
       msg("Tâches récurrentes (@chaque lundi) et vue Tableau des tâches, à glisser d'une colonne à l'autre."),

@@ -29,6 +29,8 @@ import CloudAiNotice, { onlineProviderLabel } from "./CloudAiNotice";
 import { fetchModels } from "../hooks/useOllama";
 import { CorrectionModal } from "./ai/CorrectionModal";
 import { OpButton } from "./ai/OpButton";
+import { NoAiBanner } from "./ai/NoAiBanner";
+import { aiReady } from "../lib/aiSetup";
 import { aiChat, aiStream, activeModel } from "../lib/aiInvoke";
 import { buildMemoryContext } from "../lib/memoryContext";
 import { locale, msg, tr, trError, useT } from "../i18n";
@@ -1014,6 +1016,7 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
           );
         })()}
         {activeTab === "ops" && <CloudAiNotice service={onlineService} className="mx-3 mb-2" />}
+        {activeTab === "ops" && !isConnectionActive && !aiReady(effectiveSettings) && <NoAiBanner />}
 
         {/* Inline add-key form */}
         {activeTab === "ops" && showAddKey && (

@@ -72,11 +72,22 @@ export const MANUAL_EN: ManualChapter[] = [
     title: "Editor",
     topics: [
       {
+        title: "Voice dictation",
+        blocks: [
+          { steps: [
+            "**Microphone** button at the top of the note. The first time, choose a model to download (Whisper Small recommended, 264 MB): dictation then runs **on this PC**, offline, sending nothing.",
+            "Speak, pause if needed, then **Stop and transcribe**: the text arrives a few seconds later (faster with a small model).",
+            "**Insert** puts it in the note; **Reformat with AI** fixes punctuation and structures the text first. **Play again** replays the recording.",
+          ] },
+          { tip: "The language is the app's language. The recording is never kept: the temporary file is deleted after transcription." },
+        ],
+      },
+      {
         title: "Formatting",
         blocks: [
           { p: "The toolbar above the note offers: headings, bold, italic, underline, strikethrough, highlight, colours, lists, checkboxes, quotes, code blocks, links, images and tables." },
           { p: "**Select some text**: a small bar appears right above it, with bold, italic, underline, strikethrough, highlight, code, link and H1 to H3 headings. It also works in focus mode, without the toolbar. The number of selected words shows at the bottom of the note." },
-          { p: "Markdown also works as you type: `# ` for a heading, `- ` for a list, `[ ] ` for a checkbox, `**text**` for bold. Type `/` to open the insert menu." },
+          { p: "Markdown also works as you type: `# ` for a heading, `- ` for a list, `[ ] ` for a checkbox, `**text**` for bold. Type `/` to open the insert menu (`/heading`, `/table`… filters the list): `Tab` or `↑` `↓` to choose, `Shift+Tab` to go back up, `Enter` to confirm. Same in the `[[` menu." },
           { p: "**Callouts**: `/` then “callout” (blue info, green tip, orange warning, red danger) frames the paragraph. Click the callout's icon to change its color. They become Obsidian callouts (`> [!info]`) in Markdown exports, and the other way round on import." },
           { tip: "Pasted or inserted images are automatically reduced (1600 px max) so the database stays light." },
         ],
@@ -646,7 +657,8 @@ export const MANUAL_EN: ManualChapter[] = [
       {
         title: "Setup guide",
         blocks: [
-          { p: "On first launch (and after a reset), a guide offers the three recommended settings: password, AI, automatic backup. Each is optional. Settings → Application → **Show the guide** to reopen it." },
+          { p: "On first launch (and after a reset), a wizard sets everything up in a few clicks, without going through the settings: language and terms, theme and accent color, AI (built-in in one click or an API key, with a test), password, automatic backup (OneDrive suggested if installed). Only the terms are required; the rest can wait. It ends with a **welcome note** to tick through the essentials. Settings → Application → **Show the guide** to reopen it." },
+          { p: "The AI panel also offers to **install the built-in AI in one click** as long as no AI is ready." },
         ],
       },
       {

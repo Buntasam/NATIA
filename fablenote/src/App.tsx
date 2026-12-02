@@ -6,11 +6,12 @@ import { lockSafely } from "./lib/lockSafely";
 import { isCloseToTray } from "./lib/windowPrefs";
 import { useStore } from "./store";
 import Layout from "./components/Layout";
-import SetupGuide, { openSetupGuide } from "./components/SetupGuide";
+import SetupGuide from "./components/SetupGuide";
 import UpdatePrompt from "./components/UpdatePrompt";
 import { LEGAL_VERSION } from "./components/legal/legalVersion";
 // Montré au premier lancement et après une mise à jour : chargé seulement à ce moment-là.
 const TermsGate = lazy(() => import("./components/legal/TermsGate"));
+const Welcome = lazy(() => import("./components/onboarding/Welcome"));
 import LockScreen from "./components/LockScreen";
 import CloseOverlay, { waitForCloseConfirm, callSaveNow } from "./components/CloseOverlay";
 import SplashScreen from "./components/SplashScreen";
@@ -122,9 +123,15 @@ export default function App() {
       <CloseOverlay />
       {/* Une fois les conditions acceptées : rien n'est demandé au réseau avant. */}
       {terms === "ok" && <UpdatePrompt />}
-      {terms === null ? null : terms !== "ok" ? (
+      {terms === null ? null : terms === "missing" && !(hasPassword && isLocked) ? (
+        // Premier lancement (ou après une réinitialisation) : l'assistant de bienvenue, qui
+        // commence par les conditions.
         <Suspense fallback={null}>
-          <TermsGate updated={terms === "old"} onAccepted={() => { setTerms("ok"); if (terms === "missing") openSetupGuide(); }} />
+          <Welcome mode="first" onDone={() => setTerms("ok")} />
+        </Suspense>
+      ) : terms !== "ok" ? (
+        <Suspense fallback={null}>
+          <TermsGate updated={terms === "old"} onAccepted={() => setTerms("ok")} />
         </Suspense>
       ) : hasPassword && isLocked ? (
         <LockScreen />

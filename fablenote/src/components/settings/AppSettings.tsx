@@ -67,7 +67,7 @@ export default function AppSettings({ form, set }: Pick<SettingsFormProps, "form
           <div>
             <p className="text-sm text-secondary">{t("Guide de démarrage")}</p>
             <p className="text-[10px] text-muted mt-0.5">
-              {guideQueued ? t("Il s'affichera à la fermeture des paramètres.") : t("Mot de passe, IA, sauvegarde automatique : les trois réglages conseillés")}
+              {guideQueued ? t("Il s'affichera à la fermeture des paramètres.") : t("Apparence, IA, mot de passe et sauvegarde, réglés en quelques clics")}
             </p>
           </div>
           <button onClick={openSetupGuide} disabled={guideQueued} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-hover border border-border text-xs text-secondary hover:text-primary hover:border-accent/40 transition-colors disabled:opacity-50">

@@ -92,11 +92,22 @@ export const MANUAL: ManualChapter[] = [
     title: "Éditeur",
     topics: [
       {
+        title: "Dictée vocale",
+        blocks: [
+          { steps: [
+            "Bouton **micro** en haut de la note. La première fois, choisissez un modèle à télécharger (Whisper Small conseillé, 264 Mo) : la dictée fonctionne ensuite **sur ce PC**, hors ligne, sans rien envoyer.",
+            "Parlez, mettez en pause si besoin, puis **Arrêter et transcrire** : le texte arrive quelques secondes après (plus vite avec un petit modèle).",
+            "**Insérer** le place dans la note ; **Reformater avec l'IA** corrige la ponctuation et structure le texte avant de l'insérer. **Réécouter** rejoue l'enregistrement.",
+          ] },
+          { tip: "La langue est celle de l'application. L'enregistrement n'est jamais gardé : le fichier temporaire est effacé après la transcription." },
+        ],
+      },
+      {
         title: "Mise en forme",
         blocks: [
           { p: "La barre d'outils au-dessus de la note propose : titres, gras, italique, souligné, barré, surlignage, couleurs, listes, cases à cocher, citations, blocs de code, liens, images et tableaux." },
           { p: "**Sélectionnez du texte** : une petite barre apparaît juste au-dessus, avec gras, italique, souligné, barré, surligné, code, lien et titres H1 à H3. Elle marche aussi en mode focus, sans barre d'outils. Le nombre de mots sélectionnés s'affiche en bas de la note." },
-          { p: "Le Markdown fonctionne aussi en tapant : `# ` pour un titre, `- ` pour une liste, `[ ] ` pour une case à cocher, `**texte**` pour du gras. Tapez `/` pour ouvrir le menu d'insertion." },
+          { p: "Le Markdown fonctionne aussi en tapant : `# ` pour un titre, `- ` pour une liste, `[ ] ` pour une case à cocher, `**texte**` pour du gras. Tapez `/` pour ouvrir le menu d'insertion (`/titre`, `/tableau`… filtre la liste) : `Tab` ou `↑` `↓` pour choisir, `Maj+Tab` pour remonter, `Entrée` pour valider. Même chose dans le menu `[[`." },
           { p: "**Encadrés** : `/` puis « Encadré » (info bleu, astuce vert, attention orange, danger rouge) encadre le paragraphe. Cliquez sur l'icône de l'encadré pour changer sa couleur. Ils deviennent des callouts Obsidian (`> [!info]`) à l'export Markdown, et inversement à l'import." },
           { tip: "Les images collées ou insérées sont réduites automatiquement (1600 px au maximum) pour que la base reste légère." },
         ],
@@ -666,7 +677,8 @@ export const MANUAL: ManualChapter[] = [
       {
         title: "Guide de démarrage",
         blocks: [
-          { p: "Au premier lancement (et après une réinitialisation), un guide propose les trois réglages conseillés : mot de passe, IA, sauvegarde automatique. Chacun est facultatif. Paramètres → Application → **Revoir le guide** pour le rouvrir." },
+          { p: "Au premier lancement (et après une réinitialisation), un assistant règle tout en quelques clics, sans passer par les paramètres : langue et conditions, thème et couleur d'accent, IA (intégrée en un clic ou clé API, avec un test), mot de passe, sauvegarde automatique (OneDrive proposé s'il est installé). Seules les conditions sont obligatoires ; le reste peut attendre. Il se termine par une **note de bienvenue** à cocher pour découvrir l'essentiel. Paramètres → Application → **Revoir le guide** pour le rouvrir." },
+          { p: "Le panneau IA propose aussi d'**installer l'IA intégrée en un clic** tant qu'aucune IA n'est prête." },
         ],
       },
       {

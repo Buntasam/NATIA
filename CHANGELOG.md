@@ -3,6 +3,21 @@
 Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur la page
 [Releases](https://github.com/Buntasam/NATIA/releases).
 
+## [Non publié]
+
+### Premier lancement
+- **Assistant de bienvenue** en 6 étapes, tout réglé sans ouvrir les paramètres : langue et conditions, thème et couleur d'accent (aperçu en direct), IA (intégrée en un clic avec barre de progression, ou clé API avec test), mot de passe ou PIN avec clé de récupération, sauvegarde automatique (OneDrive proposé). Chaque étape, sauf les conditions, peut être passée. Remplace l'ancien guide (Paramètres → Application → Revoir le guide).
+- **Note de bienvenue** à cocher pour découvrir l'essentiel en faisant.
+- Une nouvelle installation utilise par défaut l'IA intégrée au lieu d'Ollama (rarement installé).
+
+### Correctif
+- **Dictée vocale** : elle échouait toujours (« Erreur : network ») car la reconnaissance vocale de Chrome n'existe pas dans NATIA. Elle passe par **Whisper sur ce PC** (whisper.cpp 1.9.5, modèles de 82 à 574 Mo, vérifiés par empreinte), hors ligne ; le texte arrive à l'arrêt de l'enregistrement.
+
+### Ergonomie
+- **Démarrage plus rapide** : l'animation complète du logo seulement au premier lancement et après une mise à jour ; sinon un fondu court (0,35 s au lieu de 1,7 s).
+- **Menus `/` et `[[` au clavier** : `Tab` / `Maj+Tab` passent d'un élément à l'autre (`/titre` puis `Tab` → Titre 2), `Entrée` valide ; les flèches ne ferment plus le menu.
+- **Panneau IA sans IA prête** : un bouton « Installer l'IA intégrée (1 clic) » au lieu d'une erreur.
+
 ## [6.5.1] — 2026-12-02
 
 ### Correctif

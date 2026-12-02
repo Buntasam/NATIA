@@ -33,6 +33,7 @@ for (const proto of [Range.prototype, Text.prototype as unknown as Range]) {
   if (!proto.getClientRects) proto.getClientRects = emptyRects;
   if (!proto.getBoundingClientRect) proto.getBoundingClientRect = emptyRect;
 }
+if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
 if (!window.matchMedia) {
   window.matchMedia = ((q: string) => ({
     matches: false, media: q, onchange: null,
@@ -90,5 +91,26 @@ describe("éditeur de l'application", () => {
 
     expect(errors.filter((e) => /Maximum update depth|Erreur de rendu/.test(e))).toEqual([]);
     expect(document.querySelector(".ProseMirror")).not.toBeNull();
+  });
+
+  it("menu « / » : Tab passe au titre suivant, Entrée l'applique", async () => {
+    const { useStore } = await import("../store");
+    const { default: Editor } = await import("./Editor");
+    useStore.setState({ notes: Object.values(NOTES), activeNote: { ...NOTES.a, content: "<p></p>" } });
+    host = document.createElement("div");
+    document.body.append(host);
+    await act(async () => { root = createRoot(host!); root.render(<Editor />); });
+    const ed = tiptap()!;
+
+    await act(async () => { ed.commands.focus("end"); ed.commands.insertContent("/titre"); });
+    const selected = () => document.querySelector("button.bg-accent\\/15")?.textContent ?? "";
+    expect(selected()).toMatch(/Titre 1|Heading 1/);
+    key("Tab");
+    expect(selected()).toMatch(/Titre 2|Heading 2/);
+    key("Tab", { shiftKey: true });
+    expect(selected()).toMatch(/Titre 1|Heading 1/);
+    key("Tab"); key("Enter");
+    expect(ed.getHTML()).toMatch(/^<h2>/);
+    expect(ed.getHTML()).not.toContain("/titre");
   });
 });

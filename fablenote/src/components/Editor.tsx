@@ -460,30 +460,44 @@ export default function Editor() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Slash menu keyboard nav
+      // Menus « / » et « [[ » : flèches ou Tab / Maj+Tab pour choisir, Entrée pour valider.
+      // stopPropagation : l'éditeur ne reçoit pas la touche (sinon Tab indente la liste et
+      // les flèches déplacent le curseur, ce qui ferme le menu).
+      const step = e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey) ? 1
+        : e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey) ? -1 : 0;
+      const consume = () => { e.preventDefault(); e.stopPropagation(); };
+
       if (slashMenuRef.current) {
         const filtered = filterSlashItems(slashMenuRef.current.query);
         if (e.key === "Escape") { setSlashMenu(null); return; }
-        if (e.key === "ArrowDown") { e.preventDefault(); setSlashIdx((i) => Math.min(i + 1, filtered.length - 1)); return; }
-        if (e.key === "ArrowUp") { e.preventDefault(); setSlashIdx((i) => Math.max(i - 1, 0)); return; }
+        if (step && filtered.length) {
+          consume();
+          const n = filtered.length;
+          // Tab fait le tour de la liste ; les flèches s'arrêtent aux bords.
+          setSlashIdx((i) => (e.key === "Tab" ? (i + step + n) % n : Math.max(0, Math.min(i + step, n - 1))));
+          return;
+        }
         if (e.key === "Enter" && filtered[slashIdxRef.current]) {
-          e.preventDefault();
+          consume();
           applySlash(filtered[slashIdxRef.current]);
           return;
         }
       }
 
-      // Wikilink autocomplete keyboard nav
       if (wikiMenuRef.current) {
+        const q = wikiMenuRef.current.query;
+        const filtered = q.trim()
+          ? notes.filter((n) => n.title.toLowerCase().includes(q.toLowerCase())).slice(0, 8)
+          : notes.slice(0, 8);
         if (e.key === "Escape") { setWikiMenu(null); return; }
-        if (e.key === "ArrowDown") { e.preventDefault(); setWikiIdx((i) => i + 1); return; }
-        if (e.key === "ArrowUp") { e.preventDefault(); setWikiIdx((i) => Math.max(i - 1, 0)); return; }
+        if (step && filtered.length) {
+          consume();
+          const n = filtered.length;
+          setWikiIdx((i) => (e.key === "Tab" ? (i + step + n) % n : Math.max(0, Math.min(i + step, n - 1))));
+          return;
+        }
         if (e.key === "Enter") {
-          e.preventDefault();
-          const q = wikiMenuRef.current.query;
-          const filtered = q.trim()
-            ? notes.filter((n) => n.title.toLowerCase().includes(q.toLowerCase())).slice(0, 8)
-            : notes.slice(0, 8);
+          consume();
           if (filtered[wikiIdxRef.current]) applyWikilink(filtered[wikiIdxRef.current]);
           return;
         }

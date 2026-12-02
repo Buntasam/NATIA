@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import { NatiaAnimated, NatiaWordmark } from "./Brand";
 
 /** Durée de l'animation d'intro avant le fondu (l'anneau finit vers 1,5 s). */
 const SHOW_MS = 1700;
 const FADE_MS = 350;
+/** Lancements suivants (même version) : un simple fondu, l'app n'attend pas l'animation. */
+const QUICK_MS = 350;
+const SEEN_KEY = "natia_splash_seen";
 
 /** Animation du logo au démarrage de NATIA, par-dessus l'app qui se charge derrière. */
 export default function SplashScreen() {
@@ -11,9 +15,20 @@ export default function SplashScreen() {
 
   useEffect(() => {
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const fade = setTimeout(() => setPhase("fade"), reduced ? 400 : SHOW_MS);
-    const done = setTimeout(() => setPhase("done"), (reduced ? 400 : SHOW_MS) + FADE_MS);
-    return () => { clearTimeout(fade); clearTimeout(done); };
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const start = (showMs: number) => {
+      timers.push(setTimeout(() => setPhase("fade"), showMs));
+      timers.push(setTimeout(() => setPhase("done"), showMs + FADE_MS));
+    };
+    // L'animation complète au premier lancement et après une mise à jour ; sinon un fondu court.
+    getVersion()
+      .then((v) => {
+        let seen = false;
+        try { seen = localStorage.getItem(SEEN_KEY) === v; localStorage.setItem(SEEN_KEY, v); } catch { /* stockage indisponible */ }
+        start(reduced ? 400 : seen ? QUICK_MS : SHOW_MS);
+      })
+      .catch(() => start(reduced ? 400 : SHOW_MS));
+    return () => timers.forEach(clearTimeout);
   }, []);
 
   if (phase === "done") return null;

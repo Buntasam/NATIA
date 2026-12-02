@@ -147,13 +147,13 @@ export function SlashMenu({
 
   return (
     <div
-      className="fixed z-[300] bg-panel border border-border rounded-xl shadow-2xl py-1.5 w-64 max-h-72 overflow-y-auto"
+      className="fixed z-[300] bg-panel border border-border rounded-xl shadow-2xl w-64 max-h-80 flex flex-col overflow-hidden"
       style={{ left: pos.x, top: pos.y }}
     >
       {items.length === 0 ? (
         <p className="px-3 py-2 text-xs text-muted">{t("Aucune commande")}</p>
       ) : (
-        <div ref={listRef}>
+        <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto py-1.5">
           {items.map((item, i) => (
             <button
               key={item.id}
@@ -174,6 +174,11 @@ export function SlashMenu({
             </button>
           ))}
         </div>
+      )}
+      {items.length > 0 && (
+        <p className="shrink-0 px-3 py-1.5 border-t border-border text-[10px] text-muted">
+          {t("Tab ou ↑↓ pour choisir · Entrée pour valider")}
+        </p>
       )}
     </div>
   );

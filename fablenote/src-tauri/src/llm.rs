@@ -262,7 +262,7 @@ pub struct LlmState {
     job: Mutex<Option<usize>>,
 }
 
-fn llm_dir(app: &AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn llm_dir(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("llm"))
 }
 
@@ -283,7 +283,7 @@ fn engine_installed(app: &AppHandle) -> bool {
 }
 
 /// Lance une commande sans ouvrir de fenêtre de console.
-fn hidden(cmd: &mut Command) -> &mut Command {
+pub(crate) fn hidden(cmd: &mut Command) -> &mut Command {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -454,7 +454,7 @@ async fn open_download(client: &reqwest::Client, state: &LlmState, urls: &[&str]
     Err(format!("Téléchargement impossible : {}", last))
 }
 
-async fn download_verified(
+pub(crate) async fn download_verified(
     app: &AppHandle, state: &LlmState, urls: &[&str], dest: &Path,
     sha256: &str, size: u64, kind: &str, id: &str,
 ) -> Result<(), String> {
@@ -498,10 +498,10 @@ async fn download_verified(
 }
 
 /// Un seul téléchargement à la fois.
-struct DownloadGuard<'a>(&'a LlmState);
+pub(crate) struct DownloadGuard<'a>(&'a LlmState);
 
 impl<'a> DownloadGuard<'a> {
-    fn take(state: &'a LlmState) -> Result<Self, String> {
+    pub(crate) fn take(state: &'a LlmState) -> Result<Self, String> {
         if state.downloading.swap(true, Ordering::SeqCst) {
             return Err("Un téléchargement est déjà en cours".to_string());
         }

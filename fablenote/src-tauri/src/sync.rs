@@ -491,6 +491,19 @@ pub async fn detect_cloud_folders() -> Result<Vec<CloudFolder>, String> {
     Ok(detect_cloud())
 }
 
+/// Crée (si besoin) le dossier des sauvegardes automatiques dans un dossier cloud détecté
+/// (assistant de bienvenue) et renvoie son chemin. À part du dossier de synchronisation.
+#[tauri::command]
+pub fn prepare_backup_folder(root: String) -> Result<String, String> {
+    let root = PathBuf::from(root.trim());
+    if !detect_cloud().iter().any(|c| Path::new(&c.root) == root) {
+        return Err("Dossier cloud introuvable sur ce PC".to_string());
+    }
+    let dir = root.join("NATIA Sauvegardes");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.to_string_lossy().into_owned())
+}
+
 /// Crée (si besoin) le dossier NATIA dans le dossier cloud et renvoie son chemin.
 #[tauri::command]
 pub fn prepare_cloud_folder(root: String) -> Result<String, String> {

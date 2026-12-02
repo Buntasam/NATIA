@@ -21,6 +21,7 @@ pub mod ocr;
 mod search;
 mod settings;
 mod llm;
+mod whisper;
 mod system_lock;
 mod tray;
 
@@ -281,6 +282,7 @@ pub fn run() {
             sync::run_sync,
             sync::detect_cloud_folders,
             sync::prepare_cloud_folder,
+            sync::prepare_backup_folder,
             backup::get_backup_config,
             backup::set_backup_config,
             backup::run_backup,
@@ -328,6 +330,10 @@ pub fn run() {
             llm::llm_download_model,
             llm::llm_cancel_download,
             llm::llm_delete_model,
+            whisper::whisper_status,
+            whisper::whisper_install,
+            whisper::whisper_delete_model,
+            whisper::whisper_transcribe,
             images::add_image,
             images::migrate_inline_images,
             images::image_extensions,
