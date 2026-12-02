@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Bell, ChevronLeft, ChevronRight, Square, X } from "lucide-react";
+import { Bell, CalendarDays, ChevronLeft, ChevronRight, Square, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { invoke } from "@tauri-apps/api/core";
 import { useStore } from "../store";
 import { useLocale, useT } from "../i18n";
@@ -264,7 +265,7 @@ export default function CalendarPanel({ onClose }: Props) {
 
               {/* Notes */}
               {selectedNotes.length === 0 && selectedReminders.length === 0 && selectedTasks.length === 0 ? (
-                <p className="text-xs text-muted py-2">{t("Aucune note ni rappel ce jour")}</p>
+                <EmptyState compact icon={CalendarDays} title={t("Aucune note ni rappel ce jour")} />
               ) : selectedNotes.length > 0 && (
                 <>
                   {selectedReminders.length > 0 && (

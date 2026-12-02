@@ -5,9 +5,15 @@ import App from "./App";
 import CaptureWindow from "./components/CaptureWindow";
 import "./index.css";
 import { initAccent } from "./lib/accent";
+import { installMotion } from "./lib/motion";
+import { startMinuteClock } from "./lib/relativeDate";
 
 // Couleur d'accent choisie (Paramètres → Apparence), dans chaque fenêtre.
 initAccent();
+// Fermetures en douceur (fenêtres, menus, lignes supprimées) : src/lib/motion.ts.
+installMotion();
+// Dates relatives (« il y a 5 min ») tenues à jour.
+startMinuteClock();
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Folder, RotateCcw, Trash2, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { useStore } from "../store";
 import { TrashItem } from "../types";
 import { locale, useT } from "../i18n";
+import { Skeleton } from "./Motion";
 
 function fmtDate(iso: string) {
   try {
@@ -80,12 +82,9 @@ export default function TrashPanel() {
         {/* Body */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="flex items-center justify-center py-16 text-muted text-sm">{t("Chargement…")}</div>
+            <Skeleton rows={4} className="px-4 py-4" />
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted">
-              <Trash2 size={32} className="opacity-20" />
-              <p className="text-sm">{t("La corbeille est vide")}</p>
-            </div>
+            <EmptyState icon={Trash2} title={t("La corbeille est vide")} hint={t("Les notes et dossiers supprimés arrivent ici ; vous pourrez les restaurer.")} />
           ) : (
             <div className="flex flex-col divide-y divide-border">
               {items.map((item) => (

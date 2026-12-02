@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import DOMPurify from "dompurify";
+import EmptyState from "./EmptyState";
 import {
   Brain, Check, ChevronRight, Copy, FilePlus2, FileText, Loader2, MessageSquarePlus,
   Library, MessagesSquare, Pencil, Search, Send, Trash2, X,
@@ -280,7 +281,7 @@ export function ConvPanel({ onClose }: { onClose: () => void }) {
             {scope === "all" ? (
               <p className="text-[11px] text-muted/70 mt-1 px-4">{t("Posez une question : l'IA cherche la réponse dans vos notes et indique lesquelles elle a utilisées.")}</p>
             ) : activeNote && (
-              <p className="text-[11px] text-muted/70 mt-1">{t("L'IA a accès au contenu de ta note")}</p>
+              <p className="text-[11px] text-muted/70 mt-1">{t("L'IA a accès au contenu de votre note")}</p>
             )}
           </div>
         )}
@@ -443,10 +444,10 @@ export function ConvHistory({ onExpand }: { onExpand: () => void }) {
 
       <div className="flex-1 overflow-y-auto p-1.5 flex flex-col gap-0.5">
         {list.length === 0 && (
-          <p className="text-[11px] text-muted text-center px-3 py-6 leading-relaxed">{t("Vos conversations apparaîtront ici.")}</p>
+          <EmptyState compact icon={MessagesSquare} title={t("Vos conversations apparaîtront ici.")} />
         )}
         {list.length > 0 && shown.length === 0 && (
-          <p className="text-[11px] text-muted text-center px-3 py-4">{t("Aucun résultat")}</p>
+          <EmptyState compact icon={Search} title={t("Aucun résultat")} />
         )}
         {shown.map((c) => {
           const active = c.id === currentId;

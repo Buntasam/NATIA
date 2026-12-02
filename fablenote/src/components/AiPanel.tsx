@@ -1260,7 +1260,7 @@ export default function AiPanel({ onOpenConv }: { onOpenConv: () => void }) {
                   value={quickInput}
                   onChange={(e) => setQuickInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runQuick(); } }}
-                  placeholder={t("Pose une question…")}
+                  placeholder={t("Posez une question…")}
                   disabled={quickLoading}
                   className="flex-1 bg-hover border border-border rounded-lg px-2.5 py-1.5 text-xs text-primary outline-none focus:border-accent/50 transition-colors placeholder-muted disabled:opacity-50"
                 />

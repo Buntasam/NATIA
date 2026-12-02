@@ -2,7 +2,9 @@ import { useState } from "react";
 import { ChevronRight, Folder, FolderOpen, MoreHorizontal } from "lucide-react";
 import { useStore } from "../../store";
 import { NoteMetadata } from "../../types";
-import { locale, useT } from "../../i18n";
+import { useT } from "../../i18n";
+import { fullDate, relativeDate, useMinute } from "../../lib/relativeDate";
+import { useNoteListStyle, usePreviews } from "../../lib/notePreviews";
 import React from "react";
 import { drag } from "./dragState";
 import { TreeFolder } from "../../lib/noteTree";
@@ -17,16 +19,6 @@ export type MenuAction =
   | { kind: "folder"; path: string; x: number; y: number };
 
 type Note = NoteMetadata & { content: string };
-
-// ─── Date helper ─────────────────────────────────────────────────────────────
-
-function formatDate(iso: string) {
-  const d = new Date(iso);
-  const diff = Date.now() - d.getTime();
-  if (diff < 86_400_000) return d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
-  if (diff < 604_800_000) return d.toLocaleDateString(locale(), { weekday: "short" });
-  return d.toLocaleDateString(locale(), { day: "2-digit", month: "short" });
-}
 
 // ─── Folder node ─────────────────────────────────────────────────────────────
 
@@ -175,7 +167,7 @@ export function FolderNode({
 
       {/* Children */}
       {isOpen && (
-        <div>
+        <div className="natia-expand">
           {folder.children.map((child) => (
             <FolderNode
               key={child.path}
@@ -251,9 +243,13 @@ export function NoteItem({
 }) {
   const t = useT();
   const selected = useSelection((s) => s.ids.has(note.id));
+  const now = useMinute((s) => s.now);
+  const rich = useNoteListStyle((s) => s.style) === "rich";
+  const preview = usePreviews((s) => (rich ? s.map[note.id] : undefined));
   return (
     <div
       draggable
+      data-natia-live=""
       {...{ [ROW_ATTR]: note.id, [ROW]: `note:${note.id}` }}
       aria-selected={selected || undefined}
       aria-current={active || undefined}
@@ -307,14 +303,14 @@ export function NoteItem({
         if (!useSelection.getState().ids.has(note.id)) clearSelection();
         onMenu(e);
       }}
-      className={`group px-3 py-2 rounded-lg cursor-grab active:cursor-grabbing mb-0.5 transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+      className={`group px-3 ${rich ? "py-2" : "py-1.5"} rounded-lg cursor-grab active:cursor-grabbing mb-0.5 transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
         selected
           ? "bg-accent/15 ring-1 ring-inset ring-accent/40 text-primary"
           : active ? "bg-active text-primary" : "text-secondary hover:bg-hover hover:text-primary"
       }`}
       // Hors de l'écran, le navigateur ne calcule pas son rendu : la liste reste fluide avec
       // des milliers de notes.
-      style={{ paddingLeft: `${12 + indent}px`, contentVisibility: "auto", containIntrinsicSize: "auto 40px" }}
+      style={{ paddingLeft: `${12 + indent}px`, contentVisibility: "auto", containIntrinsicSize: rich ? "auto 58px" : "auto 32px" }}
     >
       <div className="flex items-start justify-between gap-1">
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
@@ -324,7 +320,7 @@ export function NoteItem({
           <span className="text-sm font-medium truncate leading-snug">{note.title}</span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <span className="text-xs text-muted">{formatDate(note.updated_at)}</span>
+          <span className="text-[11px] text-muted whitespace-nowrap" title={fullDate(note.updated_at)}>{relativeDate(note.updated_at, now)}</span>
           <button
             className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-primary transition-all"
             onClick={(e) => {
@@ -338,7 +334,11 @@ export function NoteItem({
           </button>
         </div>
       </div>
-      {note.tags.length > 0 && (
+      {/* Liste détaillée : le début du texte sous le titre. */}
+      {preview && (
+        <p className={`text-xs truncate leading-snug mt-0.5 ${color ? "pl-3.5" : ""} ${active || selected ? "text-secondary" : "text-muted"}`}>{preview}</p>
+      )}
+      {rich && note.tags.length > 0 && (
         <div className="flex gap-1 mt-1 flex-wrap">
           {note.tags.slice(0, 2).map((tag) => (
             <button

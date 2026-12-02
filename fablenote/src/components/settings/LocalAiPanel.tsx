@@ -155,7 +155,7 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
       {!status.engine_installed ? (
         <div className="flex flex-col gap-2">
           <p className="text-xs text-secondary">
-            {t("Installation automatique : moteur llama.cpp ({engine}) puis le modèle adapté à ton PC (environ {model}).", {
+            {t("Installation automatique : moteur llama.cpp ({engine}) puis le modèle adapté à votre PC (environ {model}).", {
               engine: gb(status.engine_size), model: gb(recommended?.size ?? 0),
             })}
           </p>
@@ -171,8 +171,8 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
           <p className="text-[11px] text-muted flex items-center gap-1.5">
             <Cpu size={11} className="shrink-0" />
             {status.gpu
-              ? t("Ton PC : {ram} de RAM · {gpu} ({vram})", { ram: memory(status.ram_gb), gpu: status.gpu.name, vram: memory(status.gpu.vram_mib / 1024) })
-              : t("Ton PC : {ram} de RAM · pas de carte graphique dédiée", { ram: memory(status.ram_gb) })}
+              ? t("Votre PC : {ram} de RAM · {gpu} ({vram})", { ram: memory(status.ram_gb), gpu: status.gpu.name, vram: memory(status.gpu.vram_mib / 1024) })
+              : t("Votre PC : {ram} de RAM · pas de carte graphique dédiée", { ram: memory(status.ram_gb) })}
           </p>
           <div className="flex flex-col gap-1.5">
             {status.models.map((m) => {
@@ -332,7 +332,7 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
         </>
       )}
 
-      {done && <p className="text-xs text-green-500">{t("✓ L'IA intégrée est prête. Ouvre le panneau IA pour l'essayer.")}</p>}
+      {done && <p className="text-xs text-green-500">{t("✓ L'IA intégrée est prête. Ouvrez le panneau IA pour l'essayer.")}</p>}
       {error && <p className="text-xs text-red-400 whitespace-pre-wrap">{error}</p>}
     </div>
   );

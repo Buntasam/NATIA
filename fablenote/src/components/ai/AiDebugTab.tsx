@@ -241,7 +241,7 @@ export function AiDebugTab({
       {!lastTrace && traceHistory.length === 0 && (
         <div className="text-center py-6">
           <Zap size={20} className="text-muted mx-auto mb-2" />
-          <p className="text-xs text-muted">{t("Lance une opération pour voir la trace")}</p>
+          <p className="text-xs text-muted">{t("Lancez une opération pour voir la trace")}</p>
         </div>
       )}
 

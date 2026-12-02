@@ -20,7 +20,7 @@ export default function MemorySettings() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-secondary">{t("Mémoire persistante")}</p>
-            <p className="text-[10px] text-muted mt-0.5">{t("Collecte le contexte de tes projets, sujets et habitudes")}</p>
+            <p className="text-[10px] text-muted mt-0.5">{t("Collecte le contexte de vos projets, sujets et habitudes")}</p>
           </div>
           <button
             role="switch"

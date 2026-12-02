@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "i18n:check": "node scripts/i18n-check.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "screenshots": "node scripts/screenshots/capture.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.12.4",

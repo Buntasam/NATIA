@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff, Plus, StickyNote, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { LockPostIt, POSTIT_COLORS, arePostItsHidden, loadPostIts, newPostIt, savePostIts, setPostItsHidden } from "../lib/lockPostIts";
 import { useT } from "../i18n";
 
@@ -50,7 +51,7 @@ export default function PostItsPanel({ onClose }: { onClose: () => void }) {
 
         <div className="flex-1 overflow-y-auto p-5">
           {postIts.length === 0 ? (
-            <p className="text-muted text-sm text-center py-8">{t("Aucun post-it")}</p>
+            <EmptyState icon={StickyNote} title={t("Aucun post-it")} />
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
               {postIts.map((p) => (

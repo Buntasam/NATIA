@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CloudAlert, Columns2, FileText, X } from "lucide-react";
+import { CheckCircle2, CloudAlert, Columns2, FileText, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { useStore } from "../store";
 import { findConflicts, Conflict } from "../lib/conflicts";
 import { trError, useT } from "../i18n";
@@ -52,7 +53,7 @@ export default function ConflictsPanel() {
         </p>
         {error && <p className="px-4 pt-2 text-xs text-red-500">{error}</p>}
         <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
-          {conflicts.length === 0 && <p className="text-sm text-muted text-center py-8">{t("Aucun conflit : tout est à jour.")}</p>}
+          {conflicts.length === 0 && <EmptyState icon={CheckCircle2} title={t("Aucun conflit : tout est à jour.")} />}
           {conflicts.map((c) => (
             <div key={c.copy.id} className="flex flex-col gap-2 p-3 rounded-lg border border-border">
               <div className="flex items-center gap-2 min-w-0">

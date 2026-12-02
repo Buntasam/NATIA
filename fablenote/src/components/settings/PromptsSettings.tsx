@@ -9,6 +9,7 @@ import { SettingsFormProps } from "./types";
 import { locale, useT } from "../../i18n";
 import { promptIn, usePromptLang } from "../../i18n/prompts";
 import PromptLangPicker from "../PromptLangPicker";
+import { Skeleton } from "../Motion";
 
 interface ShadowLibEntry { id: string; name: string; value: string; }
 
@@ -179,7 +180,7 @@ export default function PromptsSettings({ form, set, setForm }: SettingsFormProp
                     <span className="text-xs font-medium text-secondary">{t("Historique des versions")}</span>
                   </div>
                   {loadingHistory ? (
-                    <p className="text-xs text-muted px-3 py-4 text-center">{t("Chargement…")}</p>
+                    <Skeleton rows={3} className="px-3 py-3" />
                   ) : versions.length === 0 ? (
                     <p className="text-xs text-muted px-3 py-4 text-center italic">{t("Aucune version sauvegardée")}</p>
                   ) : (

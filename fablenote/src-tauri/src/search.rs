@@ -31,6 +31,8 @@ pub struct CachedText {
     with_key: bool,
     plain: String,
     folded: String,
+    /// Début du texte, pour la liste des notes (voir `note_previews`).
+    preview: String,
 }
 
 impl Drop for CachedText {
@@ -38,6 +40,7 @@ impl Drop for CachedText {
         use zeroize::Zeroize;
         self.plain.zeroize();
         self.folded.zeroize();
+        self.preview.zeroize();
     }
 }
 
@@ -59,6 +62,35 @@ fn strip_html(html: &str) -> String {
         }
     }
     out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Longueur maximale d'un aperçu, en caractères.
+const PREVIEW_CHARS: usize = 140;
+
+/// Début lisible d'une note : le texte des paragraphes, titres et listes séparés par des
+/// espaces (contrairement à `strip_html`, « <h1>A</h1><p>B</p> » donne « A B »), sans les
+/// balises ni les entités HTML, coupé à `PREVIEW_CHARS` caractères.
+pub(crate) fn preview_text(html: &str) -> String {
+    const BLOCKS: [&str; 16] = ["p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "td", "blockquote", "pre"];
+    let mut out = String::with_capacity(PREVIEW_CHARS * 2);
+    let mut rest = html;
+    while let Some(lt) = rest.find('<') {
+        out.push_str(&rest[..lt]);
+        let Some(gt) = rest[lt..].find('>') else { rest = ""; break };
+        let tag = &rest[lt + 1..lt + gt];
+        let name: String = tag.trim_start_matches('/').chars().take_while(|c| c.is_ascii_alphanumeric()).collect::<String>().to_ascii_lowercase();
+        if BLOCKS.contains(&name.as_str()) { out.push(' '); }
+        rest = &rest[lt + gt + 1..];
+        if out.len() > PREVIEW_CHARS * 8 { break; }
+    }
+    if out.len() <= PREVIEW_CHARS * 8 { out.push_str(rest); }
+    let decoded = out
+        .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">")
+        .replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&");
+    let words = decoded.split_whitespace().collect::<Vec<_>>().join(" ");
+    let total = words.chars().count();
+    if total <= PREVIEW_CHARS { return words; }
+    format!("{}…", char_slice(&words, 0, PREVIEW_CHARS).trim_end())
 }
 
 /// Lettre sans accent (« é » → « e »). Une lettre en donne toujours une seule.
@@ -120,9 +152,11 @@ fn refresh_cached(cache: &mut SearchCache, id: &str, notes_dir: &std::path::Path
     let fresh = cache.get(id).is_some_and(|c| c.stamp == stamp && c.with_key == key.is_some());
     if !fresh {
         let raw = std::fs::read_to_string(&fp).unwrap_or_default();
-        let plain = strip_html(&maybe_dec(key, &raw));
+        let html = maybe_dec(key, &raw);
+        let plain = strip_html(&html);
         let folded = fold(&plain);
-        cache.insert(id.to_string(), CachedText { stamp, with_key: key.is_some(), plain, folded });
+        let preview = preview_text(&html);
+        cache.insert(id.to_string(), CachedText { stamp, with_key: key.is_some(), plain, folded, preview });
     }
 }
 
@@ -301,9 +335,31 @@ fn with_attachment_texts(cache: &SearchCache, files: Vec<(String, String, String
             with_key: c.with_key,
             folded: fold(&plain),
             plain,
+            preview: c.preview.clone(),
         };
         Some((id, entry))
     }).collect()
+}
+
+/// Aperçu (début du texte) de chaque note, pour la liste de la barre latérale.
+/// Réutilise le cache de la recherche : seules les notes modifiées sont relues.
+#[tauri::command]
+pub async fn note_previews(state: State<'_, AppState>) -> Result<std::collections::HashMap<String, String>, String> {
+    crate::require_unlocked(&state)?;
+    let key = state.enc_key.lock().map_err(|e| e.to_string())?.clone();
+    let ids: Vec<String> = {
+        let db = state.db.lock().map_err(|e| e.to_string())?;
+        let mut stmt = db.prepare("SELECT id FROM notes WHERE deleted_at IS NULL").map_err(|e| e.to_string())?;
+        let mapped = stmt.query_map([], |r| r.get(0)).map_err(|e| e.to_string())?;
+        let collected: SqlResult<Vec<String>> = mapped.collect();
+        collected.map_err(|e| e.to_string())?
+    };
+    let mut cache = state.search_cache.lock().map_err(|e| e.to_string())?;
+    Ok(ids.into_iter().map(|id| {
+        refresh_cached(&mut cache, &id, &state.notes_dir, &key);
+        let preview = cache.get(&id).map(|c| c.preview.clone()).unwrap_or_default();
+        (id, preview)
+    }).collect())
 }
 
 // ─── Tâches de toutes les notes (vue « Tâches ») ──────────────────────────────
@@ -568,6 +624,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn preview_separates_blocks_and_decodes_entities() {
+        let html = "<h1>Courses</h1><p>Pain &amp; lait<br>œufs</p><ul data-type=\"taskList\"><li data-checked=\"false\"><p>Appeler <strong>Léa</strong></p></li></ul>";
+        assert_eq!(preview_text(html), "Courses Pain & lait œufs Appeler Léa");
+        assert_eq!(preview_text(""), "");
+    }
+
+    #[test]
+    fn preview_is_cut_on_a_character_boundary() {
+        let long = format!("<p>{}</p>", "é".repeat(400));
+        let p = preview_text(&long);
+        assert!(p.ends_with('…'));
+        assert_eq!(p.chars().count(), PREVIEW_CHARS + 1);
+    }
+
+    #[test]
     fn keyword_similarity_finds_notes_on_the_same_topic() {
         let texts = vec![
             ("a".to_string(), "budget vacances bretagne hotel train reservation"),
@@ -595,7 +666,7 @@ mod tests {
             ("b", "Liste de courses : tomates, pâtes. Réunion parents d'élèves."),
             ("c", "Idées de vacances au soleil."),
         ] {
-            cache.insert(id.to_string(), CachedText { stamp: (0, None), with_key: false, plain: text.to_string(), folded: fold(text) });
+            cache.insert(id.to_string(), CachedText { stamp: (0, None), with_key: false, plain: text.to_string(), folded: fold(text), preview: String::new() });
         }
         let notes = vec![
             ("a".to_string(), "Compte rendu".to_string()),

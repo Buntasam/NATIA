@@ -15,6 +15,7 @@ const Welcome = lazy(() => import("./components/onboarding/Welcome"));
 import LockScreen from "./components/LockScreen";
 import CloseOverlay, { waitForCloseConfirm, callSaveNow } from "./components/CloseOverlay";
 import SplashScreen from "./components/SplashScreen";
+import TitleBar from "./components/TitleBar";
 import { useQuickCaptureReceiver } from "./lib/quickCapture";
 
 export default function App() {
@@ -119,6 +120,7 @@ export default function App() {
 
   return (
     <>
+      <TitleBar />
       <SplashScreen />
       <CloseOverlay />
       {/* Une fois les conditions acceptées : rien n'est demandé au réseau avant. */}

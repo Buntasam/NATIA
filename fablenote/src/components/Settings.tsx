@@ -3,6 +3,7 @@ import { BookOpen, BrainCircuit, Database, FileText, Palette, ScrollText, Search
 import { useStore } from "../store";
 import { Settings as SettingsType } from "../types";
 import { Section } from "./settings/SettingsWidgets";
+import { SlidingIndicator } from "./Motion";
 import AiSettings from "./settings/AiSettings";
 import AppearanceSettings from "./settings/AppearanceSettings";
 import AppSettings from "./settings/AppSettings";
@@ -135,7 +136,9 @@ export default function Settings() {
                 )}
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto px-2 pb-2 flex flex-col gap-0.5">
+            <div className="relative flex-1 overflow-y-auto px-2 pb-2 flex flex-col gap-0.5">
+              {/* Fond de la catégorie active, qui glisse d'une catégorie à l'autre. */}
+              <SlidingIndicator selector='[aria-current="page"]' className="rounded-lg bg-accent/10" />
               {filteredNav.length === 0 && (
                 <p className="text-xs text-muted text-center py-4 px-2">{t("Aucun réglage ne correspond")}</p>
               )}
@@ -146,9 +149,9 @@ export default function Settings() {
                     key={item.key}
                     onClick={() => selectCat(item.key)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-left text-sm transition-colors ${
+                    className={`relative flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-left text-sm transition-colors ${
                       active
-                        ? "bg-accent/10 text-accent font-medium"
+                        ? "text-accent font-medium"
                         : "text-secondary hover:bg-hover hover:text-primary"
                     }`}
                   >

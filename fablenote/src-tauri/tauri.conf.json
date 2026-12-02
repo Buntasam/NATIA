@@ -19,7 +19,7 @@
         "minHeight": 600,
         "maximized": true,
         "center": true,
-        "decorations": true,
+        "decorations": false,
         "dragDropEnabled": false
       }
     ],

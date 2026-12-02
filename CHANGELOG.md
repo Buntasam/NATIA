@@ -5,6 +5,31 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 
 ## [Non publié]
 
+### Interface
+- **Écran d'accueil au lancement** : sans note ouverte, NATIA propose de rouvrir la dernière note (`Entrée`) ou d'en créer une (`Ctrl+N`), avec les 5 dernières notes consultées.
+- **Barre de titre aux couleurs du thème** : la barre blanche de Windows est remplacée par une barre intégrée (logo, titre de la note, réduire / agrandir / fermer). Double-clic pour agrandir, glisser pour déplacer.
+- **Liste des notes plus riche** : le début du texte s'affiche sous le titre, la date devient relative (« il y a 5 min », « hier », « mardi ») avec la date complète au survol. Une version compacte se choisit dans Paramètres → Apparence → Liste des notes.
+- **Onglets** plus lisibles : contraste renforcé, onglet actif mieux marqué, largeur minimale pour garder un titre lisible quand beaucoup d'onglets sont ouverts.
+- **Écrans vides harmonisés** (corbeille, tâches, pièces jointes, conflits, post-its, sommaire, calendrier…) : une icône, une phrase, et l'action utile quand il y en a une.
+- L'interface vouvoie partout (quelques messages tutoyaient encore).
+- **README** refait, en français et en anglais, avec des captures d'écran (`npm run screenshots`).
+
+### Correctifs
+- **Surlignage** : le texte surligné restait blanc sur fond jaune en thème sombre, il est désormais foncé et lisible.
+- **Fonds et contours transparents** : les nuances d'accent (fond de l'élément actif, bordures légères, survols) ne s'affichaient pas dans plus de 50 fichiers, faute de génération par Tailwind ; elles apparaissent enfin.
+
+### Animations
+- **Écran de démarrage complet** au premier lancement et après une mise à jour : l'animation attend que la fenêtre soit affichée pour démarrer et va jusqu'au bout, même si l'app charge en même temps. Le point du logo réapparaît (il restait invisible depuis la 6.5.0). Les lancements suivants montrent le logo fixe puis un fondu court.
+- **Fermetures en douceur** : fenêtres, menus et messages disparaissent en fondu (≈ 0,1 s) au lieu de s'effacer d'un coup.
+- **Barre latérale** : les dossiers et la liste des tags se déplient et se replient ; une note créée, dupliquée ou déplacée apparaît en glissant, une note supprimée se replie.
+- **Tâches** : la case s'enfonce et rebondit au clic, le trait apparaît en fondu ; dans le tableau, il se dessine de gauche à droite.
+- **Kanban** : la carte déplacée se soulève (inclinée, ombrée), sa place reste en pointillés, la colonne visée s'éclaire.
+- **Onglets et paramètres** : le liseré de l'onglet actif et le fond de la catégorie active glissent d'un élément à l'autre.
+- **Chargements** : des lignes grisées qui pulsent remplacent « Chargement… » dans les listes (recherche, notes liées, corbeille, versions, pièces jointes, tâches).
+- Les boutons s'enfoncent légèrement au clic. Tout est coupé si Windows réduit les animations.
+
+## [6.6.0] — 2026-12-02
+
 ### Premier lancement
 - **Assistant de bienvenue** en 6 étapes, tout réglé sans ouvrir les paramètres : langue et conditions, thème et couleur d'accent (aperçu en direct), IA (intégrée en un clic avec barre de progression, ou clé API avec test), mot de passe ou PIN avec clé de récupération, sauvegarde automatique (OneDrive proposé). Chaque étape, sauf les conditions, peut être passée. Remplace l'ancien guide (Paramètres → Application → Revoir le guide).
 - **Note de bienvenue** à cocher pour découvrir l'essentiel en faisant.

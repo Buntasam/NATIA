@@ -184,7 +184,7 @@ export default function AppSettings({ form, set }: Pick<SettingsFormProps, "form
             <ExternalLink size={10} className="text-muted" />
           </a>
           <p className="text-xs text-muted">
-            {t("Si NATIA te plaît, une")}{" "}
+            {t("Si NATIA vous plaît, une")}{" "}
             <a href={GITHUB_URL} onClick={openExternal} className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300 transition-colors font-medium">
               <Star size={11} className="fill-amber-400" />
               {t("étoile sur GitHub")}

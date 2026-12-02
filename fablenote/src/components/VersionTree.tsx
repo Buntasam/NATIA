@@ -6,6 +6,7 @@ import { useStore } from "../store";
 import { Version } from "../types";
 import * as Diff from "diff";
 import { msg, tr, useLocale, useT } from "../i18n";
+import { Skeleton } from "./Motion";
 
 const VERSION_LIMIT_OPTIONS: Array<{ label: string; value: number | null }> = [
   { label: "10", value: 10 },
@@ -219,7 +220,7 @@ export default function VersionTree() {
             {/* Content area */}
             <div className="flex-1 overflow-y-auto px-3 py-3">
               {isLoading ? (
-                <p className="text-xs text-muted text-center py-4">{t("Chargement…")}</p>
+                <Skeleton rows={4} className="py-1" />
               ) : showDiff ? (
                 <div className="text-xs leading-relaxed font-mono">
                   {diffParts.map((part, i) => (

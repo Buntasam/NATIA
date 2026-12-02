@@ -189,7 +189,7 @@ export default function Layout() {
   }, [createNote, toggleSettings, toggleAiPanel, toggleVersionPanel, toggleFocusMode, goBack, goForward]);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-base">
+    <div className="flex h-[calc(100vh-var(--titlebar-h,0px))] overflow-hidden bg-base">
       {/* Sidebar hidden in focus mode */}
       {!focusMode && <Sidebar />}
 

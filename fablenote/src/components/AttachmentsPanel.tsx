@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
-import { Download, ExternalLink, FileText, Paperclip, Search, Trash2, X } from "lucide-react";
+import { Download, ExternalLink, FileText, Paperclip, Search, SearchX, Trash2, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { useStore } from "../store";
 import { formatSize } from "../extensions/Attachment";
 import { locale, trError, useT } from "../i18n";
+import { Skeleton } from "./Motion";
 
 interface AttachmentInfo {
   id: string; note_id: string; name: string; size: number; created_at: string;
@@ -88,15 +90,15 @@ export default function AttachmentsPanel() {
 
         <div className="flex-1 overflow-y-auto py-2">
           {items === null ? (
-            <p className="text-center py-12 text-sm text-muted">{t("Chargement…")}</p>
+            <Skeleton rows={4} className="px-4 py-4" />
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-14 gap-3 text-muted px-8 text-center">
-              <Paperclip size={30} className="opacity-20" />
-              <p className="text-sm">{t("Aucun fichier joint pour l'instant")}</p>
-              <p className="text-[11px]">{t("Dans une note, le trombone de la barre d'outils joint un PDF, un document ou tout autre fichier. Il est rangé (et chiffré si un mot de passe est actif) avec vos notes.")}</p>
-            </div>
+            <EmptyState
+              icon={Paperclip}
+              title={t("Aucun fichier joint pour l'instant")}
+              hint={t("Dans une note, le trombone de la barre d'outils joint un PDF, un document ou tout autre fichier. Il est rangé (et chiffré si un mot de passe est actif) avec vos notes.")}
+            />
           ) : shown.length === 0 ? (
-            <p className="text-center py-10 text-sm text-muted">{t("Aucun résultat")}</p>
+            <EmptyState icon={SearchX} title={t("Aucun résultat")} />
           ) : (
             shown.map((a) => (
               <div key={a.id} className="group flex items-center gap-3 px-5 py-2 hover:bg-hover/50 transition-colors" onMouseLeave={() => confirmId === a.id && setConfirmId(null)}>

@@ -213,7 +213,7 @@ export default function SecuritySettings({ form, set }: Pick<SettingsFormProps, 
 
       {secMode === "remove" && (
         <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted">{t("Confirme ton mot de passe pour désactiver le chiffrement. Toutes les données seront déchiffrées.")}</p>
+          <p className="text-xs text-muted">{t("Confirmez votre mot de passe pour désactiver le chiffrement. Toutes les données seront déchiffrées.")}</p>
           <SecInput label={t("Mot de passe actuel")} value={secA} onChange={setSecA} show={secShowA} onToggleShow={() => setSecShowA(s => !s)} />
           {secError && <p className="text-xs text-red-400">{secError}</p>}
           <div className="flex gap-2">

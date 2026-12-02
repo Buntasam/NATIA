@@ -83,11 +83,11 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
           <>
             <Field label={t("URL serveur Ollama")} id="ollama_url">
               <Input id="ollama_url" value={form.ollama_url} onChange={(v) => set("ollama_url", v)} placeholder="http://localhost:11434" />
-              <p className="text-[10px] text-muted mt-1">{t("Serveur Ollama local. Modifie uniquement si tu as changé le port.")}</p>
+              <p className="text-[10px] text-muted mt-1">{t("Serveur Ollama local. À modifier seulement si vous avez changé le port.")}</p>
             </Field>
             <Field label={t("Modèle par défaut")} id="default_model">
               <Input id="default_model" value={form.default_model} onChange={(v) => set("default_model", v)} placeholder="gemma3:1b, mistral…" />
-              <p className="text-[10px] text-muted mt-1">{t("Nom exact du modèle installé sur ton serveur Ollama.")}</p>
+              <p className="text-[10px] text-muted mt-1">{t("Nom exact du modèle installé sur votre serveur Ollama.")}</p>
             </Field>
             <p className="text-[10px] text-amber-500/80 leading-relaxed -mt-1">
               {t("Sur du matériel standard, les modèles locaux peuvent être très lents sur les notes longues. Modèles rapides recommandés :")} <code className="text-accent text-[10px] bg-accent/10 px-1 rounded">gemma3:1b</code> <code className="text-accent text-[10px] bg-accent/10 px-1 rounded">phi4-mini</code> <code className="text-accent text-[10px] bg-accent/10 px-1 rounded">qwen2.5:1.5b</code>.
@@ -105,7 +105,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
                   {showClaudeKey ? <EyeOff size={13} /> : <Eye size={13} />}
                 </button>
               </div>
-              <p className="text-[10px] text-muted mt-1">{t("Crée ta clé sur")} <strong className="text-secondary">console.anthropic.com</strong> → API Keys.</p>
+              <p className="text-[10px] text-muted mt-1">{t("Créez votre clé sur")} <strong className="text-secondary">console.anthropic.com</strong> → API Keys.</p>
             </Field>
             <Field label={t("Modèle")} id="claude_model">
               <div className="relative">
@@ -131,7 +131,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
                   {showOpenAiKey ? <EyeOff size={13} /> : <Eye size={13} />}
                 </button>
               </div>
-              <p className="text-[10px] text-muted mt-1">{t("Crée ta clé sur")} <strong className="text-secondary">platform.openai.com</strong> → API Keys.</p>
+              <p className="text-[10px] text-muted mt-1">{t("Créez votre clé sur")} <strong className="text-secondary">platform.openai.com</strong> → API Keys.</p>
             </Field>
             <Field label={t("Modèle")} id="openai_model">
               <div className="relative">
@@ -157,7 +157,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
                   {showGeminiKey ? <EyeOff size={13} /> : <Eye size={13} />}
                 </button>
               </div>
-              <p className="text-[10px] text-muted mt-1">{t("Crée ta clé sur")} <strong className="text-secondary">aistudio.google.com</strong> → Get API Key. {t("Offre gratuite généreuse.")}</p>
+              <p className="text-[10px] text-muted mt-1">{t("Créez votre clé sur")} <strong className="text-secondary">aistudio.google.com</strong> → Get API Key. {t("Offre gratuite généreuse.")}</p>
             </Field>
             <Field label={t("Modèle")} id="gemini_model">
               <div className="relative">
@@ -183,7 +183,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
                   {showMistralKey ? <EyeOff size={13} /> : <Eye size={13} />}
                 </button>
               </div>
-              <p className="text-[10px] text-muted mt-1">{t("Crée ta clé sur")} <strong className="text-secondary">console.mistral.ai</strong> → API Keys.</p>
+              <p className="text-[10px] text-muted mt-1">{t("Créez votre clé sur")} <strong className="text-secondary">console.mistral.ai</strong> → API Keys.</p>
             </Field>
             <Field label={t("Modèle")} id="mistral_model">
               <div className="relative">
@@ -208,7 +208,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
                 <span className="text-xs font-semibold text-accent">Claude Code CLI</span>
               </div>
               <p className="text-[11px] text-secondary/80 leading-relaxed">
-                {t("Utilise la commande")} <strong className="text-primary">claude</strong> {t("installée sur ta machine via npm. Aucune clé API requise — utilise directement ton abonnement Claude.")}
+                {t("Utilise la commande")} <strong className="text-primary">claude</strong> {t("installée sur votre machine via npm. Aucune clé API requise — utilise directement votre abonnement Claude.")}
               </p>
             </div>
             <div className="flex items-center gap-3 flex-wrap">
@@ -229,7 +229,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
             </div>
             {claudeCliStatus && !claudeCliStatus.ok && (
               <p className="text-[10px] text-muted leading-relaxed">
-                {t("Installe Claude Code :")} <strong className="text-secondary font-mono">npm install -g @anthropic-ai/claude-code</strong><br />
+                {t("Installez Claude Code :")} <strong className="text-secondary font-mono">npm install -g @anthropic-ai/claude-code</strong><br />
                 {t("Puis connecte-toi avec :")} <strong className="text-secondary font-mono">claude</strong>
               </p>
             )}

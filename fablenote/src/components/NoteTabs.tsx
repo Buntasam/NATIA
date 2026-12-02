@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FileText, X } from "lucide-react";
 import { useStore } from "../store";
 import { useT } from "../i18n";
+import { SlidingIndicator } from "./Motion";
 
 const TAB_MIME = "application/x-natia-tab";
 
@@ -27,7 +28,7 @@ export default function NoteTabs() {
       onWheel={(e) => { if (e.deltaY) e.currentTarget.scrollLeft += e.deltaY; }}
       // Pas de défilement vertical (sinon une barre de défilement apparaît à droite) ; la ligne du
       // bas est une ombre intérieure, que l'onglet actif recouvre sans déborder.
-      className="flex items-end gap-px px-2 pt-1.5 bg-sidebar overflow-x-auto overflow-y-hidden shrink-0 shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none]"
+      className="relative flex items-end gap-px px-2 pt-1.5 bg-sidebar overflow-x-auto overflow-y-hidden shrink-0 shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none]"
     >
       {tabs.map((id, i) => {
         const note = byId.get(id)!;
@@ -51,14 +52,15 @@ export default function NoteTabs() {
             onClick={() => { if (!active) selectNote(id); }}
             onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } }}
             title={note.folder ? `${note.folder} / ${note.title}` : note.title}
-            className={`natia-fade group relative flex items-center gap-1.5 min-w-0 max-w-[200px] pl-2.5 pr-1 py-1.5 rounded-t-md text-xs cursor-pointer select-none transition-colors ${
+            // Largeur minimale : les titres restent lisibles ; au-delà, la barre défile.
+            className={`natia-fade group relative flex items-center gap-1.5 shrink-0 min-w-[110px] max-w-[200px] pl-2.5 pr-1 py-1.5 rounded-t-md text-xs cursor-pointer select-none transition-colors ${
               active
-                ? "bg-base text-primary border border-border border-b-transparent"
-                : "text-muted hover:text-primary hover:bg-hover border border-transparent"
+                ? "bg-base text-primary font-medium border border-border border-b-transparent"
+                : "text-secondary hover:text-primary hover:bg-hover border border-transparent"
             } ${dragOver === i ? "ring-1 ring-accent" : ""}`}
           >
-            <FileText size={11} className="shrink-0" style={color ? { color } : undefined} />
-            <span className="truncate">{note.title || t("Sans titre")}</span>
+            <FileText size={11} className={`shrink-0 ${active ? "" : "opacity-70"}`} style={color ? { color } : undefined} />
+            <span className="truncate flex-1">{note.title || t("Sans titre")}</span>
             <button
               onClick={(e) => { e.stopPropagation(); closeTab(id); }}
               aria-label={t("Fermer l'onglet {title}", { title: note.title || t("Sans titre") })}
@@ -69,6 +71,8 @@ export default function NoteTabs() {
           </div>
         );
       })}
+      {/* Liseré d'accent qui glisse jusqu'à l'onglet actif. */}
+      <SlidingIndicator selector='[role="tab"][aria-selected="true"]' className="rounded-t-md border-t-2 border-accent" />
     </div>
   );
 }

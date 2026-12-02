@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Link2, X } from "lucide-react";
+import { Link2, Sparkles, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { useStore } from "../store";
 import { useT } from "../i18n";
 import { RelatedNote, relatedNotes } from "../lib/related";
+import { Skeleton } from "./Motion";
 
 interface SearchResult {
   id: string;
@@ -84,9 +86,9 @@ export default function BacklinksPanel({ onClose }: Props) {
           <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
             {t("Notes liées")}
           </p>
-          {relatedLoading && <p className="text-xs text-muted px-3">{t("Recherche…")}</p>}
+          {relatedLoading && <Skeleton rows={2} className="px-3 py-1" />}
           {!relatedLoading && related.length === 0 && (
-            <p className="text-xs text-muted px-3">{t("Aucune note proche pour l'instant")}</p>
+            <EmptyState compact icon={Sparkles} title={t("Aucune note proche pour l'instant")} />
           )}
           <div className="space-y-1">
             {!relatedLoading && related.map((n) => (
@@ -140,9 +142,9 @@ export default function BacklinksPanel({ onClose }: Props) {
           <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
             {t("Backlinks ({n})", { n: loading ? "…" : backlinks.length })}
           </p>
-          {loading && <p className="text-xs text-muted px-3">{t("Recherche…")}</p>}
+          {loading && <Skeleton rows={2} className="px-3 py-1" />}
           {!loading && backlinks.length === 0 && (
-            <p className="text-xs text-muted px-3">{t("Aucune note ne mentionne cette note")}</p>
+            <EmptyState compact icon={Link2} title={t("Aucune note ne mentionne cette note")} />
           )}
           <div className="space-y-1">
             {backlinks.map((n) => (
@@ -161,8 +163,8 @@ export default function BacklinksPanel({ onClose }: Props) {
         </section>
 
         {outLinks.length === 0 && !loading && backlinks.length === 0 && (
-          <p className="text-xs text-muted text-center py-4">
-            {t("Écris [[Titre d'une note]] pour créer un lien")}
+          <p className="text-[11px] text-muted px-3 py-3 leading-relaxed">
+            {t("Écrivez [[Titre d'une note]] pour créer un lien")}
           </p>
         )}
       </div>

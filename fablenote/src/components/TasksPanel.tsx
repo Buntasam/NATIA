@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, CheckSquare, FileText, Loader2, Plus, Repeat, Search, Square, X } from "lucide-react";
+import { CalendarClock, CheckSquare, FileText, ListChecks, Loader2, Plus, Repeat, Search, SearchX, Square, X } from "lucide-react";
+import EmptyState from "./EmptyState";
 import { useStore } from "../store";
 import { TaskItem, addTask, ensureTasksNote, getAllTasks, setTaskChecked, setTaskDue } from "../lib/tasks";
 import { Column, TaskBoard, dropAction } from "./tasks/TaskBoard";
@@ -8,6 +9,7 @@ import { DueStatus, dueOf, dueStatus, setDue, withoutDue } from "../lib/taskDate
 import { repeatOf, resolveTaskShortcuts, withoutRepeat } from "../lib/taskRepeat";
 import { trError, useLocale, useT } from "../i18n";
 import { fold } from "../lib/related";
+import { Skeleton } from "./Motion";
 
 type Filter = "todo" | "done" | "all";
 type GroupBy = "note" | "due" | "board";
@@ -280,13 +282,11 @@ export default function TasksPanel() {
           <TaskBoard tasks={shown} onToggle={toggle} onDrop={dropOn} onOpen={open} dueLabel={dueLabel} />
         ) : (
         <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
-          {tasks === null && <Loader2 size={16} className="animate-spin text-muted mx-auto mt-8" />}
+          {tasks === null && <Skeleton rows={4} className="py-1" />}
           {tasks !== null && groups.length === 0 && (
-            <p className="text-sm text-muted text-center mt-8">
-              {tasks.length === 0
-                ? t("Aucune tâche pour l'instant : écrivez-en une ci-dessus, ou tapez « / » puis « Liste de tâches » dans une note.")
-                : t("Rien à afficher avec ce filtre")}
-            </p>
+            tasks.length === 0
+              ? <EmptyState icon={ListChecks} title={t("Aucune tâche pour l'instant")} hint={t("Écrivez-en une ci-dessus, ou tapez « / » puis « Liste de tâches » dans une note.")} />
+              : <EmptyState icon={SearchX} title={t("Rien à afficher avec ce filtre")} />
           )}
           {groups.map(([key, items]) => (
             <section key={key} className="flex flex-col gap-0.5">

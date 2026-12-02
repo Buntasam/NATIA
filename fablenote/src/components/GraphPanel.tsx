@@ -412,7 +412,7 @@ export default function GraphPanel({ onClose }: { onClose: () => void }) {
               <div className="max-w-sm">
                 <p className="text-sm font-semibold text-primary">{t("Mémoire IA désactivée")}</p>
                 <p className="text-xs text-muted mt-1.5 leading-relaxed">
-                  {t("Ajoute des informations que tu juges importantes — un projet en cours, tes préférences, du contexte récurrent — et NATIA les rappellera automatiquement à l'IA pendant vos conversations.")}
+                  {t("Ajoutez des informations que vous jugez importantes — un projet en cours, vos préférences, du contexte récurrent — et NATIA les rappellera automatiquement à l'IA pendant vos conversations.")}
                 </p>
               </div>
               <button
@@ -484,7 +484,7 @@ export default function GraphPanel({ onClose }: { onClose: () => void }) {
                     <Brain size={28} className="text-muted/40" />
                     <div>
                       <p className="text-sm text-muted font-medium">{t("Aucun nœud en mémoire")}</p>
-                      <p className="text-xs text-muted/60 mt-1">{t("Ajoute un nœud manuellement, ou active le graphe dans les Paramètres pour dériver des nœuds de tes dossiers et tags")}</p>
+                      <p className="text-xs text-muted/60 mt-1">{t("Ajoutez un nœud manuellement, ou activez le graphe dans les Paramètres pour dériver des nœuds de vos dossiers et tags")}</p>
                     </div>
                     <button onClick={openCreateForm} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/25 text-xs text-accent hover:bg-accent/20 transition-colors">
                       <Plus size={11} />{t("Ajouter un nœud")}
@@ -596,7 +596,7 @@ export default function GraphPanel({ onClose }: { onClose: () => void }) {
               <span className="text-[11px] text-muted">{t("Molette = zoom · Glisser = déplacer · Clic = détails")}</span>
             ) : (
               <span className="text-[11px] text-muted">
-                {t("Les nœuds auto sont générés depuis tes dossiers, tags et fournisseur IA · les nœuds manuels les plus importants sont transmis à l'IA")}
+                {t("Les nœuds auto sont générés depuis vos dossiers, tags et fournisseur IA · les nœuds manuels les plus importants sont transmis à l'IA")}
               </span>
             )}
             <span className="text-[11px] text-muted ml-auto">

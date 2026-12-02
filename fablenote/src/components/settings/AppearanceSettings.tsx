@@ -7,10 +7,12 @@ import { useT } from "../../i18n";
 import { THEMES } from "../../lib/themes";
 import LanguagePicker from "../LanguagePicker";
 import { ACCENTS, AccentKey, getAccent, setAccent } from "../../lib/accent";
+import { useNoteListStyle, type NoteListStyle } from "../../lib/notePreviews";
 
 export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps, "form" | "set">) {
   const { theme, setTheme, showTabs, setShowTabs } = useStore();
   const t = useT();
+  const { style: listStyle, setStyle: setListStyle } = useNoteListStyle();
   const [accent, setAccentState] = useState<AccentKey>(getAccent);
   const [diceEnabled, setDiceEnabled] = useState(() => localStorage.getItem("natia_dice_enabled") === "1");
   return (
@@ -120,6 +122,19 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
             <option value="normal">{t("Normal (720px)")}</option>
             <option value="wide">{t("Large (960px)")}</option>
             <option value="full">{t("Pleine largeur")}</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-secondary">{t("Liste des notes")}</p>
+            <p className="text-[10px] text-muted mt-0.5">{t("Détaillée : début du texte sous le titre. Compacte : une ligne par note")}</p>
+          </div>
+          <select value={listStyle} onChange={(e) => setListStyle(e.target.value as NoteListStyle)}
+            aria-label={t("Liste des notes")}
+            className="text-xs bg-hover border border-border rounded-lg px-2 py-1.5 text-secondary focus:outline-none focus:border-accent/50">
+            <option value="rich">{t("Détaillée")}</option>
+            <option value="compact">{t("Compacte")}</option>
           </select>
         </div>
 

@@ -191,7 +191,7 @@ export default function DataSettings() {
       <Section title={t("Désinstallation")}>
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted leading-relaxed">
-            {t("Pour désinstaller NATIA, ouvre le dossier de données et supprime-le manuellement. Toutes tes notes et paramètres seront effacés.")}
+            {t("Pour désinstaller NATIA, ouvrez le dossier de données et supprimez-le manuellement. Toutes vos notes et tous vos paramètres seront effacés.")}
           </p>
           <div className="flex gap-2">
             <button
@@ -225,7 +225,7 @@ export default function DataSettings() {
               }`}
             >
               <TrashIcon size={11} />
-              {uninstallConfirm ? t("Ouvre le dossier ci-dessus et supprime-le ↑") : t("Désinstaller…")}
+              {uninstallConfirm ? t("Ouvrez le dossier ci-dessus et supprimez-le ↑") : t("Désinstaller…")}
             </button>
           </div>
         </div>

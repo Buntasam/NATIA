@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Editor } from "@tiptap/react";
-import { ListTree, X } from "lucide-react";
+import { Heading, ListTree, X } from "lucide-react";
+import EmptyState from "../EmptyState";
 import { OutlineItem, OutlineNode, currentIndex, outlineOf } from "../../lib/outline";
 import { useT } from "../../i18n";
 
@@ -49,9 +50,7 @@ export function OutlinePanel({ editor, onClose }: { editor: Editor | null; onClo
       </div>
       <nav className="flex-1 overflow-y-auto py-1.5" aria-label={t("Sommaire")}>
         {items.length === 0 ? (
-          <p className="px-3 py-4 text-[11px] text-muted leading-relaxed">
-            {t("Pas encore de titre dans cette note. Tapez # (ou /titre) en début de ligne pour en ajouter.")}
-          </p>
+          <EmptyState compact icon={Heading} title={t("Pas encore de titre dans cette note.")} hint={t("Tapez # (ou /titre) en début de ligne pour en ajouter.")} />
         ) : items.map((item, i) => (
           <button
             key={`${item.pos}-${i}`}

@@ -25,7 +25,7 @@ export function AddKeyForm({ onAdded, onCancel }: { onAdded: (id: string) => Pro
               ...(detected && !f.name ? { name: detected } : {}),
             }));
           }}
-          placeholder={t("Colle ta clé API (sk-ant-..., sk-..., AIza...)")}
+          placeholder={t("Collez votre clé API (sk-ant-..., sk-..., AIza...)")}
           className="w-full bg-hover border border-border rounded-lg px-2.5 py-1.5 text-xs text-primary outline-none focus:border-accent/50 placeholder-muted font-mono"
         />
         {addKeyForm.provider && (

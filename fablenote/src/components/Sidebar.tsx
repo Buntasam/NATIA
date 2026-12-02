@@ -48,6 +48,9 @@ import { SelectionBar } from "./sidebar/SelectionBar";
 import { targetsFor } from "./sidebar/selection";
 import { trashNotes } from "../lib/undoDelete";
 import { duplicateNote } from "../lib/duplicateNote";
+import { Skeleton } from "./Motion";
+import { startPreviews } from "../lib/notePreviews";
+import EmptyState from "./EmptyState";
 // Chargés à l'ouverture : ces panneaux (et d3 / diff) ne pèsent plus sur le démarrage.
 const TreeMapPanel = lazy(() => import("./TreeMapPanel"));
 const CalendarPanel = lazy(() => import("./CalendarPanel"));
@@ -128,6 +131,8 @@ export default function Sidebar() {
   const [showPostIts, setShowPostIts] = useState(false);
   const { showGraph, toggleGraph } = useStore(useShallow((s) => ({ showGraph: s.showGraph, toggleGraph: s.toggleGraph })));
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // Aperçus des notes (liste détaillée), suivis tant que l'app tourne.
+  useEffect(() => { startPreviews(); }, []);
 
   // Full-text search
   interface SearchResult { id: string; title: string; folder: string | null; updated_at: string; snippet: string; }
@@ -426,7 +431,7 @@ export default function Sidebar() {
               <span className="text-[11px] opacity-60">({tagCounts.length})</span>
             </button>
             {tagsOpen && (
-              <div className="flex flex-wrap gap-1 px-1 pt-1 pb-1.5">
+              <div className="natia-expand flex flex-wrap gap-1 px-1 pt-1 pb-1.5">
                 {tagCounts.map(([tag, count]) => {
                   const active = tagQuery !== null && tag.toLowerCase().includes(tagQuery);
                   return (
@@ -478,7 +483,7 @@ export default function Sidebar() {
             }}
           >
             {isLoading && (
-              <p className="text-muted text-xs text-center py-4">{t("Chargement…")}</p>
+              <Skeleton rows={5} className="px-3 py-3" />
             )}
             {/* Résultats par tag (#tag) */}
             {tagQuery !== null && (
@@ -507,7 +512,7 @@ export default function Sidebar() {
             {/* Full-text search results */}
             {searchQuery.trim() && tagQuery === null && (
               <div className="pb-1">
-                {ftLoading && <p className="text-xs text-muted text-center py-3">{t("Recherche…")}</p>}
+                {ftLoading && <Skeleton rows={3} className="px-3 py-2" />}
                 {!ftLoading && ftResults.length === 0 && (
                   <p className="text-xs text-muted text-center py-3">{t("Aucun résultat")}</p>
                 )}
@@ -532,10 +537,12 @@ export default function Sidebar() {
             )}
 
             {!searchQuery.trim() && !isLoading && notes.length === 0 && folders.length === 0 && (
-              <div className="text-center py-8 px-4">
-                <p className="text-muted text-sm">{t("Aucune note")}</p>
-                <p className="text-muted text-xs mt-1">{t("Crée ta première note")}</p>
-              </div>
+              <EmptyState
+                icon={FilePlus}
+                title={t("Aucune note")}
+                hint={t("Créez votre première note")}
+                action={{ label: t("Nouvelle note"), onClick: () => { createNote(); }, shortcut: "Ctrl+N" }}
+              />
             )}
 
             {/* Pinned notes section */}

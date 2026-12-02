@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type DragEvent } from "react";
 import { CalendarClock, CheckSquare, Repeat, Square } from "lucide-react";
 import type { TaskItem } from "../../lib/tasks";
 import { dueOf, dueStatus, isoDate, withoutDue } from "../../lib/taskDates";
@@ -38,6 +38,21 @@ export function dropAction(x: TaskItem, to: Column, now = new Date()):
   return { kind: "due", due: target ?? null };
 }
 
+/** Image de glisser : la carte « soulevée » (inclinée, ombrée) au lieu d'une copie plate. */
+function liftedDragImage(e: DragEvent<HTMLElement>) {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const card = e.currentTarget;
+  const rect = card.getBoundingClientRect();
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:fixed;top:-1000px;left:-1000px;padding:12px;pointer-events:none";
+  const clone = card.cloneNode(true) as HTMLElement;
+  clone.style.cssText = `width:${rect.width}px;rotate:2deg;scale:1.03;box-shadow:0 10px 24px rgba(0,0,0,.18)`;
+  holder.append(clone);
+  document.body.append(holder);
+  try { e.dataTransfer.setDragImage(holder, e.clientX - rect.left + 12, e.clientY - rect.top + 12); } catch { /* image par défaut */ }
+  setTimeout(() => holder.remove(), 0);
+}
+
 export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
   tasks: TaskItem[];
   onToggle: (x: TaskItem) => void;
@@ -48,6 +63,7 @@ export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
   const t = useT();
   const dragged = useRef<TaskItem | null>(null);
   const [over, setOver] = useState<Column | null>(null);
+  const [draggingKey, setDraggingKey] = useState<string | null>(null);
 
   const TITLES: Record<Column, string> = {
     overdue: t("En retard"), today: t("Aujourd'hui"), upcoming: t("À venir"), none: t("Sans échéance"), done: t("Faites"),
@@ -82,8 +98,8 @@ export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
                 dragged.current = null;
                 if (x && canDrop) onDrop(x, col);
               }}
-              className={`w-56 shrink-0 flex flex-col rounded-lg border transition-colors ${
-                over === col ? "border-accent/60 bg-accent/5" : "border-border bg-base/40"
+              className={`w-56 shrink-0 flex flex-col rounded-lg border transition-[border-color,background-color,box-shadow] duration-150 ${
+                over === col ? "border-accent/60 bg-accent/5 ring-2 ring-accent/15" : "border-border bg-base/40"
               }`}
             >
               <p className={`px-3 py-2 text-xs font-semibold ${ACCENT[col]}`}>
@@ -93,13 +109,22 @@ export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
                 {shown.map((x) => {
                   const due = dueOf(x.text);
                   const repeat = repeatOf(x.text);
+                  const cardKey = `${x.note_id}:${x.index}`;
                   return (
                     <div
-                      key={`${x.note_id}:${x.index}`}
+                      key={cardKey}
                       draggable
-                      onDragStart={(e) => { dragged.current = x; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", x.text); }}
-                      onDragEnd={() => { dragged.current = null; setOver(null); }}
-                      className="group px-2 py-1.5 rounded-md bg-panel border border-border shadow-sm cursor-grab active:cursor-grabbing"
+                      data-natia-live=""
+                      onDragStart={(e) => {
+                        dragged.current = x;
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", x.text);
+                        liftedDragImage(e);
+                        // Après la capture de l'image : la carte d'origine reste en pointillés.
+                        requestAnimationFrame(() => setDraggingKey(cardKey));
+                      }}
+                      onDragEnd={() => { dragged.current = null; setOver(null); setDraggingKey(null); }}
+                      className={`group px-2 py-1.5 rounded-md bg-panel border border-border shadow-sm cursor-grab active:cursor-grabbing ${draggingKey === cardKey ? "natia-card-dragging" : ""}`}
                     >
                       <div className="flex items-start gap-1.5">
                         <button
@@ -110,8 +135,10 @@ export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
                         >
                           {x.checked ? <CheckSquare size={13} /> : <Square size={13} />}
                         </button>
-                        <span className={`text-xs leading-snug break-words min-w-0 ${x.checked ? "text-muted line-through" : "text-primary"}`}>
-                          {withoutRepeat(withoutDue(x.text))}
+                        <span className="text-xs leading-snug break-words min-w-0">
+                          <span className={`natia-strike ${x.checked ? "is-done text-muted" : "text-primary"}`}>
+                            {withoutRepeat(withoutDue(x.text))}
+                          </span>
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-1 pl-5 text-[10px] text-muted min-w-0">

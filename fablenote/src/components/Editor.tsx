@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import StartScreen from "./StartScreen";
 import DOMPurify from "dompurify";
 import { useEditor, EditorContent, type Editor as TiptapEditor } from "@tiptap/react";
 import { CALLOUT_CSS } from "../lib/calloutCss";
@@ -670,14 +671,8 @@ ${body}
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
-  if (!activeNote) {
-    return (
-      <div className="flex flex-col flex-1 items-center justify-center h-full text-muted gap-3">
-        <div className="text-5xl opacity-20 select-none">✦</div>
-        <p className="text-sm">{t("Sélectionne une note ou crée-en une nouvelle")}</p>
-      </div>
-    );
-  }
+  // Aucune note ouverte : reprendre les dernières notes ou en créer une.
+  if (!activeNote) return <StartScreen />;
 
   const filteredSlashItems = slashMenu ? filterSlashItems(slashMenu.query) : [];
 
