@@ -683,3 +683,50 @@ body,
 .ProseMirror.split-readonly * {
   cursor: default;
 }
+
+/* ─── Animations de l'interface ──────────────────────────────────────────────────
+   Sobres et rapides (120–200 ms). Elles jouent à l'apparition d'un élément et
+   utilisent translate / scale (propriétés à part de transform) : un élément déjà
+   décalé par une classe -translate-… ne saute pas. Coupées si Windows réduit les
+   animations (prefers-reduced-motion). */
+@keyframes natia-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes natia-pop { from { opacity: 0; scale: .97; translate: 0 4px } to { opacity: 1; scale: 1; translate: 0 0 } }
+@keyframes natia-menu { from { opacity: 0; scale: .98; translate: 0 -4px } to { opacity: 1; scale: 1; translate: 0 0 } }
+@keyframes natia-rise-in { from { opacity: 0; translate: 0 8px } to { opacity: 1; translate: 0 0 } }
+@keyframes natia-from-right { from { opacity: 0; translate: 14px 0 } to { opacity: 1; translate: 0 0 } }
+@keyframes natia-from-left { from { opacity: 0; translate: -14px 0 } to { opacity: 1; translate: 0 0 } }
+
+:root { --ease-out: cubic-bezier(.22, 1, .36, 1); }
+
+/* Fond assombri des fenêtres (paramètres, tâches, palette…) */
+.bg-black\/40, .bg-black\/50, .bg-black\/60 { animation: natia-fade .18s ease-out; }
+/* Fenêtres et grands panneaux flottants */
+.shadow-2xl { animation: natia-pop .2s var(--ease-out); }
+/* Menus, listes déroulantes, messages */
+.shadow-xl, .shadow-lg { animation: natia-menu .14s var(--ease-out); }
+/* Messages en bas de l'écran (Annuler, erreurs) */
+.fixed[role="status"], .fixed[role="alert"] { animation: natia-rise-in .2s var(--ease-out); }
+/* Panneaux latéraux et contenus qui changent */
+.natia-from-right { animation: natia-from-right .2s var(--ease-out); }
+.natia-from-left { animation: natia-from-left .2s var(--ease-out); }
+.natia-fade-up { animation: natia-rise-in .18s var(--ease-out); }
+.natia-fade { animation: natia-fade .16s ease-out; }
+
+/* Changement de thème : les couleurs glissent au lieu de sauter. */
+.natia-theme-switch, .natia-theme-switch *, .natia-theme-switch *::before, .natia-theme-switch *::after {
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, fill .25s ease, stroke .25s ease !important;
+}
+
+/* Finitions */
+::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+.ProseMirror { caret-color: var(--color-accent); }
+/* Boutons principaux : léger enfoncement au clic. */
+button.bg-accent:not(:disabled):active { scale: .97; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-black\/40, .bg-black\/50, .bg-black\/60, .shadow-2xl, .shadow-xl, .shadow-lg,
+  .fixed[role="status"], .fixed[role="alert"], .natia-from-right, .natia-from-left, .natia-fade-up, .natia-fade {
+    animation: none;
+  }
+  button.bg-accent:not(:disabled):active { scale: none; }
+}

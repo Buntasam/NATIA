@@ -165,8 +165,8 @@ export const MANUAL_EN: ManualChapter[] = [
         title: "Views",
         blocks: [
           { list: [
-            "**Tree view**: a map of all folders and notes.",
-            "**Graph** (`Ctrl+G`): notes linked by wikilinks.",
+            "**Overview** (small button under the note list): a map of all folders and notes.",
+            "**Graph** (Settings → AI memory → **Open the graph**): the AI's memory as a network of nodes.",
             "**Calendar**: notes by last edit date.",
           ] },
         ],
@@ -216,7 +216,6 @@ export const MANUAL_EN: ManualChapter[] = [
             ["Ctrl+F", "Find in note"],
             ["Ctrl+Shift+F", "Global search"],
             ["Ctrl+,", "Settings"],
-            ["Ctrl+G", "Graph"],
             ["Ctrl+Shift+A", "AI panel"],
             ["Ctrl+Shift+H", "Version history"],
             ["Ctrl+/", "Shortcut list"],
@@ -490,7 +489,7 @@ export const MANUAL_EN: ManualChapter[] = [
       {
         title: "AI memory",
         blocks: [
-          { p: "Information the AI keeps from one chat to the next (your preferences, your projects…). Manage it in Settings → AI memory, or in the graph from the sidebar." },
+          { p: "Information the AI keeps from one chat to the next (your preferences, your projects…). Manage it in Settings → AI memory, or in the graph (same section, **Open the graph**)." },
         ],
       },
       {

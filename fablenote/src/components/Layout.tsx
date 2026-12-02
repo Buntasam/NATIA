@@ -38,7 +38,7 @@ export default function Layout() {
   const {
     showAiPanel, showVersionPanel, showSettings, showTrash, showAttachments, showTasks, showConflicts,
     createNote, toggleSettings, toggleAiPanel, toggleVersionPanel,
-    focusMode, toggleFocusMode, toggleGraph, notes, selectNote, recentNoteIds,
+    focusMode, toggleFocusMode, notes, selectNote, recentNoteIds,
     settings, isLocked, showTabs,
     aiPanelWidth, setAiPanelWidth, splitNoteId, goBack, goForward,
   } = useStore();
@@ -175,10 +175,6 @@ export default function Layout() {
         e.preventDefault();
         setQuickOpen((s) => (s ? null : e.shiftKey ? ">" : ""));
       }
-      if (e.key === "g" || e.key === "G") {
-        e.preventDefault();
-        toggleGraph();
-      }
       if (e.shiftKey && e.key === "A") {
         e.preventDefault();
         toggleAiPanel();
@@ -190,7 +186,7 @@ export default function Layout() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [createNote, toggleSettings, toggleAiPanel, toggleVersionPanel, toggleGraph, toggleFocusMode, goBack, goForward]);
+  }, [createNote, toggleSettings, toggleAiPanel, toggleVersionPanel, toggleFocusMode, goBack, goForward]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-base">
@@ -208,7 +204,7 @@ export default function Layout() {
 
         {showAiPanel && !convOpen && (
           <aside
-            className="relative shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel"
+            className="natia-from-right relative shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel"
             style={{ width: aiPanelWidth }}
           >
             <ResizeHandle
@@ -232,7 +228,7 @@ export default function Layout() {
         )}
 
         {showVersionPanel && (
-          <aside className="w-72 shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel">
+          <aside className="natia-from-right w-72 shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel">
             <Suspense fallback={null}><VersionTree /></Suspense>
           </aside>
         )}

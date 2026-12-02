@@ -440,6 +440,14 @@ export default function Editor() {
         }
         if (scrollRef.current) scrollRef.current.scrollTop = saved?.scroll ?? 0;
         shownIdRef.current = id;
+        // Changement de note : le texte apparaît en fondu (pas si Windows réduit les animations).
+        const content = scrollRef.current?.firstElementChild as HTMLElement | null;
+        if (typeof content?.animate === "function" && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+          content.animate(
+            [{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }],
+            { duration: 180, easing: "cubic-bezier(.22,1,.36,1)" },
+          );
+        }
       });
     }
     // Ne pas remettre « Nouvelle note » pendant que l'utilisateur écrit le titre.
@@ -898,7 +906,7 @@ ${body}
       {/* Editor area */}
       <div className="flex flex-1 overflow-hidden">
         {showOutline && (
-          <div className="w-56 border-r border-border shrink-0 overflow-hidden bg-sidebar/40">
+          <div className="natia-from-left w-56 border-r border-border shrink-0 overflow-hidden bg-sidebar/40">
             <OutlinePanel editor={editor} onClose={() => setShowOutline(false)} />
           </div>
         )}
@@ -983,7 +991,7 @@ ${body}
           </div>
         </div>
         {showBacklinks && (
-          <div className="w-64 border-l border-border shrink-0 overflow-hidden">
+          <div className="natia-from-right w-64 border-l border-border shrink-0 overflow-hidden">
             <BacklinksPanel onClose={() => setShowBacklinks(false)} />
           </div>
         )}

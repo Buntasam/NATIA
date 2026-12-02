@@ -1516,6 +1516,7 @@ const en: Record<string, string> = {
   "Barre latérale au clavier (Ctrl+Shift+E, flèches, Entrée, Suppr).": "Keyboard sidebar (Ctrl+Shift+E, arrows, Enter, Delete).",
   "Images rangées à part, chiffrées : notes plus légères, texte des images cherchable.": "Images stored separately, encrypted: lighter notes, searchable image text.",
   "Mes modèles : ajoutez vos propres modèles .gguf à l'IA intégrée.": "My models: add your own .gguf models to the built-in AI.",
+  "Ouvrir le graphe": "Open the graph",
 };
 
 export default en;

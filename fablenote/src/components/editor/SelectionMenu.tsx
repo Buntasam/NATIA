@@ -1,16 +1,33 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
-import { BubbleMenu } from "@tiptap/react/menus";
+import { BubbleMenu, type BubbleMenuProps } from "@tiptap/react/menus";
 import { NodeSelection } from "@tiptap/pm/state";
 import { Bold, Check, Code, Highlighter, Italic, Link, Strikethrough, Underline, Unlink } from "lucide-react";
 import { useT } from "../../i18n";
 
 const HIGHLIGHT = "#fef08a";
 
+// TipTap 3 renvoie ces réglages à la barre à chaque fois qu'ils changent (une transaction,
+// donc un nouveau rendu de l'éditeur) : ils doivent rester les mêmes d'un rendu à l'autre,
+// sinon la page boucle sans fin (« Maximum update depth exceeded »).
+const shouldShowMenu: NonNullable<BubbleMenuProps["shouldShow"]> = ({ editor: ed, state, from, to }) => {
+  if (!ed.isEditable || from === to) return false;
+  // Seulement quand on travaille dans la note (pas après une sélection rétablie à l'ouverture).
+  if (!ed.view.hasFocus() && !document.activeElement?.closest("[data-selection-menu]")) return false;
+  // Pas sur une image, un bloc de code, une pastille de fichier ou une cellule entière.
+  if (state.selection instanceof NodeSelection) return false;
+  if (ed.isActive("codeBlock")) return false;
+  return state.doc.textBetween(from, to, " ").trim().length > 0;
+};
+
 /** Petite barre de mise en forme au-dessus du texte sélectionné. */
 export function SelectionMenu({ editor }: { editor: Editor | null }) {
   const t = useT();
   const [linkValue, setLinkValue] = useState<string | null>(null);
+  const options = useMemo<BubbleMenuProps["options"]>(
+    () => ({ placement: "top", offset: 8, flip: true, shift: { padding: 8 }, onHide: () => setLinkValue(null) }),
+    [],
+  );
   if (!editor) return null;
 
   const applyLink = () => {
@@ -53,16 +70,8 @@ export function SelectionMenu({ editor }: { editor: Editor | null }) {
     <BubbleMenu
       editor={editor}
       updateDelay={120}
-      options={{ placement: "top", offset: 8, flip: true, shift: { padding: 8 }, onHide: () => setLinkValue(null) }}
-      shouldShow={({ editor: ed, state, from, to }) => {
-        if (!ed.isEditable || from === to) return false;
-        // Seulement quand on travaille dans la note (pas après une sélection rétablie à l'ouverture).
-        if (!ed.view.hasFocus() && !document.activeElement?.closest("[data-selection-menu]")) return false;
-        // Pas sur une image, un bloc de code, une pastille de fichier ou une cellule entière.
-        if (state.selection instanceof NodeSelection) return false;
-        if (ed.isActive("codeBlock")) return false;
-        return state.doc.textBetween(from, to, " ").trim().length > 0;
-      }}
+      options={options}
+      shouldShow={shouldShowMenu}
     >
       <div data-selection-menu className="flex items-center gap-0.5 px-1 py-1 rounded-lg bg-panel border border-border shadow-xl">
         {linkValue !== null ? (

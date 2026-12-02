@@ -89,7 +89,6 @@ export default function CommandPalette({
     const conflicts = findConflicts(st.notes).length;
     if (conflicts > 0) cmds.push({ id: "conflicts", label: t("Conflits de synchronisation ({n})", { n: conflicts }), run: () => st.toggleConflicts() });
     if (useSyncState.getState().enabled) cmds.push({ id: "sync", label: t("Synchroniser maintenant"), run: () => { syncNow().catch(() => {}); } });
-    if (st.memoryEnabled) cmds.push({ id: "memory", label: t("Mémoire IA (graphe)"), shortcut: "Ctrl+G", run: () => st.toggleGraph() });
     if (st.hasPassword) cmds.push({ id: "lock", label: t("Verrouiller l'application"), shortcut: "Ctrl+L", run: () => { lockSafely(); } });
     if (st.splitNoteId) cmds.push({ id: "unsplit", label: t("Fermer la vue scindée"), run: () => st.setSplitNote(null) });
     return cmds.map((c) => ({ kind: "command" as const, ...c }));

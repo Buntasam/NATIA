@@ -644,6 +644,11 @@ export const useStore = create<AppStore>((set, get) => ({
   })(),
   setTheme: (name: string) => {
     const root = document.documentElement;
+    // Les couleurs glissent vers le nouveau thème (index.css, .natia-theme-switch).
+    if (get().theme !== name) {
+      root.classList.add("natia-theme-switch");
+      setTimeout(() => root.classList.remove("natia-theme-switch"), 320);
+    }
     root.classList.remove("dark", "theme-midnight", "theme-ink", "theme-foret", "theme-brume", "theme-sakura", "theme-crepuscule", "theme-ocean");
     if (name === "dark") root.classList.add("dark");
     else if (!["light"].includes(name)) root.classList.add(`theme-${name}`);

@@ -3,7 +3,17 @@
 Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur la page
 [Releases](https://github.com/Buntasam/NATIA/releases).
 
-## [Non publié]
+## [6.5.1] — 2026-12-02
+
+### Correctif
+- **L'application plantait** (« Erreur de rendu : Maximum update depth exceeded ») dès qu'une note s'ouvrait en 6.5.0 : la barre de mise en forme relançait sans fin l'affichage de l'éditeur depuis le passage à TipTap 3. Un test monte désormais l'éditeur complet pour l'éviter.
+
+### Ergonomie
+- Moins de boutons dans la barre latérale : le graphe de la mémoire IA s'ouvre depuis Paramètres → Mémoire IA, l'arborescence devient « Vue d'ensemble », un petit bouton sous la liste des notes.
+- Statistiques retirées des paramètres.
+- Animations sobres et rapides : fenêtres, menus, panneaux latéraux, messages, changement de note, d'onglet, de catégorie des paramètres et de thème. Coupées si Windows réduit les animations.
+
+## [6.5.0] — 2026-11-30
 
 ### Nouveautés
 - **Mes modèles** (Paramètres → Intelligence artificielle) : ajouter à l'IA intégrée un ou plusieurs modèles `.gguf` déjà téléchargés, avec un lien vers Hugging Face pour en trouver. Ils se choisissent aussi dans le panneau IA.
@@ -115,6 +125,8 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 ## Versions précédentes
 Voir la page [Releases](https://github.com/Buntasam/NATIA/releases).
 
+[6.5.1]: https://github.com/Buntasam/NATIA/releases/tag/v6.5.1
+[6.5.0]: https://github.com/Buntasam/NATIA/releases/tag/v6.5.0
 [6.4.2]: https://github.com/Buntasam/NATIA/releases/tag/v6.4.2
 [6.3.0]: https://github.com/Buntasam/NATIA/releases/tag/v6.3.0
 [6.2.6]: https://github.com/Buntasam/NATIA/releases/tag/v6.2.6

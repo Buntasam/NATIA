@@ -185,8 +185,8 @@ export const MANUAL: ManualChapter[] = [
         title: "Les vues",
         blocks: [
           { list: [
-            "**Arborescence** : carte de tous les dossiers et notes.",
-            "**Graphe** (`Ctrl+G`) : les notes reliées par des wikilinks.",
+            "**Vue d'ensemble** (petit bouton sous la liste des notes) : carte de tous les dossiers et notes.",
+            "**Graphe** (Paramètres → Mémoire IA → **Ouvrir le graphe**) : la mémoire de l'IA en réseau de nœuds.",
             "**Calendrier** : les notes par date de modification.",
           ] },
         ],
@@ -236,7 +236,6 @@ export const MANUAL: ManualChapter[] = [
             ["Ctrl+F", "Chercher dans la note"],
             ["Ctrl+Shift+F", "Recherche globale"],
             ["Ctrl+,", "Paramètres"],
-            ["Ctrl+G", "Graphe"],
             ["Ctrl+Shift+A", "Panneau IA"],
             ["Ctrl+Shift+H", "Historique des versions"],
             ["Ctrl+/", "Liste des raccourcis"],
@@ -510,7 +509,7 @@ export const MANUAL: ManualChapter[] = [
       {
         title: "Mémoire IA",
         blocks: [
-          { p: "Des informations que l'IA garde d'une conversation à l'autre (vos préférences, vos projets…). Gérez-les dans Paramètres → Mémoire IA, ou dans le graphe depuis la barre latérale." },
+          { p: "Des informations que l'IA garde d'une conversation à l'autre (vos préférences, vos projets…). Gérez-les dans Paramètres → Mémoire IA, ou dans le graphe (même section, **Ouvrir le graphe**)." },
         ],
       },
       {

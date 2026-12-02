@@ -51,7 +51,7 @@ export default function NoteTabs() {
             onClick={() => { if (!active) selectNote(id); }}
             onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } }}
             title={note.folder ? `${note.folder} / ${note.title}` : note.title}
-            className={`group relative flex items-center gap-1.5 min-w-0 max-w-[200px] pl-2.5 pr-1 py-1.5 rounded-t-md text-xs cursor-pointer select-none transition-colors ${
+            className={`natia-fade group relative flex items-center gap-1.5 min-w-0 max-w-[200px] pl-2.5 pr-1 py-1.5 rounded-t-md text-xs cursor-pointer select-none transition-colors ${
               active
                 ? "bg-base text-primary border border-border border-b-transparent"
                 : "text-muted hover:text-primary hover:bg-hover border border-transparent"

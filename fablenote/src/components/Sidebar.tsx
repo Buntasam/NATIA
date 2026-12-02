@@ -108,7 +108,6 @@ export default function Sidebar() {
     hasPassword,
     pinnedNoteIds,
     togglePinNote,
-    memoryEnabled,
     sidebarWidth,
     setSidebarWidth,
     setSplitNote,
@@ -119,7 +118,7 @@ export default function Sidebar() {
     renameFolder: s.renameFolder, toggleSettings: s.toggleSettings, toggleTrash: s.toggleTrash,
     toggleAttachments: s.toggleAttachments, isLoading: s.isLoading, itemColors: s.itemColors,
     setItemColor: s.setItemColor, deleteItemColor: s.deleteItemColor, hasPassword: s.hasPassword,
-    pinnedNoteIds: s.pinnedNoteIds, togglePinNote: s.togglePinNote, memoryEnabled: s.memoryEnabled,
+    pinnedNoteIds: s.pinnedNoteIds, togglePinNote: s.togglePinNote,
     sidebarWidth: s.sidebarWidth, setSidebarWidth: s.setSidebarWidth, setSplitNote: s.setSplitNote,
   })));
 
@@ -329,29 +328,6 @@ export default function Sidebar() {
                 className={`p-1 rounded transition-colors hover:bg-hover ${hasPassword ? "text-muted hover:text-primary" : "text-muted/40 hover:text-muted"}`}
               >
                 <Lock size={14} />
-              </button>
-            </Tip>
-            <Tip label={t("Arborescence")}>
-              <button
-                onClick={() => setShowTreeMap(true)}
-                aria-label={t("Arborescence")}
-                className="p-1 rounded text-muted hover:text-primary hover:bg-hover transition-colors"
-              >
-                <Network size={14} />
-              </button>
-            </Tip>
-            <Tip label={memoryEnabled ? t("Mémoire IA") : t("Mémoire IA (désactivée)")} shortcut={memoryEnabled ? "Ctrl+G" : undefined}>
-              <button
-                onClick={toggleGraph}
-                aria-label={t("Mémoire IA")}
-                className={`p-1 rounded transition-colors ${
-                  memoryEnabled ? "text-muted hover:text-primary hover:bg-hover" : "text-muted/40 hover:text-muted hover:bg-hover"
-                }`}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/>
-                  <line x1="6" y1="9" x2="12" y2="15"/><line x1="18" y1="9" x2="12" y2="15"/>
-                </svg>
               </button>
             </Tip>
             <Tip label={t("Vue calendrier")}>
@@ -632,6 +608,15 @@ export default function Sidebar() {
                 onMenu={(e) => openMenu(e, { kind: "note", note, x: e.clientX, y: e.clientY })}
               />
             ))}
+            {!searchQuery.trim() && (notes.length > 0 || folders.length > 0) && (
+              <button
+                onClick={() => setShowTreeMap(true)}
+                className="mt-2 mx-auto flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-muted/70 hover:text-primary hover:bg-hover transition-colors"
+              >
+                <Network size={11} />
+                {t("Vue d'ensemble")}
+              </button>
+            )}
         </div>
 
         <SelectionBar folders={allFolderPaths} onMove={moveNotes} />
