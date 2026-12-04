@@ -266,7 +266,7 @@ export const MANUAL: ManualChapter[] = [
         title: "Comparatif",
         blocks: [
           { table: { head: ["Solution", "Coût", "Confidentialité", "Il faut"], rows: [
-            ["IA intégrée (recommandée)", "Gratuit", "Rien ne quitte le PC", "Un clic, 1 à 3 Go à télécharger"],
+            ["IA intégrée (recommandée)", "Gratuit", "Rien ne quitte le PC", "Un modèle au choix, 0,8 à 7 Go à télécharger"],
             ["Ollama (local)", "Gratuit", "Rien ne quitte le PC", "Installer Ollama à part"],
             ["Claude, OpenAI, Gemini, Mistral (API)", "Payant à l'usage (Gemini et Mistral ont une offre gratuite limitée)", "Le texte est envoyé au fournisseur", "Une clé API"],
             ["Claude Code CLI", "Inclus dans un abonnement Claude", "Le texte est envoyé à Anthropic", "Node.js et un abonnement"],
@@ -283,12 +283,12 @@ export const MANUAL: ManualChapter[] = [
     title: "IA intégrée (recommandée)",
     topics: [
       {
-        title: "Installer en un clic",
+        title: "Installer : choisir son modèle",
         blocks: [
           { steps: [
-            "Paramètres → Intelligence artificielle → **Installer l'IA intégrée**.",
-            "NATIA télécharge le moteur llama.cpp (33 Mo), analyse votre PC, puis télécharge le modèle conseillé.",
-            "Une fois terminé, l'IA intégrée est choisie automatiquement : ouvrez le panneau IA (`Ctrl+Shift+A`) pour l'essayer.",
+            "Paramètres → Intelligence artificielle → IA intégrée : la liste des modèles s'affiche, avec le badge **Recommandé pour ce PC** sur celui qui convient à votre RAM et à votre carte graphique.",
+            "Cliquez sur **Télécharger** à côté du modèle de votre choix. Rien n'est téléchargé avant ce clic ; le moteur llama.cpp (33 Mo) vient avec le premier modèle.",
+            "Une fois terminé, ce modèle devient l'IA de NATIA : ouvrez le panneau IA (`Ctrl+Shift+A`) pour l'essayer.",
           ] },
           { p: "Tout tourne sur votre PC : aucun texte n'est envoyé sur internet. La connexion ne sert qu'au téléchargement, une seule fois." },
           { tip: "Le premier message charge le modèle en mémoire : quelques secondes avec une carte graphique, jusqu'à une minute sans." },
@@ -677,8 +677,8 @@ export const MANUAL: ManualChapter[] = [
       {
         title: "Guide de démarrage",
         blocks: [
-          { p: "Au premier lancement (et après une réinitialisation), un assistant règle tout en quelques clics, sans passer par les paramètres : langue et conditions, thème et couleur d'accent, IA (intégrée en un clic ou clé API, avec un test), mot de passe, sauvegarde automatique (OneDrive proposé s'il est installé). Seules les conditions sont obligatoires ; le reste peut attendre. Il se termine par une **note de bienvenue** à cocher pour découvrir l'essentiel. Paramètres → Application → **Revoir le guide** pour le rouvrir." },
-          { p: "Le panneau IA propose aussi d'**installer l'IA intégrée en un clic** tant qu'aucune IA n'est prête." },
+          { p: "Au premier lancement (et après une réinitialisation), un assistant règle tout en quelques clics, sans passer par les paramètres : langue et conditions, thème et couleur d'accent, IA (intégrée, avec le modèle de votre choix, ou clé API, avec un test), mot de passe, sauvegarde automatique (OneDrive proposé s'il est installé). Seules les conditions sont obligatoires ; le reste peut attendre. Il se termine par une **note de bienvenue** à cocher pour découvrir l'essentiel. Paramètres → Application → **Revoir le guide** pour le rouvrir." },
+          { p: "Tant qu'aucune IA n'est prête, le panneau IA propose aussi la **liste des modèles** à télécharger." },
         ],
       },
       {

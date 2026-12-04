@@ -24,7 +24,7 @@ NATIA is a note-taking app for **Windows**. Everything is stored on your PC, wit
 
 - **Local first.** No data leaves your PC unless you choose an online AI.
 - **Encrypted.** With a password, notes, titles, tags, attachments and settings are encrypted with AES-256-GCM.
-- **Built-in AI.** A model installed in one click answers without an Internet connection. Claude, OpenAI, Gemini, Mistral and Ollama are also available.
+- **Built-in AI.** A model you choose, installed on your PC, answers without an Internet connection. Claude, OpenAI, Gemini, Mistral and Ollama are also available.
 - **Keyboard-friendly.** There is a `Ctrl+P` palette, a `/` menu and `[[…]]` links, and most actions have a shortcut.
 
 ## Screenshots
@@ -74,7 +74,7 @@ The installer is not code-signed, so Windows SmartScreen shows "Windows protecte
 - **"All my notes"**: ask the AI a question. It answers from your notes and cites the ones it used.
 
 ### AI
-- **Built-in AI** (llama.cpp), installed in one click with a model suited to your PC. You can also use your own `.gguf` models.
+- **Built-in AI** (llama.cpp) with the model of your choice; NATIA points out the one that suits your PC. You can also use your own `.gguf` models.
 - **Ollama**, **Claude**, **OpenAI**, **Gemini**, **Mistral** and the **Claude Code CLI** are also supported.
 - What the AI can do with a note:
   - proofread it, summarize it, rename it or translate it;
@@ -128,7 +128,7 @@ The installer is not code-signed, so Windows SmartScreen shows "Windows protecte
 ## AI
 
 ### Built-in AI (recommended)
-Install it from the welcome wizard, or from Settings → Artificial intelligence → **Install the built-in AI**. NATIA downloads the [llama.cpp](https://github.com/ggml-org/llama.cpp) engine and checks your PC's memory and graphics card. It then downloads the recommended model:
+Set it up from the welcome wizard, or from Settings → Artificial intelligence → Built-in AI. NATIA checks your PC's memory and graphics card and points out the model that suits it; you choose which one to download. Nothing is downloaded without that choice, and the [llama.cpp](https://github.com/ggml-org/llama.cpp) engine comes with the first model:
 
 | Model | Size | Best for |
 |---|---|---|

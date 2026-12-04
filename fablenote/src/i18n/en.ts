@@ -1070,9 +1070,6 @@ const en: Record<string, string> = {
   "{n} Go": "{n} GB",
   "Moteur": "Engine",
   "L'IA tourne entièrement sur ce PC : rien n'est envoyé sur internet. Seul le téléchargement du moteur et du modèle, une seule fois, utilise la connexion.": "The AI runs entirely on this PC: nothing is sent over the internet. Only the one-time download of the engine and the model uses the connection.",
-  "Installation automatique : moteur llama.cpp ({engine}) puis le modèle adapté à votre PC (environ {model}).": "Automatic setup: the llama.cpp engine ({engine}), then the model that suits your PC (about {model}).",
-  "Installation…": "Installing…",
-  "Installer l'IA intégrée": "Install the built-in AI",
   "Votre PC : {ram} de RAM · {gpu} ({vram})": "Your PC: {ram} of RAM · {gpu} ({vram})",
   "Votre PC : {ram} de RAM · pas de carte graphique dédiée": "Your PC: {ram} of RAM · no dedicated graphics card",
   "Recommandé pour ce PC": "Recommended for this PC",
@@ -1516,11 +1513,8 @@ const en: Record<string, string> = {
   "Ouvrir le graphe": "Open the graph",
   // ── Assistant de bienvenue, IA en un clic
   "Aucune IA n'est encore prête": "No AI is ready yet",
-  "L'IA intégrée tourne sur ce PC, sans rien envoyer sur internet. Modèle conseillé pour votre PC : {name} ({size} Go).": "The built-in AI runs on this PC and sends nothing over the internet. Recommended model for your PC: {name} ({size} GB).",
   "L'IA intégrée tourne sur ce PC, sans rien envoyer sur internet.": "The built-in AI runs on this PC and sends nothing over the internet.",
   "Téléchargement du moteur… {p} %": "Downloading the engine… {p}%",
-  "Téléchargement du modèle… {p} %": "Downloading the model… {p}%",
-  "Installer l'IA intégrée (1 clic)": "Install the built-in AI (1 click)",
   "Autre choix (clé API, Ollama)…": "Other option (API key, Ollama)…",
   "Bienvenue": "Welcome",
   "IA": "AI",
@@ -1539,7 +1533,6 @@ const en: Record<string, string> = {
   "Claude, OpenAI, Gemini ou Mistral : plus puissant, mais le texte envoyé part chez ce service.": "Claude, OpenAI, Gemini or Mistral: more powerful, but the text you send goes to that service.",
   "Votre PC : {ram} Go de RAM · {gpu}": "Your PC: {ram} GB of RAM · {gpu}",
   "Votre PC : {ram} Go de RAM, sans carte graphique dédiée": "Your PC: {ram} GB of RAM, no dedicated graphics card",
-  "Modèle conseillé : {name} ({size} Go).": "Recommended model: {name} ({size} GB).",
   "L'IA intégrée est prête.": "The built-in AI is ready.",
   "Vous pouvez continuer, il se poursuit en arrière-plan.": "You can carry on, it continues in the background.",
   "Collez votre clé API": "Paste your API key",
@@ -1606,6 +1599,12 @@ const en: Record<string, string> = {
   "Aucune tâche pour l'instant": "No tasks yet",
   "Écrivez-en une ci-dessus, ou tapez « / » puis « Liste de tâches » dans une note.": "Write one above, or type “/” then “Task list” in a note.",
   "Les notes et dossiers supprimés arrivent ici ; vous pourrez les restaurer.": "Deleted notes and folders land here; you can restore them.",
+  "Utiliser {name}": "Use {name}",
+  "Télécharger {name}": "Download {name}",
+  "L'IA intégrée tourne sur ce PC, sans rien envoyer sur internet. Choisissez le modèle à télécharger :": "The built-in AI runs on this PC and sends nothing over the internet. Choose the model to download:",
+  "Téléchargement de {name}… {p} %": "Downloading {name}… {p}%",
+  "Choisissez le modèle à télécharger, une seule fois. Le moteur llama.cpp est ajouté avec lui.": "Choose the model to download (one time only). The llama.cpp engine is added with it.",
+  "Choisissez le modèle à télécharger. Le moteur llama.cpp ({engine}) est ajouté avec le premier.": "Choose the model to download. The llama.cpp engine ({engine}) is added with the first one.",
 };
 
 export default en;

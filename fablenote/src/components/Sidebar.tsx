@@ -39,7 +39,6 @@ import { openDailyNote } from "../lib/dailyNote";
 import { NoteMetadata } from "../types";
 import { msg, useT } from "../i18n";
 import React from "react";
-import { NatiaLockup } from "./Brand";
 import { drag } from "./sidebar/dragState";
 import { buildTree } from "../lib/noteTree";
 import type { MenuAction } from "./sidebar/TreeItems";
@@ -320,21 +319,22 @@ export default function Sidebar() {
         />
         {/* Header */}
         <div className="px-4 py-3 flex items-center gap-2 border-b border-border">
-          <NatiaLockup height={22} className="text-primary select-none" />
+          {/* Verrouiller, à gauche ; l'info-bulle s'ouvre à droite pour ne pas sortir de la fenêtre */}
+          <Tip
+            label={hasPassword ? t("Verrouiller l'application") : t("Verrouiller : activez d'abord un mot de passe")}
+            shortcut={hasPassword ? "Ctrl+L" : undefined}
+            side="right"
+          >
+            <button
+              onClick={lockOrSetup}
+              aria-label={t("Verrouiller l'application")}
+              className={`p-1 rounded transition-colors hover:bg-hover ${hasPassword ? "text-muted hover:text-primary" : "text-muted/40 hover:text-muted"}`}
+            >
+              <Lock size={14} />
+            </button>
+          </Tip>
           <div className="ml-auto flex items-center gap-0.5">
             <SyncIndicator />
-            <Tip
-              label={hasPassword ? t("Verrouiller l'application") : t("Verrouiller : activez d'abord un mot de passe")}
-              shortcut={hasPassword ? "Ctrl+L" : undefined}
-            >
-              <button
-                onClick={lockOrSetup}
-                aria-label={t("Verrouiller l'application")}
-                className={`p-1 rounded transition-colors hover:bg-hover ${hasPassword ? "text-muted hover:text-primary" : "text-muted/40 hover:text-muted"}`}
-              >
-                <Lock size={14} />
-              </button>
-            </Tip>
             <Tip label={t("Vue calendrier")}>
               <button
                 onClick={() => setShowCalendar(true)}

@@ -6,21 +6,36 @@ import { useId } from "react";
 
 type Props = { size?: number; className?: string; title?: string };
 
-/** Anneau ouvert + « Ai » + satellite : le symbole seul. */
+/** Taille (px) jusqu'à laquelle le symbole perd son anneau : il ne ferait plus qu'un pixel flou. */
+export const SMALL_SYMBOL_MAX = 24;
+
+/** Anneau ouvert + « Ai » + satellite : le symbole seul. En petit format, sans l'anneau. */
 export function NatiaSymbol({ size = 32, className, title = "NATIA" }: Props) {
   const m = useId();
+  if (size <= SMALL_SYMBOL_MAX) {
+    // Lettres et satellite agrandis pour occuper la place de l'anneau (comme brand/natia-app-icon-small.svg).
+    return (
+      <svg width={size} height={size} viewBox="0 0 120 120" className={className} role="img" aria-label={title}>
+        <g transform="translate(60 60) scale(1.45) translate(-62 -49.7)">
+          <path d="M40,80 V40 L66,80" fill="none" stroke="currentColor" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M82,40 V80" fill="none" stroke="currentColor" strokeWidth="11" strokeLinecap="round" />
+          <circle cx="82" cy="21.9" r="7.5" fill="currentColor" />
+        </g>
+      </svg>
+    );
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" className={className} role="img" aria-label={title}>
       <defs>
         <mask id={m} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
           <rect width="120" height="120" fill="#fff" />
-          <circle cx="91.1" cy="28.9" r="13" fill="#000" />
+          <circle cx="82" cy="21.9" r="13" fill="#000" />
         </mask>
       </defs>
       <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" strokeWidth="6" mask={`url(#${m})`} />
       <path d="M40,80 V40 L66,80" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M82,40 V80" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
-      <circle cx="91.1" cy="28.9" r="7" fill="currentColor" />
+      <circle cx="82" cy="21.9" r="7" fill="currentColor" />
     </svg>
   );
 }
@@ -50,13 +65,13 @@ export function NatiaLockup({ height = 28, className, title = "NATIA" }: Omit<Pr
       <defs>
         <mask id={m} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
           <rect width="120" height="120" fill="#fff" />
-          <circle cx="91.1" cy="28.9" r="13" fill="#000" />
+          <circle cx="82" cy="21.9" r="13" fill="#000" />
         </mask>
       </defs>
       <circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" strokeWidth="6" mask={`url(#${m})`} />
       <path d="M40,80 V40 L66,80" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M82,40 V80" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
-      <circle cx="91.1" cy="28.9" r="7" fill="currentColor" />
+      <circle cx="82" cy="21.9" r="7" fill="currentColor" />
       <g fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M140,80 V40 L170,80 V40" />
         <path d="M185,80 L202,40 L219,80" />
@@ -87,7 +102,7 @@ export function NatiaAnimated({ size = 96, mode = "intro", className, title = "N
         </mask>
       </defs>
       <g mask={`url(#${m})`}>
-        <circle className="natia-orbit" cx="60" cy="60" r="44" fill="none" stroke="currentColor" strokeWidth="6" pathLength={100} transform="rotate(-45 60 60)" />
+        <circle className="natia-orbit" cx="60" cy="60" r="44" fill="none" stroke="currentColor" strokeWidth="6" pathLength={100} transform="rotate(-60 60 60)" />
       </g>
       <path className="natia-a" d="M40,80 V40 L66,80" pathLength={100} fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
       <path className="natia-i" d="M82,40 V80" pathLength={100} fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />

@@ -5,11 +5,12 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { AlertTriangle, Check, Cpu, Download, ExternalLink, FolderOpen, Library, Loader2, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { useStore } from "../../store";
-import { msg, trError, useLocale, useT } from "../../i18n";
+import { trError, useLocale, useT } from "../../i18n";
+import { MODEL_DESC } from "../../lib/aiSetup";
 import { SettingsFormProps } from "./types";
 
-// IA intégrée (llama.cpp, voir src-tauri/src/llm.rs) : installation en un clic,
-// choix du modèle selon le PC, tout tourne sur la machine.
+// IA intégrée (llama.cpp, voir src-tauri/src/llm.rs) : l'utilisateur choisit le modèle à
+// télécharger (le moteur vient avec le premier), tout tourne sur la machine.
 
 interface ModelInfo { id: string; name: string; size: number; license: string; license_url: string; installed: boolean }
 interface Gpu { name: string; vram_mib: number }
@@ -23,14 +24,6 @@ interface LlmStatus {
   running: string | null; downloading: boolean;
 }
 interface Progress { kind: "engine" | "model"; id: string; received: number; total: number }
-
-const MODEL_DESC: Record<string, string> = {
-  "gemma3-1b": msg("Léger · PC modeste (8 Go de RAM)"),
-  "gemma3-4b": msg("Équilibré · 16 Go de RAM ou petite carte graphique"),
-  "phi4-mini": msg("Alternative à Gemma 3 4B · licence MIT"),
-  "mistral-7b": msg("Puissant · carte graphique de 6 Go ou plus"),
-  "gemma3-12b": msg("Très puissant · carte graphique de 10 Go ou plus"),
-};
 
 export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "form" | "set">) {
   const t = useT();
@@ -74,18 +67,17 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
     finally { setBusy(null); setProgress(null); refresh().catch(() => {}); }
   };
 
-  const installAll = () => run("all", async () => {
-    await invoke("llm_install_engine");
-    const s = await refresh();
-    const id = s.recommended;
-    await invoke("llm_download_model", { id });
-    await useModel(id);
-    setDone(true);
-  });
+  /** Le moteur llama.cpp, téléchargé avec le premier modèle (sans effet s'il est déjà là). */
+  const ensureEngine = async () => { if (!status?.engine_installed) await invoke("llm_install_engine"); };
 
+  /** Télécharge le modèle choisi, et le moteur s'il manque encore. */
   const downloadModel = (id: string) => run(id, async () => {
+    await ensureEngine();
     await invoke("llm_download_model", { id });
-    if (!form.local_model) await useModel(id);
+    if (!form.local_model) {
+      await useModel(id);
+      setDone(true);
+    }
   });
 
   const deleteModel = (id: string) => run(id, async () => {
@@ -103,6 +95,7 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
     });
     const paths = Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
     if (paths.length === 0) return;
+    await ensureEngine();
     const report = await invoke<{ added: number; errors: string[] }>("llm_add_custom_models", { paths });
     const s = await refresh();
     // Premier modèle ajouté sans autre modèle choisi : il devient celui de l'IA intégrée.
@@ -125,7 +118,6 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
     return <p className="text-xs text-muted flex items-center gap-2"><Loader2 size={12} className="animate-spin" />{t("Chargement…")}</p>;
   }
 
-  const recommended = status.models.find((m) => m.id === status.recommended);
   /** Un téléchargement tourne : lancé ici, ou avant que le panneau soit rouvert. */
   const locked = !!busy || status.downloading;
   const progressBar = progress && progress.total > 0 && (
@@ -152,22 +144,12 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
         </p>
       </div>
 
-      {!status.engine_installed ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-xs text-secondary">
-            {t("Installation automatique : moteur llama.cpp ({engine}) puis le modèle adapté à votre PC (environ {model}).", {
-              engine: gb(status.engine_size), model: gb(recommended?.size ?? 0),
-            })}
-          </p>
-          <button onClick={installAll} disabled={locked}
-            className="self-start flex items-center gap-1.5 px-3 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium transition-colors disabled:opacity-50">
-            {busy === "all" ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
-            {busy === "all" ? t("Installation…") : t("Installer l'IA intégrée")}
-          </button>
-          {busy === "all" && progressBar}
-        </div>
-      ) : (
-        <>
+      <>
+          {!status.engine_installed && (
+            <p className="text-xs text-secondary">
+              {t("Choisissez le modèle à télécharger. Le moteur llama.cpp ({engine}) est ajouté avec le premier.", { engine: gb(status.engine_size) })}
+            </p>
+          )}
           <p className="text-[11px] text-muted flex items-center gap-1.5">
             <Cpu size={11} className="shrink-0" />
             {status.gpu
@@ -319,7 +301,7 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
                       <Trash2 size={10} />{confirmDelete === em.id && t("Confirmer")}
                     </button>
                   ) : (
-                    <button onClick={() => run(em.id, () => invoke("llm_download_model", { id: em.id }))} disabled={locked}
+                    <button onClick={() => run(em.id, async () => { await ensureEngine(); await invoke("llm_download_model", { id: em.id }); })} disabled={locked}
                       className="flex items-center gap-1 px-2 py-1 rounded-lg bg-panel border border-border text-[11px] text-secondary hover:text-primary hover:border-accent/40 transition-colors disabled:opacity-50 shrink-0">
                       <Download size={10} />{t("Télécharger")}
                     </button>
@@ -329,8 +311,7 @@ export default function LocalAiPanel({ form, set }: Pick<SettingsFormProps, "for
               </div>
             );
           })()}
-        </>
-      )}
+      </>
 
       {done && <p className="text-xs text-green-500">{t("✓ L'IA intégrée est prête. Ouvrez le panneau IA pour l'essayer.")}</p>}
       {error && <p className="text-xs text-red-400 whitespace-pre-wrap">{error}</p>}

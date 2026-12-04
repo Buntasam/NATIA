@@ -1,7 +1,7 @@
 // Page de démonstration de NATIA pour les captures d'écran du README :
 //   demo.html?shot=editor&theme=dark&lang=fr
 // L'app complète tourne dans le navigateur, le programme Rust étant simulé (mockTauri.ts).
-import { DEMO_VERSION, setSettings } from "./mockTauri";
+import { setSettings } from "./mockTauri";
 import { NOTES, OPEN_FOLDERS } from "./demoData";
 
 const params = new URLSearchParams(location.search);
@@ -11,7 +11,6 @@ const lang = params.get("lang") ?? "fr";
 
 // État retrouvé au démarrage : comme un utilisateur qui revient dans l'app.
 const ls: Record<string, string> = {
-  natia_splash_seen: DEMO_VERSION,
   natia_theme: theme,
   natia_lang: lang,
   natia_accent: "theme",
@@ -41,7 +40,8 @@ async function main() {
 async function setup() {
   await import("../../src/index.css");
   const { DEFAULT_SETTINGS, useStore } = await import("../../src/store");
-  setSettings({ ...DEFAULT_SETTINGS, ai_provider: "local", local_model: "gemma3-4b" });
+  // ?noai=1 : aucune IA prête (liste des modèles à télécharger dans le panneau IA).
+  setSettings({ ...DEFAULT_SETTINGS, ai_provider: "local", local_model: params.has("noai") ? "" : "gemma3-4b" });
   const [{ default: React }, { default: ReactDOM }, { default: App }, { initAccent }, { installMotion }, { startMinuteClock }] = await Promise.all([
     import("react"), import("react-dom/client"), import("../../src/App"),
     import("../../src/lib/accent"), import("../../src/lib/motion"), import("../../src/lib/relativeDate"),

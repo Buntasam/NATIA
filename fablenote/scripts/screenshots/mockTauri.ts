@@ -50,6 +50,14 @@ const handlers: Record<string, Handler> = {
   get_sync_config: () => null,
   has_recovery_code: () => true,
   get_autostart: () => false,
+  llm_status: () => {
+    const m = (id: string, name: string, size: number) => ({ id, name, size, license: "Gemma", license_url: "", installed: false });
+    return {
+      engine_installed: false, engine_version: "", engine_size: 33e6, recommended: "gemma3-4b", ram_gb: 16, gpu: null,
+      models: [m("gemma3-1b", "Gemma 3 1B", 0.8e9), m("gemma3-4b", "Gemma 3 4B", 2.5e9), m("phi4-mini", "Phi-4 mini", 2.5e9), m("mistral-7b", "Mistral 7B", 4.4e9), m("gemma3-12b", "Gemma 3 12B", 7.3e9)],
+      embed_model: m("embed", "Recherche", 0.1e9), custom_models: [], running: null, downloading: false,
+    };
+  },
   whisper_status: () => ({ engine_installed: false, engine_size: 0, models: [], recommended: "small-q8_0" }),
 };
 

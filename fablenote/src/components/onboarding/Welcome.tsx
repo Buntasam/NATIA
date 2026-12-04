@@ -17,6 +17,7 @@ import RecoveryCodeDialog from "../RecoveryCodeDialog";
 import { THEMES } from "../../lib/themes";
 import { ACCENTS, AccentKey, getAccent, setAccent } from "../../lib/accent";
 import { LocalAiInfo, aiReady, getLocalAiInfo, installLocalAi, useAiSetup } from "../../lib/aiSetup";
+import { ModelChoice } from "../ai/ModelChoice";
 import { aiChat } from "../../lib/aiInvoke";
 import { getBackupConfig, setBackupConfig } from "../../lib/autoBackup";
 import { CloudFolder, detectCloudFolders } from "../../lib/sync";
@@ -256,7 +257,7 @@ function AiStep({ fresh }: { fresh: boolean }) {
 
   useEffect(() => { getLocalAiInfo().then(setInfo).catch(() => {}); }, [setup.phase]);
 
-  const recommended = info?.models.find((m) => m.id === info.recommended);
+  const pickedName = info?.models.find((m) => m.id === setup.model)?.name ?? "";
   const localReady = settings.ai_provider === "local" && !!settings.local_model;
   const busy = setup.phase === "engine" || setup.phase === "model";
   const pct = setup.total > 0 ? Math.round((setup.received / setup.total) * 100) : 0;
@@ -304,11 +305,6 @@ function AiStep({ fresh }: { fresh: boolean }) {
                 : t("Votre PC : {ram} Go de RAM, sans carte graphique dédiée", { ram: Math.round(info.ram_gb) })}
             </p>
           )}
-          {recommended && (
-            <p className="text-sm text-secondary">
-              {t("Modèle conseillé : {name} ({size} Go).", { name: recommended.name, size: gb(recommended.size) })}
-            </p>
-          )}
           {localReady || setup.phase === "done" ? (
             <p className="flex items-center gap-1.5 text-sm text-green-600"><Check size={14} />{t("L'IA intégrée est prête.")}</p>
           ) : busy ? (
@@ -317,14 +313,15 @@ function AiStep({ fresh }: { fresh: boolean }) {
                 <div className="h-full bg-accent rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
               </div>
               <p className="text-[11px] text-muted">
-                {setup.phase === "engine" ? t("Téléchargement du moteur… {p} %", { p: pct }) : t("Téléchargement du modèle… {p} %", { p: pct })}
+                {setup.phase === "engine" ? t("Téléchargement du moteur… {p} %", { p: pct }) : t("Téléchargement de {name}… {p} %", { name: pickedName, p: pct })}
                 {" · "}{t("Vous pouvez continuer, il se poursuit en arrière-plan.")}
               </p>
             </div>
           ) : (
-            <button onClick={() => { installLocalAi(); }} className="self-start flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors">
-              <Cpu size={14} />{t("Installer l'IA intégrée")}
-            </button>
+            <>
+              <p className="text-[11px] text-muted">{t("Choisissez le modèle à télécharger, une seule fois. Le moteur llama.cpp est ajouté avec lui.")}</p>
+              {info && <ModelChoice info={info} onPick={(id) => { installLocalAi(id); }} />}
+            </>
           )}
           {setup.phase === "error" && <p className="text-xs text-red-400">{trError(setup.error)}</p>}
         </div>

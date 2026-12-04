@@ -51,9 +51,8 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
                 show_main_window(tray.app_handle());
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
-    }
+    // Version petit format du logo (sans anneau) : l'icône est affichée en 16 à 32 px.
+    builder = builder.icon(tauri::include_image!("icons/32x32.png"));
     builder.build(app)?;
 
     if std::env::args().any(|a| a == MINIMIZED_ARG) {

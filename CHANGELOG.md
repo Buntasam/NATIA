@@ -5,6 +5,17 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 
 ## [Non publié]
 
+### IA intégrée
+- **Vous choisissez le modèle** : plus de téléchargement automatique du modèle conseillé. L'assistant de bienvenue, le panneau IA et les paramètres affichent la liste des modèles, avec le badge « Recommandé pour ce PC » ; rien n'est téléchargé avant votre clic, et le moteur llama.cpp vient avec le premier modèle.
+
+### Interface
+- **Point du « i »** : il est maintenant posé juste au-dessus du « i », partout (sur l'anneau dans le grand logo).
+- **Animation du logo à chaque lancement** : l'anneau se trace et le satellite fait le tour avant de se poser sur le « i », même quand l'app démarre vite (et non plus seulement après une mise à jour). Logo fixe si Windows réduit les animations.
+- Le logo n'apparaît plus en double : il reste dans la barre de titre et quitte l'en-tête de la barre latérale, où le bouton **Verrouiller** prend sa place, à gauche.
+- **Logo en petit format** : dans la barre des tâches, la zone de notification, Alt+Tab et la barre de titre, le logo perd son anneau (réduit à un trait flou) et ses lettres sont agrandies. Windows utilise enfin les images prévues pour ces tailles au lieu de réduire l'image de 256 px.
+
+## [7.0.0] — 2026-12-02
+
 ### Interface
 - **Écran d'accueil au lancement** : sans note ouverte, NATIA propose de rouvrir la dernière note (`Entrée`) ou d'en créer une (`Ctrl+N`), avec les 5 dernières notes consultées.
 - **Barre de titre aux couleurs du thème** : la barre blanche de Windows est remplacée par une barre intégrée (logo, titre de la note, réduire / agrandir / fermer). Double-clic pour agrandir, glisser pour déplacer.

@@ -24,6 +24,7 @@ mod llm;
 mod whisper;
 mod system_lock;
 mod tray;
+mod window_icon;
 
 // ─── App state ────────────────────────────────────────────────────────────────
 
@@ -265,6 +266,9 @@ pub fn run() {
             });
             system_lock::spawn(app.handle().clone());
             tray::setup(app.handle())?;
+            if let Some(w) = app.get_webview_window("main") {
+                window_icon::install(&w);
+            }
 
             Ok(())
         })

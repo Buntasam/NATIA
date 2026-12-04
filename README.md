@@ -24,7 +24,7 @@ NATIA est une application de prise de notes pour **Windows**. Tout est stocké s
 
 - **Local d'abord.** Aucune donnée ne quitte le PC tant que vous ne choisissez pas une IA en ligne.
 - **Chiffré.** Avec un mot de passe, notes, titres, tags, fichiers joints et paramètres sont chiffrés en AES-256-GCM.
-- **IA intégrée.** Un modèle installé en un clic répond sans Internet. Claude, OpenAI, Gemini, Mistral et Ollama restent disponibles.
+- **IA intégrée.** Un modèle choisi et installé sur le PC répond sans Internet. Claude, OpenAI, Gemini, Mistral et Ollama restent disponibles.
 - **Pensée pour le clavier.** Palette `Ctrl+P`, menu `/`, liens `[[…]]`, et la plupart des actions ont leur raccourci.
 
 ## Aperçu
@@ -70,7 +70,7 @@ L'installeur n'est pas signé : Windows SmartScreen affiche « Windows a protég
 - **« Toutes mes notes »** : posez une question à l'IA, elle répond à partir de vos notes et cite celles qu'elle a utilisées.
 
 ### IA
-- **IA intégrée** (llama.cpp) installée en un clic, avec un modèle adapté à votre PC ; ou vos propres modèles `.gguf`.
+- **IA intégrée** (llama.cpp) avec le modèle de votre choix (celui qui convient à votre PC est signalé) ; ou vos propres modèles `.gguf`.
 - **Ollama**, **Claude**, **OpenAI**, **Gemini**, **Mistral**, **Claude Code CLI**.
 - Corriger, résumer, renommer, traduire, reformuler en email, continuer le texte, proposer des tags, extraire les tâches, classer les notes.
 - **Conversation** avec le contexte de la note, historique enregistré ; **mémoire** de contexte réutilisée dans les prompts ; indicateur quand le texte part vers une IA en ligne.
@@ -119,7 +119,7 @@ L'installeur n'est pas signé : Windows SmartScreen affiche « Windows a protég
 ## L'IA
 
 ### IA intégrée (recommandée)
-L'assistant de bienvenue, ou Paramètres → Intelligence artificielle → **Installer l'IA intégrée**. NATIA télécharge le moteur [llama.cpp](https://github.com/ggml-org/llama.cpp), regarde la mémoire et la carte graphique du PC, puis télécharge le modèle conseillé :
+Dans l'assistant de bienvenue, ou Paramètres → Intelligence artificielle → IA intégrée. NATIA regarde la mémoire et la carte graphique du PC et signale le modèle qui lui convient ; vous choisissez celui à télécharger. Rien n'est téléchargé sans ce choix, et le moteur [llama.cpp](https://github.com/ggml-org/llama.cpp) vient avec le premier modèle :
 
 | Modèle | Taille | Pour |
 |---|---|---|

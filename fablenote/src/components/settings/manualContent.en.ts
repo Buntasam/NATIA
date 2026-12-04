@@ -246,7 +246,7 @@ export const MANUAL_EN: ManualChapter[] = [
         title: "Comparison",
         blocks: [
           { table: { head: ["Option", "Cost", "Privacy", "You need"], rows: [
-            ["Built-in AI (recommended)", "Free", "Nothing leaves your PC", "One click, 1 to 3 GB to download"],
+            ["Built-in AI (recommended)", "Free", "Nothing leaves your PC", "A model of your choice, 0.8 to 7 GB to download"],
             ["Ollama (local)", "Free", "Nothing leaves your PC", "Install Ollama separately"],
             ["Claude, OpenAI, Gemini, Mistral (API)", "Pay as you go (Gemini and Mistral have a limited free tier)", "The text is sent to the provider", "An API key"],
             ["Claude Code CLI", "Included in a Claude subscription", "The text is sent to Anthropic", "Node.js and a subscription"],
@@ -263,12 +263,12 @@ export const MANUAL_EN: ManualChapter[] = [
     title: "Built-in AI (recommended)",
     topics: [
       {
-        title: "Install in one click",
+        title: "Install: choose your model",
         blocks: [
           { steps: [
-            "Settings → Artificial intelligence → **Install the built-in AI**.",
-            "NATIA downloads the llama.cpp engine (33 MB), checks your PC, then downloads the recommended model.",
-            "When it's done, the built-in AI is selected automatically: open the AI panel (`Ctrl+Shift+A`) to try it.",
+            "Settings → Artificial intelligence → Built-in AI: the list of models appears, with the **Recommended for this PC** badge on the one that suits your RAM and graphics card.",
+            "Click **Download** next to the model you want. Nothing is downloaded before that click; the llama.cpp engine (33 MB) comes with the first model.",
+            "When it's done, that model becomes NATIA's AI: open the AI panel (`Ctrl+Shift+A`) to try it.",
           ] },
           { p: "Everything runs on your PC: no text is sent over the internet. The connection is only used for the one-time download." },
           { tip: "The first message loads the model into memory: a few seconds with a graphics card, up to a minute without." },
@@ -657,8 +657,8 @@ export const MANUAL_EN: ManualChapter[] = [
       {
         title: "Setup guide",
         blocks: [
-          { p: "On first launch (and after a reset), a wizard sets everything up in a few clicks, without going through the settings: language and terms, theme and accent color, AI (built-in in one click or an API key, with a test), password, automatic backup (OneDrive suggested if installed). Only the terms are required; the rest can wait. It ends with a **welcome note** to tick through the essentials. Settings → Application → **Show the guide** to reopen it." },
-          { p: "The AI panel also offers to **install the built-in AI in one click** as long as no AI is ready." },
+          { p: "On first launch (and after a reset), a wizard sets everything up in a few clicks, without going through the settings: language and terms, theme and accent color, AI (built-in, with the model of your choice, or an API key, with a test), password, automatic backup (OneDrive suggested if installed). Only the terms are required; the rest can wait. It ends with a **welcome note** to tick through the essentials. Settings → Application → **Show the guide** to reopen it." },
+          { p: "As long as no AI is ready, the AI panel also shows the **list of models** to download." },
         ],
       },
       {
