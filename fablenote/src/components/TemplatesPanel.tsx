@@ -1,5 +1,6 @@
 import { LayoutTemplate, X } from "lucide-react";
 import { locale, tr, useLang, useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 interface Template {
   name: string;
@@ -129,10 +130,11 @@ interface Props {
 
 export default function TemplatesPanel({ onClose, onApply }: Props) {
   const t = useT();
+  const dialogRef = useDialogFocus();
   useLang((s) => s.lang); // reconstruit les modèles quand la langue change
   const templates = buildTemplates();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Modèles")} className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/30" onClick={onClose} />
       <div className="relative z-10 bg-panel border border-border rounded-xl shadow-2xl w-[520px] max-h-[80vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">

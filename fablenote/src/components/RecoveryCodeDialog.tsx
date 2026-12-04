@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Copy, KeyRound } from "lucide-react";
 import { useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 // Affiche la clé de récupération une seule fois : elle n'est stockée nulle part en clair.
 const CLIPBOARD_CLEAR_MS = 60_000;
@@ -19,6 +20,7 @@ function scheduleClipboardClear(code: string) {
 
 export default function RecoveryCodeDialog({ code, onClose }: { code: string; onClose: () => void }) {
   const t = useT();
+  const dialogRef = useDialogFocus();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -32,7 +34,7 @@ export default function RecoveryCodeDialog({ code, onClose }: { code: string; on
   };
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Code de récupération")} className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
       <div className="bg-panel border border-border rounded-xl shadow-2xl w-full max-w-md p-6 flex flex-col gap-4">
         <div className="flex items-start gap-3">
           <KeyRound size={20} className="text-accent mt-0.5 shrink-0" />

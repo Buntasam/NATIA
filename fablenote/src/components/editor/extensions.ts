@@ -11,7 +11,6 @@ import { TableHeader } from "@tiptap/extension-table-header";
 import { TableCell } from "@tiptap/extension-table-cell";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import { createLowlight } from "lowlight";
 import { CODE_LANGUAGES } from "../../lib/codeLanguages";
 import { PostIt } from "../../extensions/PostIt";
@@ -20,6 +19,8 @@ import { Attachment } from "../../extensions/Attachment";
 import { Reminder } from "../../extensions/Reminder";
 import { RecurringTasks } from "../../extensions/RecurringTasks";
 import { Callout } from "../../extensions/Callout";
+import { CodeBlock } from "../../extensions/CodeBlock";
+import { BlockMath, InlineMath } from "../../extensions/Math";
 import { tr } from "../../i18n";
 
 // Extensions de l'éditeur des notes : partagées par Editor.tsx et les tests (format des notes).
@@ -47,7 +48,9 @@ export function noteExtensions() {
     TableCell,
     Image.configure({ inline: false, allowBase64: true }),
     Link.configure({ openOnClick: false, HTMLAttributes: { class: "note-link" } }),
-    CodeBlockLowlight.configure({ lowlight }),
+    CodeBlock.configure({ lowlight }),
+    InlineMath,
+    BlockMath,
     PostIt,
     Wikilink,
     Reminder,

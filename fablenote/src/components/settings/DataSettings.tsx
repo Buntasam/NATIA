@@ -104,6 +104,7 @@ export default function DataSettings() {
             <button
               role="switch"
               aria-checked={reminderOn}
+              aria-label={t("Me rappeler de sauvegarder chaque semaine")}
               onClick={() => { setBackupReminderEnabled(!reminderOn); setReminderOn(!reminderOn); }}
               className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${reminderOn ? "bg-accent" : "bg-border"}`}
             >

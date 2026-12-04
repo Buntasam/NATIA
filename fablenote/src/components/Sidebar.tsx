@@ -26,8 +26,12 @@ import {
   MoveRight,
   Pencil,
   Undo2,
+  Users,
+  Share2,
   X,
 } from "lucide-react";
+import { openMeetingPanel } from "../lib/meeting";
+import { openLinkGraph } from "../lib/linkGraph";
 import { invoke } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
 import ResizeHandle from "./ResizeHandle";
@@ -79,6 +83,8 @@ const THEME_NAMES: Record<string, string> = {
 
 
 // ─── Main sidebar ─────────────────────────────────────────────────────────────
+
+const FT_PAGE = 100;
 
 export default function Sidebar() {
   // Sélection précise : la barre latérale ne se redessine pas à chaque frappe ou enregistrement
@@ -137,7 +143,10 @@ export default function Sidebar() {
   interface SearchResult { id: string; title: string; folder: string | null; updated_at: string; snippet: string; }
   const [ftResults, setFtResults] = useState<SearchResult[]>([]);
   const [ftLoading, setFtLoading] = useState(false);
+  // Des milliers de résultats possibles : on en affiche une centaine, puis à la demande.
+  const [ftLimit, setFtLimit] = useState(FT_PAGE);
   useEffect(() => {
+    setFtLimit(FT_PAGE);
     // Les requêtes "#tag" filtrent par tag localement, pas via la recherche plein texte
     if (!searchQuery.trim() || searchQuery.trim().startsWith("#")) { setFtResults([]); setFtLoading(false); return; }
     setFtLoading(true);
@@ -305,7 +314,8 @@ export default function Sidebar() {
 
   return (
     <>
-      <div
+      <nav
+        aria-label={t("Notes et dossiers")}
         className="relative shrink-0 flex flex-col border-r border-border bg-sidebar overflow-hidden"
         style={{ width: sidebarWidth }}
         onClick={closeMenu}
@@ -353,6 +363,15 @@ export default function Sidebar() {
                 <ListChecks size={14} />
               </button>
             </Tip>
+            <Tip label={t("Mode réunion")} shortcut="Ctrl+Shift+M">
+              <button
+                onClick={openMeetingPanel}
+                aria-label={t("Mode réunion")}
+                className="p-1 rounded text-muted hover:text-primary hover:bg-hover transition-colors"
+              >
+                <Users size={14} />
+              </button>
+            </Tip>
             <Tip label={t("Post-its")}>
               <button
                 onClick={() => setShowPostIts(true)}
@@ -392,10 +411,10 @@ export default function Sidebar() {
         <div className="px-3 pb-2 flex gap-1">
           <button
             onClick={() => createNote()}
-            className="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-secondary hover:text-primary hover:bg-hover transition-colors"
+            className="flex-1 min-w-0 flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-secondary hover:text-primary hover:bg-hover transition-colors"
           >
-            <FilePlus size={14} />
-            {t("Nouvelle note")}
+            <FilePlus size={14} className="shrink-0" />
+            <span className="truncate whitespace-nowrap">{t("Nouvelle note")}</span>
           </button>
           <Tip label={t("Note du jour")} shortcut="Ctrl+D">
             <button
@@ -428,7 +447,7 @@ export default function Sidebar() {
               <ChevronRight size={11} className={`transition-transform ${tagsOpen ? "rotate-90" : ""}`} />
               <Tag size={11} />
               <span className="text-[11px] uppercase tracking-wider">{t("Tags")}</span>
-              <span className="text-[11px] opacity-60">({tagCounts.length})</span>
+              <span className="text-[11px]">({tagCounts.length})</span>
             </button>
             {tagsOpen && (
               <div className="natia-expand flex flex-wrap gap-1 px-1 pt-1 pb-1.5">
@@ -487,7 +506,7 @@ export default function Sidebar() {
             )}
             {/* Résultats par tag (#tag) */}
             {tagQuery !== null && (
-              <div className="pb-1">
+              <div className="pb-1" role="tree" aria-label={t("Résultats")}>
                 <div className="flex items-center gap-1.5 px-2 py-1">
                   <Tag size={10} className="text-accent" />
                   <span className="text-[11px] text-muted uppercase tracking-wider">
@@ -516,7 +535,7 @@ export default function Sidebar() {
                 {!ftLoading && ftResults.length === 0 && (
                   <p className="text-xs text-muted text-center py-3">{t("Aucun résultat")}</p>
                 )}
-                {!ftLoading && ftResults.map((r) => (
+                {!ftLoading && ftResults.slice(0, ftLimit).map((r) => (
                   <button
                     key={r.id}
                     onClick={() => selectNote(r.id)}
@@ -529,10 +548,18 @@ export default function Sidebar() {
                       <p className="text-xs text-muted mt-0.5 line-clamp-2 leading-snug">{r.snippet}</p>
                     )}
                     {r.folder && (
-                      <p className="text-xs text-muted/70 mt-0.5 truncate">📁 {r.folder}</p>
+                      <p className="text-xs text-muted mt-0.5 truncate">📁 {r.folder}</p>
                     )}
                   </button>
                 ))}
+                {!ftLoading && ftResults.length > ftLimit && (
+                  <button
+                    onClick={() => setFtLimit((n) => n + FT_PAGE)}
+                    className="w-full py-1.5 rounded-lg text-xs text-secondary hover:text-primary hover:bg-hover transition-colors"
+                  >
+                    {t("Afficher plus ({n} autres résultats)", { n: ftResults.length - ftLimit })}
+                  </button>
+                )}
               </div>
             )}
 
@@ -545,6 +572,8 @@ export default function Sidebar() {
               />
             )}
 
+            {/* Arborescence (lecteurs d'écran) : épinglées, dossiers, puis notes hors dossier. */}
+            {!searchQuery.trim() && <div role="tree" aria-label={t("Notes")}>
             {/* Pinned notes section */}
             {!searchQuery.trim() && pinnedNoteIds.length > 0 && (() => {
               const pinned = pinnedNoteIds.map((id) => notes.find((n) => n.id === id)).filter(Boolean) as NoteMetadata[];
@@ -615,14 +644,26 @@ export default function Sidebar() {
                 onMenu={(e) => openMenu(e, { kind: "note", note, x: e.clientX, y: e.clientY })}
               />
             ))}
+            </div>}
             {!searchQuery.trim() && (notes.length > 0 || folders.length > 0) && (
-              <button
-                onClick={() => setShowTreeMap(true)}
-                className="mt-2 mx-auto flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-muted/70 hover:text-primary hover:bg-hover transition-colors"
-              >
-                <Network size={11} />
-                {t("Vue d'ensemble")}
-              </button>
+              <div className="mt-2 flex items-center justify-center gap-1">
+                <button
+                  onClick={() => setShowTreeMap(true)}
+                  className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-muted hover:text-primary hover:bg-hover transition-colors"
+                >
+                  <Network size={11} />
+                  {t("Vue d'ensemble")}
+                </button>
+                <Tip label={t("Graphe des liens")} shortcut="Ctrl+Shift+G">
+                  <button
+                    onClick={openLinkGraph}
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] text-muted hover:text-primary hover:bg-hover transition-colors"
+                  >
+                    <Share2 size={11} />
+                    {t("Graphe")}
+                  </button>
+                </Tip>
+              </div>
             )}
         </div>
 
@@ -682,7 +723,7 @@ export default function Sidebar() {
             </button>
           </Tip>
         </div>
-      </div>
+      </nav>
 
       {/* Tree map overlay */}
       <Suspense fallback={null}>

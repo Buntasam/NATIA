@@ -35,6 +35,9 @@ const handlers: Record<string, Handler> = {
   get_folders: () => FOLDERS,
   get_colors: () => COLORS,
   get_all_tasks: () => allTasks(),
+  // Liens de démonstration : chaque note renvoie à la suivante et à une autre plus loin.
+  take_web_clips: () => [],
+  get_note_links: () => NOTES.flatMap((n, i) => [[n.id, NOTES[(i + 1) % NOTES.length].id], [n.id, NOTES[(i * 3 + 2) % NOTES.length].id]]),
   get_all_reminders: () => [],
   related_notes: () => NOTES.slice(2, 4).map((n) => ({ id: n.id, title: n.title, folder: n.folder, score: 0.5 })),
   search_notes: () => [],
@@ -58,7 +61,14 @@ const handlers: Record<string, Handler> = {
       embed_model: m("embed", "Recherche", 0.1e9), custom_models: [], running: null, downloading: false,
     };
   },
-  whisper_status: () => ({ engine_installed: false, engine_size: 0, models: [], recommended: "small-q8_0" }),
+  whisper_status: () => ({
+    engine_installed: true, engine_size: 8_928_640, recommended: "small",
+    models: [
+      { id: "base", name: "Whisper Base", size: 81_768_585, installed: false },
+      { id: "small", name: "Whisper Small", size: 264_464_607, installed: true },
+      { id: "turbo", name: "Whisper Large v3 Turbo", size: 574_041_195, installed: false },
+    ],
+  }),
 };
 
 /** Réglages de l'app, posés par demo.tsx (DEFAULT_SETTINGS + IA intégrée prête). */

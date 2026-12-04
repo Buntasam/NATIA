@@ -39,6 +39,10 @@ export function htmlToMarkdown(html: string, opts: MarkdownOptions = {}): string
       return path ? `[📎 ${name}](${encodeURI(path)})` : `[📎 ${name}]`;
     }
     if (el.hasAttribute("data-wikilink")) return `[[${el.getAttribute("data-note-title") || el.textContent}]]`;
+    // Formules : notation LaTeX d'Obsidian et de GitHub.
+    const latex = el.getAttribute("data-latex") ?? el.textContent ?? "";
+    if (el.getAttribute("data-type") === "inline-math") return `$${latex}$`;
+    if (el.getAttribute("data-type") === "block-math") return `$$\n${latex}\n$$\n\n`;
     const children = Array.from(el.childNodes).map(nodeToMd).join("");
     // Encadré : callout Obsidian « > [!info] ».
     if (el.hasAttribute("data-callout")) return `> [!${el.getAttribute("data-callout") || "info"}]
@@ -54,7 +58,11 @@ ${quote(children)}`;
       case "U": return `__${children}__`;
       case "S": case "DEL": return `~~${children}~~`;
       case "CODE": return el.parentElement?.tagName === "PRE" ? children : `\`${children}\``;
-      case "PRE": return "```\n" + children.replace(/\n$/, "") + "\n```\n\n";
+      case "PRE": {
+        // Le langage est gardé : ```python, ```mermaid pour les diagrammes.
+        const lang = el.querySelector("code")?.className.match(/language-([\w+-]+)/)?.[1] ?? "";
+        return "```" + lang + "\n" + children.replace(/\n$/, "") + "\n```\n\n";
+      }
       case "BLOCKQUOTE": return quote(children);
       case "UL": case "OL": return el.parentElement?.tagName === "LI" ? `\n${children}` : `${children}\n`;
       case "LI": {

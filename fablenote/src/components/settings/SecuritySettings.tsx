@@ -234,6 +234,7 @@ export default function SecuritySettings({ form, set }: Pick<SettingsFormProps, 
           <select
             value={form.auto_lock_minutes}
             onChange={(e) => set("auto_lock_minutes", Number(e.target.value))}
+            aria-label={t("Verrouillage automatique")}
             className="text-xs bg-hover border border-border rounded-lg px-2 py-1.5 text-secondary focus:outline-none focus:border-accent/50"
           >
             <option value={0}>{t("Désactivé")}</option>

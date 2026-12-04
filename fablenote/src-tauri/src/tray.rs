@@ -9,6 +9,8 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Wry};
 use tauri_plugin_autostart::ManagerExt;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 pub const QUIT_EVENT: &str = "tray-quit";
 /// Argument ajouté au lancement automatique : démarrer caché, dans la zone de notification.
@@ -17,12 +19,48 @@ pub const MINIMIZED_ARG: &str = "--minimized";
 /// Entrées du menu, gardées pour pouvoir changer leur langue.
 struct TrayMenu { open: MenuItem<Wry>, lock: MenuItem<Wry>, quit: MenuItem<Wry> }
 
+/// La fenêtre principale est créée cachée (tauri.conf.json) : elle n'apparaît qu'une fois
+/// le premier écran peint, sans le flash d'une page vide.
+static REVEALED: AtomicBool = AtomicBool::new(false);
+/// Délai au-delà duquel la fenêtre s'affiche même si l'interface ne l'a pas demandé.
+const REVEAL_FALLBACK: Duration = Duration::from_secs(5);
+
+fn launched_minimized() -> bool {
+    std::env::args().any(|a| a == MINIMIZED_ARG)
+}
+
 pub fn show_main_window(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
+        // Première apparition : plein écran, comme avant (agrandir une fenêtre cachée l'afficherait).
+        if !REVEALED.swap(true, Ordering::SeqCst) {
+            let _ = w.maximize();
+        }
         let _ = w.unminimize();
         let _ = w.show();
         let _ = w.set_focus();
     }
+}
+
+/// Appelé par l'interface quand le premier écran est peint.
+/// Lancée avec Windows (--minimized), NATIA reste dans la zone de notification.
+#[tauri::command]
+pub fn reveal_main_window(app: AppHandle) {
+    if !launched_minimized() && !REVEALED.load(Ordering::SeqCst) {
+        show_main_window(&app);
+    }
+}
+
+/// Filet de sécurité : si l'interface ne signale jamais qu'elle est prête, on affiche quand même.
+fn spawn_reveal_fallback(app: &AppHandle) {
+    if launched_minimized() { return; }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(REVEAL_FALLBACK);
+        if !REVEALED.load(Ordering::SeqCst) {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || show_main_window(&handle));
+        }
+    });
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
@@ -55,11 +93,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     builder = builder.icon(tauri::include_image!("icons/32x32.png"));
     builder.build(app)?;
 
-    if std::env::args().any(|a| a == MINIMIZED_ARG) {
-        if let Some(w) = app.get_webview_window("main") {
-            let _ = w.hide();
-        }
-    }
+    spawn_reveal_fallback(app);
     Ok(())
 }
 

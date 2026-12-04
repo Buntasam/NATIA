@@ -27,4 +27,10 @@ describe("htmlToMarkdown", () => {
   it("noms de fichiers sans caractères interdits", () => {
     expect(safeFilename('Réunion: "bilan"/2026')).toBe("Réunion bilan2026");
   });
+  it("formules en notation LaTeX, langage des blocs de code gardé", () => {
+    const md = htmlToMarkdown('<p>Aire <span data-type="inline-math" data-latex="\\pi r^2">\\pi r^2</span></p>'
+      + '<div data-type="block-math" data-latex="E=mc^2">E=mc^2</div>'
+      + '<pre><code class="language-mermaid">flowchart LR</code></pre>');
+    expect(md).toBe("Aire $\\pi r^2$\n\n$$\nE=mc^2\n$$\n\n```mermaid\nflowchart LR\n```");
+  });
 });

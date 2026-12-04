@@ -8,6 +8,7 @@ import { isCloseToTray, setCloseToTray } from "../../lib/windowPrefs";
 import { openSetupGuide, useSetupGuide } from "../SetupGuide";
 import { Section } from "./SettingsWidgets";
 import DiagnosticsButton from "./DiagnosticsButton";
+import WebClipperSettings from "./WebClipperSettings";
 import { SettingsFormProps } from "./types";
 import { useT } from "../../i18n";
 
@@ -93,6 +94,8 @@ export default function AppSettings({ form, set }: Pick<SettingsFormProps, "form
         />
       </Section>
 
+      <WebClipperSettings />
+
       <Section title={t("Mises à jour")}>
         <div className="flex items-center justify-between">
           <div>
@@ -102,6 +105,7 @@ export default function AppSettings({ form, set }: Pick<SettingsFormProps, "form
           <button
             role="switch"
             aria-checked={autoUpdate}
+            aria-label={t("Rechercher au démarrage")}
             onClick={() => { setAutoUpdate(!autoUpdate); setAutoUpdateEnabled(!autoUpdate); }}
             className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${autoUpdate ? "bg-accent" : "bg-border"}`}
           >
@@ -139,6 +143,7 @@ export default function AppSettings({ form, set }: Pick<SettingsFormProps, "form
           <button
             role="switch"
             aria-checked={form.debug_mode}
+            aria-label={t("Mode débogage")}
             onClick={() => set("debug_mode", !form.debug_mode)}
             className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${form.debug_mode ? "bg-accent" : "bg-border"}`}
           >

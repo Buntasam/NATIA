@@ -91,7 +91,7 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
             <p className="text-sm text-secondary">{t("Police de l'éditeur")}</p>
             <p className="text-[10px] text-muted mt-0.5">{t("Famille de caractères des notes")}</p>
           </div>
-          <select value={form.editor_font_family} onChange={(e) => set("editor_font_family", e.target.value)}
+          <select value={form.editor_font_family} onChange={(e) => set("editor_font_family", e.target.value)} aria-label={t("Police de l'éditeur")}
             className="text-xs bg-hover border border-border rounded-lg px-2 py-1.5 text-secondary focus:outline-none focus:border-accent/50">
             <option value="system">{t("Système")}</option>
             <option value="serif">Serif</option>
@@ -103,7 +103,7 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
             <p className="text-sm text-secondary">{t("Taille de la police")}</p>
             <p className="text-[10px] text-muted mt-0.5">{t("Taille du texte dans l'éditeur")}</p>
           </div>
-          <select value={form.editor_font_size} onChange={(e) => set("editor_font_size", Number(e.target.value))}
+          <select value={form.editor_font_size} onChange={(e) => set("editor_font_size", Number(e.target.value))} aria-label={t("Taille de la police")}
             className="text-xs bg-hover border border-border rounded-lg px-2 py-1.5 text-secondary focus:outline-none focus:border-accent/50">
             <option value={13}>{t("Petite (13px)")}</option>
             <option value={15}>{t("Normale (15px)")}</option>
@@ -116,7 +116,7 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
             <p className="text-sm text-secondary">{t("Largeur de l'éditeur")}</p>
             <p className="text-[10px] text-muted mt-0.5">{t("Largeur max du contenu")}</p>
           </div>
-          <select value={form.editor_max_width} onChange={(e) => set("editor_max_width", e.target.value)}
+          <select value={form.editor_max_width} onChange={(e) => set("editor_max_width", e.target.value)} aria-label={t("Largeur de l'éditeur")}
             className="text-xs bg-hover border border-border rounded-lg px-2 py-1.5 text-secondary focus:outline-none focus:border-accent/50">
             <option value="narrow">{t("Étroit (600px)")}</option>
             <option value="normal">{t("Normal (720px)")}</option>
@@ -146,6 +146,7 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
           <button
             role="switch"
             aria-checked={showTabs}
+            aria-label={t("Onglets des notes ouvertes")}
             onClick={() => setShowTabs(!showTabs)}
             className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${showTabs ? "bg-accent" : "bg-border"}`}
           >
@@ -161,6 +162,7 @@ export default function AppearanceSettings({ form, set }: Pick<SettingsFormProps
           <button
             role="switch"
             aria-checked={diceEnabled}
+            aria-label={t("Dé à 20 faces")}
             onClick={() => {
               const next = !diceEnabled;
               setDiceEnabled(next);

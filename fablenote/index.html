@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NATIA</title>
-    <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')</script>
+    <script>(function(){var t=localStorage.getItem('natia_theme')||(localStorage.getItem('theme')==='dark'?'dark':'light');if(t==='dark')document.documentElement.classList.add('dark');else if(t!=='light')document.documentElement.classList.add('theme-'+t)})()</script>
   </head>
   <body>
     <div id="root"></div>

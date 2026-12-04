@@ -1,0 +1,50 @@
+{
+  "name": {
+    "message": "NATIA — Capture web"
+  },
+  "description": {
+    "message": "Envoie une page, une sélection ou un lien dans NATIA, en une note. Rien ne passe par internet."
+  },
+  "actionTitle": {
+    "message": "Envoyer à NATIA"
+  },
+  "menuPage": {
+    "message": "Envoyer la page à NATIA"
+  },
+  "menuSelection": {
+    "message": "Envoyer la sélection à NATIA"
+  },
+  "menuLink": {
+    "message": "Envoyer ce lien à NATIA"
+  },
+  "titleLabel": {
+    "message": "Titre de la note"
+  },
+  "sendPage": {
+    "message": "Article de la page"
+  },
+  "sendSelection": {
+    "message": "Texte sélectionné"
+  },
+  "sendLink": {
+    "message": "Lien seulement"
+  },
+  "sending": {
+    "message": "Envoi…"
+  },
+  "sent": {
+    "message": "Ajouté à NATIA ✓"
+  },
+  "notConnected": {
+    "message": "NATIA ne répond pas. Dans NATIA : Paramètres → Application → Capture web → « Connecter au navigateur »."
+  },
+  "cannotRead": {
+    "message": "Cette page ne peut pas être lue (page interne du navigateur ou boutique d'extensions)."
+  },
+  "noSelection": {
+    "message": "Sélectionnez d'abord du texte dans la page."
+  },
+  "privacy": {
+    "message": "Si NATIA est verrouillée, la note est créée au déverrouillage. Rien ne passe par internet."
+  }
+}

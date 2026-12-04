@@ -14,6 +14,31 @@ Les nouveautés de chaque version de NATIA. Les fichiers d'installation sont sur
 - Le logo n'apparaît plus en double : il reste dans la barre de titre et quitte l'en-tête de la barre latérale, où le bouton **Verrouiller** prend sa place, à gauche.
 - **Logo en petit format** : dans la barre des tâches, la zone de notification, Alt+Tab et la barre de titre, le logo perd son anneau (réduit à un trait flou) et ses lettres sont agrandies. Windows utilise enfin les images prévues pour ces tailles au lieu de réduire l'image de 256 px.
 
+### Nouveautés
+- **Mode réunion** (`Ctrl+Shift+M`, ou l'icône en haut de la barre latérale) : enregistrez une réunion, elle est transcrite au fil de l'eau sur ce PC par Whisper (environ toutes les 30 secondes, pause possible). À la fin, l'IA rédige un **compte rendu** (résumé, décisions, tâches avec leurs échéances) suivi de la transcription, dans une note avec le tag « réunion ». Le son n'est jamais gardé ; le verrouillage automatique attend la fin de la réunion.
+- **Graphe des liens** (`Ctrl+Shift+G`, ou « Graphe » sous la liste des notes) : les notes reliées par `[[…]]`, colorées par dossier ; zoom, déplacement, clic pour ouvrir, vue autour de la note ouverte (distance 1 à 3), notes isolées en option et recherche.
+- **Formules** LaTeX : `$$x^2$$` dans le texte, `$$$…$$$` centrée, ou `/formule` ; un clic ouvre l'éditeur avec aperçu. **Diagrammes** Mermaid : `/diagramme`, le dessin suit le texte du bloc. Les deux passent à l'export et à l'import Markdown (`$…$`, ```mermaid).
+- **Capture web** : une extension pour Chrome et Edge (Paramètres → Application → Capture web) envoie la page, le texte sélectionné ou un lien dans NATIA, avec la source et le tag « web ». La page va directement du navigateur à NATIA, nettoyée (ni scripts ni images).
+
+### Démarrage
+- Plus d'éclair blanc au lancement : la fenêtre apparaît quand l'interface est prête, déjà aux couleurs du thème.
+
+### Accessibilité
+- Lecteurs d'écran : zone de texte de la note, barre latérale (arborescence), panneaux et fenêtres (paramètres, palette, corbeille, modèles…) sont nommés ; tous les interrupteurs et listes des paramètres ont une étiquette.
+- Les fenêtres internes gardent le focus clavier tant qu'elles sont ouvertes et le rendent à la note en se fermant.
+- Onglets au clavier : `←` `→` `Début` `Fin` pour changer, `Suppr` pour fermer.
+- Textes secondaires plus contrastés dans les 9 thèmes.
+
+### Performances
+- Testé avec 5 000 notes : ouvrir une note est deux fois plus rapide (la date de chaque ligne de la liste était recalculée lentement) ; la recherche affiche les 100 premiers résultats, puis « Afficher plus » ; le graphe de milliers de notes se met en place sans figer la fenêtre.
+
+### Sécurité
+- **Plus aucune alerte de sécurité** (npm et Rust) :
+  - bibliothèque ZIP passée de la version 2.6 à la 9.9 (export, sauvegardes, imports) : les entrées chiffrées tronquées sont désormais refusées. Les sauvegardes existantes, protégées ou non, s'ouvrent toujours ;
+  - la mise à jour automatique n'embarque plus de décompression ZIP (les mises à jour sont des `.exe`), et donc plus le code vulnérable correspondant ;
+  - lecture XML (quick-xml) et plusieurs dépendances corrigées ;
+  - outils de construction et de test mis à jour (Vite 8, Vitest 5) : l'interface se construit en 2 s au lieu de 30.
+
 ## [7.0.0] — 2026-12-02
 
 ### Interface

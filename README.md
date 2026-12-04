@@ -53,6 +53,8 @@ L'installeur n'est pas signé : Windows SmartScreen affiche « Windows a protég
 - **Liens entre notes** `[[Titre]]`, avec les notes qui pointent vers la note ouverte (backlinks).
 - **Sommaire** de la note (`Ctrl+Shift+O`) et **chercher / remplacer** (`Ctrl+F`, `Ctrl+H`).
 - **Dictée vocale** transcrite sur le PC par Whisper, hors ligne.
+- **Mode réunion** (`Ctrl+Shift+M`) : la réunion est transcrite au fil de l'eau sur le PC, puis l'IA rédige le compte rendu (résumé, décisions, tâches avec échéances).
+- **Formules** LaTeX (`$$x^2$$`) et **diagrammes** Mermaid (flux, séquence, Gantt…), modifiables dans la note.
 - **Enregistrement automatique**, **historique des versions** avec comparaison et restauration (`Ctrl+Shift+H`).
 
 ### S'organiser
@@ -62,6 +64,8 @@ L'installeur n'est pas signé : Windows SmartScreen affiche « Windows a protég
 - **Note du jour** (`Ctrl+D`), **calendrier**, **rappels**, **modèles** de notes.
 - **Capture rapide** depuis n'importe quelle application (`Ctrl+Alt+N`).
 - **Notes liées** : celles qui parlent de la même chose, même sans lien ; **tags suggérés**.
+- **Graphe des liens** (`Ctrl+Shift+G`) entre toutes les notes, ou autour de la note ouverte.
+- **Capture web** : une extension pour Chrome et Edge envoie une page, une sélection ou un lien dans NATIA, sans passer par Internet.
 - **Sélection multiple** dans la barre latérale (`Ctrl+clic`, `Maj+clic`), entièrement utilisable au clavier (`Ctrl+Shift+E`).
 
 ### Retrouver
@@ -103,6 +107,8 @@ L'installeur n'est pas signé : Windows SmartScreen affiche « Windows a protég
 | `Ctrl+D` | Note du jour |
 | `Ctrl+Alt+N` | Capture rapide, depuis n'importe où |
 | `Ctrl+Shift+T` | Tâches |
+| `Ctrl+Shift+M` | Mode réunion |
+| `Ctrl+Shift+G` | Graphe des liens |
 | `Ctrl+Shift+A` | Panneau IA |
 | `Ctrl+Shift+O` | Sommaire de la note |
 | `Ctrl+Shift+H` | Historique des versions |

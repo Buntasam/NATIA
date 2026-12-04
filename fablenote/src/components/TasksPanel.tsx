@@ -10,6 +10,7 @@ import { repeatOf, resolveTaskShortcuts, withoutRepeat } from "../lib/taskRepeat
 import { trError, useLocale, useT } from "../i18n";
 import { fold } from "../lib/related";
 import { Skeleton } from "./Motion";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 type Filter = "todo" | "done" | "all";
 type GroupBy = "note" | "due" | "board";
@@ -32,6 +33,7 @@ const DUE_COLOR: Record<DueStatus, string> = {
 /** Vue « Tâches » : les cases à cocher de toutes les notes, par note ou par échéance. */
 export default function TasksPanel() {
   const t = useT();
+  const dialogRef = useDialogFocus();
   const loc = useLocale();
   const { toggleTasks, selectNote, notes, activeNote } = useStore();
   const [tasks, setTasks] = useState<TaskItem[] | null>(null);
@@ -202,7 +204,7 @@ export default function TasksPanel() {
   };
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t("Tâches")}>
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[300] flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t("Tâches")}>
       <div className="fixed inset-0 bg-black/40" onClick={toggleTasks} />
       <div className={`relative z-10 ${groupBy === "board" ? "w-[1220px]" : "w-[660px]"} max-w-[96vw] h-[80vh] bg-panel border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden`}>
         <div className="flex items-center gap-2 px-4 py-3 border-b border-border">

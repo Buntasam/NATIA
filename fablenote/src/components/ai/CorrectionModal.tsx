@@ -1,6 +1,7 @@
 import { CheckCheck } from "lucide-react";
 import * as Diff from "diff";
 import { useT } from "../../i18n";
+import { useDialogFocus } from "../../lib/useDialogFocus";
 
 interface Props {
   title: string;
@@ -17,9 +18,10 @@ export function CorrectionModal({ title, subtitle, applyLabel, original, propose
   const diffParts = Diff.diffWordsWithSpace(original, proposed);
   const hasChanges = diffParts.some((p) => p.added || p.removed);
   const t = useT();
+  const dialogRef = useDialogFocus();
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm">
       <div className="bg-panel border border-border rounded-xl w-[680px] max-h-[80vh] flex flex-col shadow-2xl">
 
         <div className="px-5 py-4 border-b border-border flex items-start gap-3 shrink-0">

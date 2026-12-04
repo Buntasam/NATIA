@@ -6,10 +6,12 @@ import { Eye, EyeOff, Loader2, ShieldCheck, X } from "lucide-react";
 import PasswordStrengthMeter from "./PasswordStrengthMeter";
 import { MIN_SHARE_PASSWORD, buildProtectedHtml } from "../lib/secureShare";
 import { trError, useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 /** « Partager (protégé par mot de passe) » : enregistre la note en page HTML chiffrée. */
 export default function ShareDialog({ title, html, onClose }: { title: string; html: string; onClose: () => void }) {
   const t = useT();
+  const dialogRef = useDialogFocus();
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
   const [show, setShow] = useState(false);
@@ -45,7 +47,7 @@ export default function ShareDialog({ title, html, onClose }: { title: string; h
   const input = "w-full px-3 py-2 rounded-lg border border-border bg-base text-sm text-primary outline-none focus:border-accent";
 
   return (
-    <div className="fixed inset-0 z-[500] flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t("Partager la note")}>
+    <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[500] flex items-center justify-center" role="dialog" aria-modal="true" aria-label={t("Partager la note")}>
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative z-10 w-[420px] max-w-[92vw] bg-panel border border-border rounded-xl shadow-2xl p-5 flex flex-col gap-3">
         <div className="flex items-center gap-2">

@@ -17,7 +17,7 @@
         "height": 820,
         "minWidth": 900,
         "minHeight": 600,
-        "maximized": true,
+        "visible": false,
         "center": true,
         "decorations": false,
         "dragDropEnabled": false
@@ -38,6 +38,9 @@
       "icons/icon.ico"
     ],
     "createUpdaterArtifacts": true,
+    "resources": {
+      "../clipper/": "clipper/"
+    },
     "windows": {
       "nsis": {
         "languages": [

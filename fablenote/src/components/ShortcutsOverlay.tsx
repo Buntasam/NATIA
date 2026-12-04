@@ -1,5 +1,6 @@
 import { Keyboard, X } from "lucide-react";
 import { msg, useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 // Fiche récapitulative des raccourcis clavier (Ctrl+/)
 
@@ -34,6 +35,8 @@ const GROUPS: { title: string; items: { keys: string; label: string }[] }[] = [
       { keys: "Ctrl+Shift+A", label: msg("Panneau IA") },
       { keys: "Ctrl+Shift+H", label: msg("Historique des versions") },
       { keys: "Ctrl+Shift+T", label: msg("Tâches") },
+      { keys: "Ctrl+Shift+M", label: msg("Mode réunion") },
+      { keys: "Ctrl+Shift+G", label: msg("Graphe des liens") },
       { keys: "Ctrl+Shift+O", label: msg("Sommaire de la note") },
       { keys: "Ctrl+Shift+E", label: msg("Aller dans la barre latérale") },
       { keys: "F11", label: msg("Mode focus (plein écran)") },
@@ -56,8 +59,9 @@ const GROUPS: { title: string; items: { keys: string; label: string }[] }[] = [
 
 export default function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
   const t = useT();
+  const dialogRef = useDialogFocus();
   return (
-    <div className="fixed inset-0 z-[500] flex items-center justify-center">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Raccourcis clavier")} className="fixed inset-0 z-[500] flex items-center justify-center">
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative z-10 bg-panel border border-border rounded-xl shadow-2xl w-[640px] max-w-[92vw] max-h-[80vh] overflow-y-auto">
         <div className="flex items-center gap-2 px-5 py-3 border-b border-border sticky top-0 bg-panel">

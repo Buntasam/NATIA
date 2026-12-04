@@ -279,9 +279,9 @@ export function ConvPanel({ onClose }: { onClose: () => void }) {
             <MessagesSquare size={24} className="text-muted mb-2" />
             <p className="text-xs text-muted">{t("Commence une conversation avec l'IA")}</p>
             {scope === "all" ? (
-              <p className="text-[11px] text-muted/70 mt-1 px-4">{t("Posez une question : l'IA cherche la réponse dans vos notes et indique lesquelles elle a utilisées.")}</p>
+              <p className="text-[11px] text-muted mt-1 px-4">{t("Posez une question : l'IA cherche la réponse dans vos notes et indique lesquelles elle a utilisées.")}</p>
             ) : activeNote && (
-              <p className="text-[11px] text-muted/70 mt-1">{t("L'IA a accès au contenu de votre note")}</p>
+              <p className="text-[11px] text-muted mt-1">{t("L'IA a accès au contenu de votre note")}</p>
             )}
           </div>
         )}

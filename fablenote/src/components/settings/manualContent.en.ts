@@ -83,6 +83,18 @@ export const MANUAL_EN: ManualChapter[] = [
         ],
       },
       {
+        title: "Meeting mode",
+        blocks: [
+          { steps: [
+            "`Ctrl+Shift+M` (or the **Meeting mode** icon, two people, at the top of the sidebar) opens the panel at the bottom right. Give it a title if you like, then **Start recording**.",
+            "The meeting is transcribed **as it goes, on this PC** (Whisper, the same model as dictation): text appears about every 30 seconds. **Pause** and **Resume** at any time; you can keep using NATIA meanwhile.",
+            "**End the meeting**, then choose: **Create the note with the minutes** (the AI writes a summary, the decisions and the tasks with their due dates, followed by the full transcript) or **Transcript only**.",
+          ] },
+          { p: "The note gets the “meeting” tag; tasks from the minutes show up in the Tasks view (`Ctrl+Shift+T`) and in the calendar when they have a due date." },
+          { tip: "The audio is never kept, only the transcript. Auto-lock waits for the meeting to end. With the built-in AI nothing leaves the PC; with an online AI, only the transcript is sent to it for the minutes." },
+        ],
+      },
+      {
         title: "Formatting",
         blocks: [
           { p: "The toolbar above the note offers: headings, bold, italic, underline, strikethrough, highlight, colours, lists, checkboxes, quotes, code blocks, links, images and tables." },
@@ -90,6 +102,18 @@ export const MANUAL_EN: ManualChapter[] = [
           { p: "Markdown also works as you type: `# ` for a heading, `- ` for a list, `[ ] ` for a checkbox, `**text**` for bold. Type `/` to open the insert menu (`/heading`, `/table`… filters the list): `Tab` or `↑` `↓` to choose, `Shift+Tab` to go back up, `Enter` to confirm. Same in the `[[` menu." },
           { p: "**Callouts**: `/` then “callout” (blue info, green tip, orange warning, red danger) frames the paragraph. Click the callout's icon to change its color. They become Obsidian callouts (`> [!info]`) in Markdown exports, and the other way round on import." },
           { tip: "Pasted or inserted images are automatically reduced (1600 px max) so the database stays light." },
+        ],
+      },
+      {
+        title: "Formulas and diagrams",
+        blocks: [
+          { list: [
+            "**Inline formula**: type `$$x^2$$` (two dollar signs on each side), or `/` then “Inline formula”.",
+            "**Centered formula**: type `$$$\\sum_{i=1}^n i$$$` on a line, or `/` then “Formula”.",
+            "Click a formula to edit it: the preview updates as you type, `Enter` confirms, `Shift+Enter` adds a line, `Esc` cancels. The syntax is LaTeX (`\\frac{a}{b}`, `\\sqrt{x}`, `\\alpha`…).",
+            "**Diagram**: `/` then “Diagram” inserts a sample **Mermaid** chart (flowchart, sequence, Gantt, pie…). Edit the block's text: the drawing updates right below. A code block in the `mermaid` language does the same.",
+          ] },
+          { tip: "In Markdown exports, formulas become `$…$` and `$$…$$`, diagrams ```mermaid blocks: Obsidian and GitHub display them. Markdown import does the reverse." },
         ],
       },
       {
@@ -163,7 +187,7 @@ export const MANUAL_EN: ManualChapter[] = [
         blocks: [
           { list: [
             "**Palette** `Ctrl+P`: type a few letters of the title or content, then `Enter`. Matching commands show below the notes (theme, trash, lock, sync, share…); `Ctrl+Shift+P` (or `>`) shows commands only.",
-            "**Tabs**: every opened note gets a tab above the editor. `Ctrl+Tab` / `Ctrl+Shift+Tab` to switch, `Ctrl+1…9` to jump to a tab, `Ctrl+W` or middle-click to close; drag a tab to move it. Settings → Appearance to hide them.",
+            "**Tabs**: every opened note gets a tab above the editor. `Ctrl+Tab` / `Ctrl+Shift+Tab` to switch, `Ctrl+1…9` to jump to a tab, `Ctrl+W` or middle-click to close; drag a tab to move it. With the keyboard, on a tab: `←` `→` to switch, `Delete` to close. Settings → Appearance to hide them.",
             "**Global search** `Ctrl+Shift+F`: searches titles, content and the text of attached PDFs, ignoring case and accents.",
             "**Filters** in the `Ctrl+P` palette, mixed with the searched text: `#tag`, `folder:Work` (subfolders included, `folder:\"My projects\"` with spaces), `@today`, `@yesterday`, `@week`, `@month`, `@year` or `@15d` (modified since). Example: `budget #client @month`. Filters alone list the matching notes, most recent first.",
             "`Alt+←` / `Alt+→`: previous / next note.",
@@ -177,7 +201,8 @@ export const MANUAL_EN: ManualChapter[] = [
         blocks: [
           { list: [
             "**Overview** (small button under the note list): a map of all folders and notes.",
-            "**Graph** (Settings → AI memory → **Open the graph**): the AI's memory as a network of nodes.",
+            "**Link graph** `Ctrl+Shift+G` (**Graph** button under the note list): each note linked with `[[…]]` becomes a dot, colored by its folder and bigger the more links it has. Wheel to zoom, drag to move, click to open the note. **Around the open note** shows only its neighbors (distance 1 to 3); **Unlinked notes** adds isolated notes; the search field finds a note in the graph (`Enter` opens it).",
+            "**AI memory graph** (Settings → AI memory → **Open the graph**): the AI's memory as a network of nodes.",
             "**Calendar**: notes by last edit date.",
           ] },
         ],
@@ -193,6 +218,18 @@ export const MANUAL_EN: ManualChapter[] = [
             "**Recurring tasks**: `@every monday`, `@every day`, `@every 2 weeks`, `@every month`, `@every year` (or `@chaque lundi`…) become “🔁 every monday” with a first due date. When you tick the task (in the view or in the note), the next one is added right below with its new date.",
             "**Board**: Overdue, Today, Upcoming, No due date and Done columns. Drag a task to a column to change its due date (or tick it by dropping it in “Done”).",
           ] },
+        ],
+      },
+      {
+        title: "Web clipper (Chrome and Edge)",
+        blocks: [
+          { steps: [
+            "Settings → Application → **Web clipper** → **Connect to the browser**.",
+            "In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, then **Load unpacked** and choose the folder shown by **Open the extension folder**.",
+            "Pin the NATIA icon to the browser toolbar.",
+          ] },
+          { p: "Then one click on the icon (or `Alt+Shift+N`) sends the **page**, the **selected text** or a **link** to NATIA: a note is created with the “web” tag, the source and the date. Right-click offers the same choices. If NATIA is locked, the page waits until you unlock it." },
+          { tip: "The page goes straight from the browser to NATIA, without the internet. Scripts and images are not kept. **Disconnect** removes the link with the browser; also remove the extension in the browser." },
         ],
       },
       {
@@ -229,6 +266,8 @@ export const MANUAL_EN: ManualChapter[] = [
             ["Ctrl+,", "Settings"],
             ["Ctrl+Shift+A", "AI panel"],
             ["Ctrl+Shift+H", "Version history"],
+            ["Ctrl+Shift+M", "Meeting mode"],
+            ["Ctrl+Shift+G", "Link graph"],
             ["Ctrl+/", "Shortcut list"],
             ["Esc", "Close the panel / leave focus mode"],
           ] } },

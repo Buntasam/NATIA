@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "version": "1.0.0",
+  "default_locale": "fr",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3CTct91gedFyCLcOpxSVfV9qrOhwcbHu7W7iQuzaCg4fXdjTWZJSrYpfW5sM/1ucIpiEJcT1OVt4O8sK3kDPDxhML8RfukUTF9fgRzlWSiIZLgDbvJzPgamXM2OgIfSGcPvUxYNMS0wkCn21DCQLAKURqUH2FWoV0pvjiEcdu0Zg7DHzgNsIyXLFYjZtNU6DewGIYS0/5fH3PjotW43SMYWe7aG76mTXRqL3K8de/OpMcBCZGYe9+L4D9yLPzDWlNdejuCrwMEZAkflyBv3g2aWDVTPIOW7BFn2wi1q9Tc0NZ4BYCsT1EVBAJdIE9Y+WdD75xJLALzOUvDI5clSnmwIDAQAB",
+  "permissions": ["activeTab", "scripting", "contextMenus", "nativeMessaging"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_title": "__MSG_actionTitle__",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+N" }, "description": "__MSG_actionTitle__" }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
+}

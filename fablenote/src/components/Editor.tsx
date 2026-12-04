@@ -40,6 +40,7 @@ import VoiceRecorder from "./VoiceRecorder";
 import { NoteMetadata } from "../types";
 import React from "react";
 import { SlashItem, SlashMenu, filterSlashItems } from "./editor/SlashMenu";
+import MathEditor from "./editor/MathEditor";
 import { WikilinkMenu } from "./editor/WikilinkMenu";
 import { FindReplaceBar } from "./editor/FindReplaceBar";
 import { TagsBar } from "./editor/TagsBar";
@@ -199,6 +200,8 @@ export default function Editor() {
     // mise en forme lisent editor.isActive() au rendu, il faut garder l'ancien comportement.
     shouldRerenderOnTransaction: true,
     editorProps: {
+      // Nom lu par les lecteurs d'écran (la zone de texte n'a pas d'étiquette visible).
+      attributes: { "aria-label": tr("Contenu de la note"), "aria-multiline": "true" },
       handleDrop: (view, event) => {
         // Note glissée depuis la barre latérale → lien [[…]] à l'endroit du dépôt.
         // dataTransfer n'est pas fiable dans WebView2 : l'élément glissé est aussi gardé dans `drag`.
@@ -1024,7 +1027,7 @@ ${body}
       <div className="flex items-center justify-between gap-4 px-4 py-1 border-t border-border bg-sidebar shrink-0 select-none">
         <div className="flex items-center gap-3">
           {/* Indicateur de sauvegarde */}
-          <span className={`text-[11px] transition-colors ${isSaving ? "text-accent" : "text-muted/60"}`}>
+          <span className={`text-[11px] transition-colors ${isSaving ? "text-accent" : "text-muted"}`}>
             {isSaving
               ? t("Enregistrement…")
               : saveMode === "manual"
@@ -1036,7 +1039,7 @@ ${body}
               : t("✓ Enregistré")}
           </span>
           {/* Provider */}
-          <span className="text-[11px] text-muted/40 capitalize">{settings.ai_provider}</span>
+          <span className="text-[11px] text-muted capitalize">{settings.ai_provider}</span>
         </div>
         <div className="flex items-center gap-3">
           {selectedWords > 0 && (
@@ -1047,7 +1050,7 @@ ${body}
           <span className="text-[11px] text-muted">
             {wordCount === 1 ? t("{n} mot", { n: 1 }) : t("{n} mots", { n: wordCount })}
           </span>
-          <span className="text-[11px] text-muted/60">
+          <span className="text-[11px] text-muted">
             {t("{n} min de lecture", { n: Math.max(1, Math.ceil(wordCount / 200)) })}
           </span>
           <Tip label={t("Chercher & remplacer")} shortcut="Ctrl+F" side="top">
@@ -1085,6 +1088,9 @@ ${body}
           onSelect={applySlash}
         />
       )}
+
+      {/* Écriture d'une formule (clic sur une formule, menu « / ») */}
+      <MathEditor editor={editor} />
 
       {/* Wikilink autocomplete menu */}
       {wikiMenu && (

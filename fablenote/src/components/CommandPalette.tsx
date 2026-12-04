@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { openMeetingPanel } from "../lib/meeting";
+import { openLinkGraph } from "../lib/linkGraph";
 import { invoke } from "@tauri-apps/api/core";
 import { CalendarRange, FileText, Folder, Search, Tag, Terminal, X } from "lucide-react";
 import { hasFilters, matchesFilters, parseSearch } from "../lib/searchFilters";
@@ -13,6 +15,7 @@ import { openDailyNote } from "../lib/dailyNote";
 import { findConflicts } from "../lib/conflicts";
 import { WHATS_NEW_EVENT } from "./WhatsNew";
 import { NoteMetadata } from "../types";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 // Palette (Ctrl+P) : ouvrir une note par son titre ou son contenu, ou lancer une commande.
 // Les commandes apparaissent aussi sous les notes quand elles correspondent au texte tapé ;
@@ -45,6 +48,7 @@ export default function CommandPalette({
   const [query, setQuery] = useState(initialQuery);
   const [idx, setIdx] = useState(0);
   const t = useT();
+  const dialogRef = useDialogFocus();
   const [ftResults, setFtResults] = useState<{ id: string; title: string; folder: string | null; snippet: string }[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -61,6 +65,8 @@ export default function CommandPalette({
       { id: "new", label: t("Nouvelle note"), shortcut: "Ctrl+N", run: () => st.createNote() },
       { id: "daily", label: t("Note du jour"), shortcut: "Ctrl+D", run: () => { openDailyNote().catch(() => {}); } },
       { id: "tasks", label: t("Tâches"), shortcut: "Ctrl+Shift+T", run: () => st.toggleTasks() },
+      { id: "meeting", label: t("Mode réunion : enregistrer et transcrire"), shortcut: "Ctrl+Shift+M", run: openMeetingPanel },
+      { id: "link-graph", label: t("Graphe des liens entre notes"), shortcut: "Ctrl+Shift+G", run: openLinkGraph },
       { id: "focus", label: st.focusMode ? t("Quitter le mode focus") : t("Mode focus (plein écran)"), shortcut: "F11", run: () => st.toggleFocusMode() },
       { id: "ai", label: st.showAiPanel ? t("Fermer le panneau IA") : t("Ouvrir le panneau IA"), shortcut: "Ctrl+Shift+A", run: () => st.toggleAiPanel() },
       { id: "versions", label: t("Historique des versions"), shortcut: "Ctrl+Shift+H", run: () => st.toggleVersionPanel() },
@@ -168,7 +174,7 @@ export default function CommandPalette({
   const firstCommand = commandMode ? -1 : entries.findIndex((e) => e.kind === "command");
 
   return (
-    <div className="fixed inset-0 z-[500] flex items-start justify-center pt-[15vh]">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Palette de commandes")} className="fixed inset-0 z-[500] flex items-start justify-center pt-[15vh]">
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative z-10 bg-panel border border-border rounded-xl shadow-2xl w-[520px] max-w-[92vw] overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-3 border-b border-border">

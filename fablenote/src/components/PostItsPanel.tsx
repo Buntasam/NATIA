@@ -3,11 +3,13 @@ import { Eye, EyeOff, Plus, StickyNote, X } from "lucide-react";
 import EmptyState from "./EmptyState";
 import { LockPostIt, POSTIT_COLORS, arePostItsHidden, loadPostIts, newPostIt, savePostIts, setPostItsHidden } from "../lib/lockPostIts";
 import { useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 export default function PostItsPanel({ onClose }: { onClose: () => void }) {
   const [postIts, setPostIts] = useState<LockPostIt[]>(loadPostIts);
   const [hidden, setHidden] = useState(arePostItsHidden);
   const t = useT();
+  const dialogRef = useDialogFocus();
 
   const update = (next: LockPostIt[]) => { setPostIts(next); savePostIts(next); };
   const patch = (id: string, changes: Partial<LockPostIt>) =>
@@ -15,7 +17,7 @@ export default function PostItsPanel({ onClose }: { onClose: () => void }) {
   const toggleHidden = () => { setPostItsHidden(!hidden); setHidden(!hidden); };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Post-its")} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
         className="bg-panel border border-border rounded-xl w-[640px] max-w-[95vw] max-h-[80vh] flex flex-col shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}

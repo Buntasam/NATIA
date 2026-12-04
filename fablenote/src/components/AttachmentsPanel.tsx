@@ -7,6 +7,7 @@ import { useStore } from "../store";
 import { formatSize } from "../extensions/Attachment";
 import { locale, trError, useT } from "../i18n";
 import { Skeleton } from "./Motion";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 interface AttachmentInfo {
   id: string; note_id: string; name: string; size: number; created_at: string;
@@ -19,6 +20,7 @@ const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 export default function AttachmentsPanel() {
   const { toggleAttachments, selectNote } = useStore();
   const t = useT();
+  const dialogRef = useDialogFocus();
   const [items, setItems] = useState<AttachmentInfo[] | null>(null);
   const [query, setQuery] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -56,7 +58,7 @@ export default function AttachmentsPanel() {
   const when = (iso: string) => new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={toggleAttachments}>
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Fichiers liés")} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={toggleAttachments}>
       <div className="bg-panel border border-border rounded-xl w-[600px] max-w-[95vw] max-h-[80vh] overflow-hidden flex flex-col shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2.5">

@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "i18n:check": "node scripts/i18n-check.mjs",
-    "test": "vitest run",
+    "test": "node scripts/test.mjs",
     "screenshots": "node scripts/screenshots/capture.mjs"
   },
   "dependencies": {
@@ -43,8 +43,10 @@
     "diff": "^5",
     "dompurify": "^3.4.17",
     "highlight.js": "11.11.1",
+    "katex": "^0.18.11",
     "lowlight": "^3.3.0",
     "lucide-react": "^0.511.0",
+    "mermaid": "^12.4.1",
     "react": "^18",
     "react-dom": "^18",
     "zustand": "^4"
@@ -54,14 +56,14 @@
     "@types/diff": "^5",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@vitejs/plugin-react": "^4",
+    "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10",
     "jsdom": "^26.1.0",
     "postcss": "^8",
     "tailwindcss": "^3",
     "typescript": "^5",
-    "vite": "^5",
-    "vitest": "^3.2.4"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "prosemirror-view": "1.42.6",

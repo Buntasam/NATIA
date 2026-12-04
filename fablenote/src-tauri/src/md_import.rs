@@ -317,15 +317,24 @@ pub(crate) fn obsidian_callouts(html: &str) -> String {
     out
 }
 
+/// Formule LaTeX → balise de l'éditeur (`data-latex`, et le texte pour la recherche).
+fn math_html(tag: &str, kind: &str, latex: &str) -> String {
+    let esc = latex.trim().replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
+    format!("<{tag} data-type=\"{kind}\" data-latex=\"{esc}\">{esc}</{tag}>")
+}
+
 fn markdown_to_html(md: &str, base_dir: &str, links: &HashMap<String, String>, assets: &Assets) -> String {
     let (md, parts) = extract_wikilinks(md, base_dir, links, assets);
-    let opts = Options::ENABLE_TABLES | Options::ENABLE_TASKLISTS | Options::ENABLE_STRIKETHROUGH;
+    let opts = Options::ENABLE_TABLES | Options::ENABLE_TASKLISTS | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_MATH;
     let parser = Parser::new_ext(&md, opts).map(|ev| match ev {
         // Images locales du coffre ou de l'export : intégrées à la note.
         Event::Start(Tag::Image { link_type, dest_url, title, id }) => {
             let dest = assets.data_url(base_dir, &dest_url).map(CowStr::from).unwrap_or(dest_url);
             Event::Start(Tag::Image { link_type, dest_url: dest, title, id })
         }
+        // Formules $…$ et $$…$$ : au format des formules de l'éditeur (affichées par KaTeX).
+        Event::InlineMath(s) => Event::InlineHtml(math_html("span", "inline-math", &s).into()),
+        Event::DisplayMath(s) => Event::InlineHtml(math_html("div", "block-math", &s).into()),
         // Le HTML brut du Markdown est affiché comme texte, jamais interprété.
         Event::Html(s) | Event::InlineHtml(s) => Event::Text(s),
         other => other,
@@ -518,6 +527,15 @@ A</p>
         assert!(html.contains("data-note-id=\"id-1\" data-note-title=\"Budget\">le budget</span>"), "{html}");
         assert!(html.contains("[[Inconnue]]"));
         assert!(!html.contains("<script>"));
+    }
+
+    #[test]
+    fn latex_formulas_become_editor_formulas() {
+        let html = markdown_to_html("Énergie $E=mc^2$ et 5 $ de plus.\n\n$$\na<b\n$$\n\n```mermaid\nflowchart LR\n```", "", &HashMap::new(), &no_assets());
+        assert!(html.contains("<span data-type=\"inline-math\" data-latex=\"E=mc^2\">E=mc^2</span>"), "{html}");
+        assert!(html.contains("<div data-type=\"block-math\" data-latex=\"a&lt;b\">a&lt;b</div>"), "{html}");
+        assert!(html.contains("5 $ de plus"), "{html}");
+        assert!(html.contains("class=\"language-mermaid\""), "{html}");
     }
 
     #[test]

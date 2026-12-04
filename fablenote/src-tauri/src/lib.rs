@@ -8,6 +8,7 @@ mod ai;
 mod attachments;
 mod images;
 mod capture;
+pub mod clipper;
 mod backup;
 mod crypto;
 mod db;
@@ -227,7 +228,10 @@ pub fn run() {
     tauri::Builder::default()
         // En premier : un deuxième lancement remet la fenêtre existante au premier plan
         // au lieu d'ouvrir une autre instance sur la même base.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main_window(app)))
+        // Une page envoyée par l'extension (`--clip`) arrive sans faire passer la fenêtre devant.
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if !clipper::receive_args(app, &args) { tray::show_main_window(app); }
+        }))
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![tray::MINIMIZED_ARG]),
@@ -257,6 +261,7 @@ pub fn run() {
             db::init_db(&conn).expect("cannot init database");
 
             app.manage(llm::LlmState::default());
+            app.manage(clipper::PendingClips::default());
             app.manage(AppState {
                 db: Mutex::new(conn),
                 notes_dir,
@@ -269,6 +274,10 @@ pub fn run() {
             if let Some(w) = app.get_webview_window("main") {
                 window_icon::install(&w);
             }
+            // NATIA lancée pour recevoir une page (elle n'était pas ouverte).
+            clipper::receive_args(app.handle(), &std::env::args().collect::<Vec<_>>());
+            let handle = app.handle().clone();
+            std::thread::spawn(move || clipper::refresh(&handle));
 
             Ok(())
         })
@@ -328,6 +337,12 @@ pub fn run() {
             tray::get_autostart,
             tray::set_autostart,
             tray::hide_main_window,
+            tray::reveal_main_window,
+            clipper::take_web_clips,
+            clipper::clipper_status,
+            clipper::clipper_connect,
+            clipper::clipper_disconnect,
+            clipper::clipper_open_folder,
             tray::set_tray_language,
             llm::llm_status,
             llm::llm_install_engine,
@@ -349,6 +364,7 @@ pub fn run() {
             search::search_notes,
             search::note_previews,
             search::get_all_tasks,
+            search::get_note_links,
             notes::get_global_stats,
             notes::get_all_reminders,
             settings::get_settings,

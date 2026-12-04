@@ -741,7 +741,8 @@ pub(crate) fn protect_zip(inner: &[u8], password: &str, mode: Protection) -> Res
             // connu du fichier interne, ce qui complique un peu l'attaque à clair connu.
             let options = SimpleFileOptions::default()
                 .compression_method(zip::CompressionMethod::Deflated)
-                .with_deprecated_encryption(password.as_bytes());
+                .with_deprecated_encryption(password.as_bytes())
+                .map_err(|e| e.to_string())?;
             zip.start_file(PROTECTED_INNER_NAME, options).map_err(|e| e.to_string())?;
         }
     }
@@ -816,7 +817,7 @@ fn read_limited(r: impl std::io::Read) -> Result<Vec<u8>, String> {
 /// Archive protégée = une seule entrée chiffrée nommée PROTECTED_INNER_NAME.
 fn is_protected(archive: &mut zip::ZipArchive<std::io::Cursor<Vec<u8>>>) -> bool {
     archive.len() == 1
-        && archive.by_index_raw(0).map(|f| f.encrypted() && f.name() == PROTECTED_INNER_NAME).unwrap_or(false)
+        && archive.by_index_raw(0).map(|f| f.encrypted() && f.name().is_ok_and(|n| n == PROTECTED_INNER_NAME)).unwrap_or(false)
 }
 
 /// Renvoie l'archive des notes (avec metadata.json), en déchiffrant l'enveloppe si besoin.
@@ -862,7 +863,8 @@ pub(crate) fn import_notes_in(
     let mut contents: Vec<String> = Vec::new();
     for i in 0..archive.len() {
         let f = archive.by_index(i).map_err(|e| e.to_string())?;
-        if f.is_dir() || f.name() == "metadata.json" || f.name() == ATTACHMENTS_INDEX || f.name().starts_with(ATTACHMENTS_PREFIX) { continue; }
+        let name = f.name().map_err(|e| e.to_string())?.into_owned();
+        if f.is_dir() || name == "metadata.json" || name == ATTACHMENTS_INDEX || name.starts_with(ATTACHMENTS_PREFIX) { continue; }
         contents.push(String::from_utf8_lossy(&read_limited(f)?).into_owned());
     }
     if contents.len() != meta.len() {
@@ -1174,7 +1176,7 @@ mod tests {
 
                 let mut outer = zip::ZipArchive::new(std::io::Cursor::new(protected.clone())).unwrap();
                 assert_eq!(outer.len(), 1);
-                assert_eq!(outer.name_for_index(0), Some(PROTECTED_INNER_NAME));
+                assert_eq!(outer.name_for_index(0).and_then(Result::ok).as_deref(), Some(PROTECTED_INNER_NAME));
                 // ZipCrypto ne vérifie le mot de passe que sur 1 octet : un mauvais mot de passe
                 // peut passer ce contrôle, mais la lecture échoue alors (CRC / données invalides).
                 let wrong_ok = outer.by_index_decrypt(0, b"mauvais")

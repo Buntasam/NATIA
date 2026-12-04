@@ -10,7 +10,7 @@
   --color-hover:        #dedad0;
   --color-active:       #d0ccc2;
   --color-border:       #cdc8be;
-  --color-muted:        #9a9088;
+  --color-muted:        #7e7670;
   --color-secondary:    #645c52;
   --color-primary:      #1a1814;
   --color-accent:       #d97757;
@@ -25,7 +25,7 @@
   --color-hover:        #383838;
   --color-active:       #404040;
   --color-border:       #464646;
-  --color-muted:        #686868;
+  --color-muted:        #848484;
   --color-secondary:    #9a9a9a;
   --color-primary:      #ebebeb;
   --color-accent:       #d97757;
@@ -40,7 +40,7 @@
   --color-hover:        #21262d;
   --color-active:       #30363d;
   --color-border:       #3d444d;
-  --color-muted:        #656d76;
+  --color-muted:        #6e767e;
   --color-secondary:    #8b949e;
   --color-primary:      #e6edf3;
   --color-accent:       #818cf8;
@@ -55,7 +55,7 @@
   --color-hover:        #1f1f1f;
   --color-active:       #282828;
   --color-border:       #333333;
-  --color-muted:        #606060;
+  --color-muted:        #6e6e6e;
   --color-secondary:    #999999;
   --color-primary:      #f0e8d8;
   --color-accent:       #e8b84b;
@@ -70,7 +70,7 @@
   --color-hover:        #1f2e26;
   --color-active:       #26382c;
   --color-border:       #34473a;
-  --color-muted:        #5c7a62;
+  --color-muted:        #617e67;
   --color-secondary:    #8aaa90;
   --color-primary:      #e8f0e9;
   --color-accent:       #d97757;
@@ -85,7 +85,7 @@
   --color-hover:        #d4d0cb;
   --color-active:       #c8c4be;
   --color-border:       #bcb8b2;
-  --color-muted:        #8a8580;
+  --color-muted:        #75706c;
   --color-secondary:    #5a5450;
   --color-primary:      #1c1816;
   --color-accent:       #5b7fa6;
@@ -100,7 +100,7 @@
   --color-hover:        #ead9cb;
   --color-active:       #e1cfbf;
   --color-border:       #d6c4b4;
-  --color-muted:        #a07868;
+  --color-muted:        #946f60;
   --color-secondary:    #6a4e42;
   --color-primary:      #2a1a12;
   --color-accent:       #c97088;
@@ -115,7 +115,7 @@
   --color-hover:        #281d45;
   --color-active:       #332554;
   --color-border:       #443368;
-  --color-muted:        #7055a0;
+  --color-muted:        #7d64a9;
   --color-secondary:    #a088cc;
   --color-primary:      #ede8f8;
   --color-accent:       #c084fc;
@@ -130,7 +130,7 @@
   --color-hover:        #132852;
   --color-active:       #1a3264;
   --color-border:       #234078;
-  --color-muted:        #3d6b9f;
+  --color-muted:        #4d78a7;
   --color-secondary:    #6a9cc8;
   --color-primary:      #deeaf8;
   --color-accent:       #22d3ee;
@@ -263,6 +263,32 @@ body,
   color: var(--color-primary);
   font-size: 0.875rem;
 }
+
+/* Diagramme Mermaid : le code au-dessus, le dessin collé en dessous, dans le même cadre. */
+.ProseMirror .natia-codeblock.is-diagram pre { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ProseMirror .natia-diagram {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  background: var(--color-base);
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  user-select: none;
+}
+.ProseMirror .natia-diagram svg { max-width: 100%; height: auto; }
+.ProseMirror .natia-diagram-hint { margin: 0; font-size: 0.75rem; color: var(--color-muted); }
+.ProseMirror .natia-diagram.is-error .natia-diagram-hint { color: #ef4444; }
+
+/* Formules (KaTeX) : un clic ouvre l'éditeur de la formule. */
+.natia-math { cursor: pointer; border-radius: 4px; transition: background-color .15s; }
+.ProseMirror .natia-math:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.ProseMirror .natia-math.ProseMirror-selectednode { outline: 2px solid color-mix(in srgb, var(--color-accent) 60%, transparent); }
+.natia-math-block { display: block; text-align: center; margin: 0.75rem 0; padding: 0.25rem 0; overflow-x: auto; }
+.natia-math.math-error { color: #ef4444; font-family: "Fira Code", "Cascadia Code", monospace; font-size: 0.85em; text-decoration: underline wavy; }
+.natia-math.math-empty { color: var(--color-muted); }
 
 /* Les couleurs de surlignage sont des pastels clairs : texte foncé dans tous les thèmes
    (en sombre, le texte blanc sur jaune était illisible). L'extension Highlight écrit

@@ -103,6 +103,18 @@ export const MANUAL: ManualChapter[] = [
         ],
       },
       {
+        title: "Mode réunion",
+        blocks: [
+          { steps: [
+            "`Ctrl+Shift+M` (ou l'icône **Mode réunion**, deux personnes, en haut de la barre latérale) ouvre le panneau en bas à droite. Donnez un titre si vous voulez, puis **Démarrer l'enregistrement**.",
+            "La réunion est transcrite **au fil de l'eau, sur ce PC** (Whisper, le même modèle que la dictée) : le texte apparaît toutes les 30 secondes environ. **Pause** et **Reprendre** à tout moment ; vous pouvez continuer à utiliser NATIA pendant ce temps.",
+            "**Terminer la réunion**, puis choisissez : **Créer la note avec le compte rendu** (l'IA rédige un résumé, les décisions et les tâches avec leurs échéances, suivis de la transcription complète) ou **Transcription seule**.",
+          ] },
+          { p: "La note est rangée avec le tag « réunion » ; les tâches du compte rendu apparaissent dans la vue Tâches (`Ctrl+Shift+T`) et au calendrier quand elles ont une échéance." },
+          { tip: "Le son n'est jamais gardé, seule la transcription l'est. Le verrouillage automatique attend la fin de la réunion. Avec l'IA intégrée, rien ne quitte le PC ; avec une IA en ligne, seule la transcription lui est envoyée pour le compte rendu." },
+        ],
+      },
+      {
         title: "Mise en forme",
         blocks: [
           { p: "La barre d'outils au-dessus de la note propose : titres, gras, italique, souligné, barré, surlignage, couleurs, listes, cases à cocher, citations, blocs de code, liens, images et tableaux." },
@@ -110,6 +122,18 @@ export const MANUAL: ManualChapter[] = [
           { p: "Le Markdown fonctionne aussi en tapant : `# ` pour un titre, `- ` pour une liste, `[ ] ` pour une case à cocher, `**texte**` pour du gras. Tapez `/` pour ouvrir le menu d'insertion (`/titre`, `/tableau`… filtre la liste) : `Tab` ou `↑` `↓` pour choisir, `Maj+Tab` pour remonter, `Entrée` pour valider. Même chose dans le menu `[[`." },
           { p: "**Encadrés** : `/` puis « Encadré » (info bleu, astuce vert, attention orange, danger rouge) encadre le paragraphe. Cliquez sur l'icône de l'encadré pour changer sa couleur. Ils deviennent des callouts Obsidian (`> [!info]`) à l'export Markdown, et inversement à l'import." },
           { tip: "Les images collées ou insérées sont réduites automatiquement (1600 px au maximum) pour que la base reste légère." },
+        ],
+      },
+      {
+        title: "Formules et diagrammes",
+        blocks: [
+          { list: [
+            "**Formule dans le texte** : tapez `$$x^2$$` (le symbole dollar deux fois de chaque côté), ou `/` puis « Formule dans le texte ».",
+            "**Formule centrée** : tapez `$$$\\sum_{i=1}^n i$$$` sur une ligne, ou `/` puis « Formule ».",
+            "Cliquez sur une formule pour la modifier : l'aperçu se met à jour pendant la frappe, `Entrée` valide, `Maj+Entrée` va à la ligne, `Échap` annule. L'écriture est celle de LaTeX (`\\frac{a}{b}`, `\\sqrt{x}`, `\\alpha`…).",
+            "**Diagramme** : `/` puis « Diagramme » insère un exemple de schéma **Mermaid** (flux, séquence, Gantt, camembert…). Modifiez le texte du bloc : le dessin se met à jour juste en dessous. Un bloc de code en langage `mermaid` fait la même chose.",
+          ] },
+          { tip: "À l'export Markdown, les formules deviennent `$…$` et `$$…$$`, les diagrammes des blocs ```mermaid : Obsidian et GitHub les affichent. L'import Markdown fait l'inverse." },
         ],
       },
       {
@@ -183,7 +207,7 @@ export const MANUAL: ManualChapter[] = [
         blocks: [
           { list: [
             "**Palette** `Ctrl+P` : tapez quelques lettres du titre ou du contenu, puis `Entrée`. Les commandes qui correspondent s'affichent sous les notes (thème, corbeille, verrouillage, synchroniser, partager…) ; `Ctrl+Shift+P` (ou `>`) n'affiche que les commandes.",
-            "**Onglets** : chaque note ouverte prend un onglet au-dessus de l'éditeur. `Ctrl+Tab` / `Ctrl+Shift+Tab` pour passer de l'un à l'autre, `Ctrl+1…9` pour aller à un onglet, `Ctrl+W` ou clic du milieu pour fermer ; glissez un onglet pour le déplacer. Paramètres → Apparence pour les masquer.",
+            "**Onglets** : chaque note ouverte prend un onglet au-dessus de l'éditeur. `Ctrl+Tab` / `Ctrl+Shift+Tab` pour passer de l'un à l'autre, `Ctrl+1…9` pour aller à un onglet, `Ctrl+W` ou clic du milieu pour fermer ; glissez un onglet pour le déplacer. Au clavier, sur un onglet : `←` `→` pour changer, `Suppr` pour fermer. Paramètres → Apparence pour les masquer.",
             "**Recherche globale** `Ctrl+Shift+F` : cherche dans les titres, le contenu et le texte des PDF joints, sans tenir compte des majuscules ni des accents.",
             "**Filtres** dans la palette `Ctrl+P`, mêlés au texte cherché : `#tag`, `dossier:Travail` (sous-dossiers compris, `dossier:\"Mes projets\"` avec des espaces), `@aujourdhui`, `@hier`, `@semaine`, `@mois`, `@annee` ou `@15j` (modifiées depuis). Exemple : `budget #client @mois`. Les filtres seuls listent les notes concernées, les plus récentes d'abord.",
             "`Alt+←` / `Alt+→` : note précédente / suivante.",
@@ -197,7 +221,8 @@ export const MANUAL: ManualChapter[] = [
         blocks: [
           { list: [
             "**Vue d'ensemble** (petit bouton sous la liste des notes) : carte de tous les dossiers et notes.",
-            "**Graphe** (Paramètres → Mémoire IA → **Ouvrir le graphe**) : la mémoire de l'IA en réseau de nœuds.",
+            "**Graphe des liens** `Ctrl+Shift+G` (bouton **Graphe** sous la liste des notes) : chaque note reliée par `[[…]]` devient un point, de la couleur de son dossier, d'autant plus gros qu'elle a de liens. Molette pour zoomer, glisser pour déplacer, clic pour ouvrir la note. **Autour de la note ouverte** n'affiche que ses voisines (distance 1 à 3) ; **Notes sans lien** ajoute les notes isolées ; le champ de recherche trouve une note dans le graphe (`Entrée` l'ouvre).",
+            "**Graphe de la mémoire IA** (Paramètres → Mémoire IA → **Ouvrir le graphe**) : la mémoire de l'IA en réseau de nœuds.",
             "**Calendrier** : les notes par date de modification.",
           ] },
         ],
@@ -213,6 +238,18 @@ export const MANUAL: ManualChapter[] = [
             "**Tâches récurrentes** : `@chaque lundi`, `@tous les jours`, `@toutes les 2 semaines`, `@chaque mois`, `@chaque année` (ou `@every monday`…) deviennent « 🔁 chaque lundi » avec une première échéance. En cochant la tâche (dans la vue ou dans la note), la suivante est ajoutée juste en dessous avec sa nouvelle date.",
             "**Tableau** : colonnes En retard, Aujourd'hui, À venir, Sans échéance et Faites. Glissez une tâche dans une colonne pour changer son échéance (ou la cocher en la mettant dans « Faites »).",
           ] },
+        ],
+      },
+      {
+        title: "Capture web (Chrome et Edge)",
+        blocks: [
+          { steps: [
+            "Paramètres → Application → **Capture web** → **Connecter au navigateur**.",
+            "Dans Chrome ou Edge, ouvrez `chrome://extensions` (ou `edge://extensions`), activez le **Mode développeur**, puis **Charger l'extension non empaquetée** et choisissez le dossier indiqué par **Ouvrir le dossier de l'extension**.",
+            "Épinglez l'icône NATIA dans la barre du navigateur.",
+          ] },
+          { p: "Ensuite, un clic sur l'icône (ou `Alt+Maj+N`) envoie la **page**, le **texte sélectionné** ou un **lien** dans NATIA : une note est créée avec le tag « web », la source et la date. Le clic droit propose les mêmes choix. Si NATIA est verrouillée, la page attend le déverrouillage." },
+          { tip: "La page passe directement du navigateur à NATIA, sans internet. Les scripts et les images ne sont pas repris. **Déconnecter** retire le lien avec le navigateur ; supprimez aussi l'extension dans le navigateur." },
         ],
       },
       {
@@ -236,6 +273,8 @@ export const MANUAL: ManualChapter[] = [
             ["Ctrl+D", "Note du jour"],
             ["Ctrl+Alt+N", "Capture rapide (depuis n'importe où)"],
             ["Ctrl+Shift+T", "Tâches"],
+            ["Ctrl+Shift+M", "Mode réunion"],
+            ["Ctrl+Shift+G", "Graphe des liens"],
             ["Ctrl+Shift+O", "Sommaire de la note"],
             ["Ctrl+Shift+E", "Aller dans la barre latérale"],
             ["Ctrl+P", "Palette (notes et commandes)"],

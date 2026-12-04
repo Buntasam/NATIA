@@ -1,0 +1,50 @@
+{
+  "name": {
+    "message": "NATIA — Web clipper"
+  },
+  "description": {
+    "message": "Sends a page, a selection or a link to NATIA as a note. Nothing goes through the internet."
+  },
+  "actionTitle": {
+    "message": "Send to NATIA"
+  },
+  "menuPage": {
+    "message": "Send this page to NATIA"
+  },
+  "menuSelection": {
+    "message": "Send the selection to NATIA"
+  },
+  "menuLink": {
+    "message": "Send this link to NATIA"
+  },
+  "titleLabel": {
+    "message": "Note title"
+  },
+  "sendPage": {
+    "message": "Page article"
+  },
+  "sendSelection": {
+    "message": "Selected text"
+  },
+  "sendLink": {
+    "message": "Link only"
+  },
+  "sending": {
+    "message": "Sending…"
+  },
+  "sent": {
+    "message": "Added to NATIA ✓"
+  },
+  "notConnected": {
+    "message": "NATIA does not answer. In NATIA: Settings → Application → Web clipper → \"Connect to the browser\"."
+  },
+  "cannotRead": {
+    "message": "This page cannot be read (browser page or extension store)."
+  },
+  "noSelection": {
+    "message": "Select some text in the page first."
+  },
+  "privacy": {
+    "message": "If NATIA is locked, the note is created when you unlock it. Nothing goes through the internet."
+  }
+}

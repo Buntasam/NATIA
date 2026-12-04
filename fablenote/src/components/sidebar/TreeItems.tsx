@@ -56,6 +56,7 @@ export function FolderNode({
   onNoteDrop: (noteId: string, folder: string | null) => void;
   onFolderDrop: (draggedPath: string, targetFolderPath: string | null) => void;
 }) {
+  const t = useT();
   const isOpen = expanded.has(folder.path);
   const pl = depth * 12;
   const folderColor = itemColors[`folder:${folder.path}`] ?? null;
@@ -160,6 +161,8 @@ export function FolderNode({
         <button
           className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-muted hover:text-primary transition-all"
           onClick={(e) => onFolderMenu(e, { kind: "folder", path: folder.path, x: e.clientX, y: e.clientY })}
+          aria-label={t("Plus d'actions")}
+          tabIndex={-1}
         >
           <MoreHorizontal size={12} />
         </button>
@@ -167,7 +170,7 @@ export function FolderNode({
 
       {/* Children */}
       {isOpen && (
-        <div className="natia-expand">
+        <div className="natia-expand" role="group">
           {folder.children.map((child) => (
             <FolderNode
               key={child.path}

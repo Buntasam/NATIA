@@ -3,6 +3,7 @@ import * as d3 from "d3";
 import { Check, GitBranch, List, Pencil, Plus, Search, Trash2, Brain, X } from "lucide-react";
 import { useStore, MemoryNode, MemoryNodeType } from "../store";
 import { msg, tr, useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
@@ -125,6 +126,7 @@ export default function GraphPanel({ onClose }: { onClose: () => void }) {
   const { notes, folders, settings, memoryEnabled, setMemoryEnabled, memoryGraphEnabled, memoryNodes, addMemoryNode, updateMemoryNode, deleteMemoryNode } = useStore();
   const svgRef = useRef<SVGSVGElement>(null);
   const t = useT();
+  const dialogRef = useDialogFocus();
   const simRef = useRef<d3.Simulation<SimNode, SimLink> | null>(null);
   const tickleRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const tipRef = useRef<d3.Selection<HTMLDivElement, unknown, HTMLElement, unknown> | null>(null);
@@ -337,7 +339,7 @@ export default function GraphPanel({ onClose }: { onClose: () => void }) {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Graphe neuronal")} className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/40" onClick={onClose} />
       <div className="relative z-10 bg-panel border border-border rounded-xl shadow-2xl w-[860px] h-[600px] flex flex-col overflow-hidden">
 
@@ -484,7 +486,7 @@ export default function GraphPanel({ onClose }: { onClose: () => void }) {
                     <Brain size={28} className="text-muted/40" />
                     <div>
                       <p className="text-sm text-muted font-medium">{t("Aucun nœud en mémoire")}</p>
-                      <p className="text-xs text-muted/60 mt-1">{t("Ajoutez un nœud manuellement, ou activez le graphe dans les Paramètres pour dériver des nœuds de vos dossiers et tags")}</p>
+                      <p className="text-xs text-muted mt-1">{t("Ajoutez un nœud manuellement, ou activez le graphe dans les Paramètres pour dériver des nœuds de vos dossiers et tags")}</p>
                     </div>
                     <button onClick={openCreateForm} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/25 text-xs text-accent hover:bg-accent/20 transition-colors">
                       <Plus size={11} />{t("Ajouter un nœud")}
@@ -673,7 +675,7 @@ function NodeForm({
         <input type="range" min={0.1} max={1} step={0.1} value={strength}
           onChange={e => onStrength(parseFloat(e.target.value))}
           className="w-full accent-accent" />
-        <p className="text-[10px] text-muted/70 leading-relaxed">{t("Priorité de rappel à l'IA — les nœuds les plus importants sont transmis en premier")}</p>
+        <p className="text-[10px] text-muted leading-relaxed">{t("Priorité de rappel à l'IA — les nœuds les plus importants sont transmis en premier")}</p>
       </div>
 
       <button onClick={onSubmit} disabled={!label.trim()}

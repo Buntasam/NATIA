@@ -27,7 +27,7 @@ argon2 = "0.5"
 aes-gcm = { version = "0.10", features = ["aes"] }
 rand = "0.8"
 base64 = "0.22"
-zip = { version = "=2.6.1", default-features = false, features = ["deflate", "aes-crypto"] }
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs", "aes-crypto"] }
 ammonia = "~4.1.8"
 pulldown-cmark = { version = "=0.13.6", default-features = false, features = ["html"] }
 # Texte des PDF joints, pour la recherche.
@@ -37,7 +37,8 @@ tauri-plugin-dialog = "2"
 tauri-plugin-notification = "2"
 zeroize = "1"
 tauri-plugin-opener = "=2.5.5"
-tauri-plugin-updater = "=2.12.0"
+# Mises à jour en .exe / .msi : la décompression ZIP du plugin (et zip 4.x) est inutile.
+tauri-plugin-updater = { version = "=2.12.0", default-features = false, features = ["rustls-tls", "system-proxy"] }
 tauri-plugin-single-instance = "=2.4.1"
 tauri-plugin-autostart = "=2.5.1"
 tauri-plugin-global-shortcut = "=2.4.1"
@@ -47,6 +48,6 @@ default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_RemoteDesktop", "Win32_System_SystemInformation", "Win32_System_WindowsProgramming", "Win32_System_LibraryLoader", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_System_SystemInformation", "Win32_System_WindowsProgramming", "Win32_System_LibraryLoader", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
 # OCR intégré à Windows (images et PDF scannés joints) ; même version que celle de Tauri.
 windows = { version = "=0.61.3", features = ["Data_Pdf", "Foundation", "Foundation_Collections", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams", "Win32_System_Diagnostics_Debug", "Win32_System_WinRT"] }

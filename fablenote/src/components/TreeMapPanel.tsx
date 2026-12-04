@@ -2,6 +2,7 @@ import { X, Folder, FileText, Network } from "lucide-react";
 import { useStore } from "../store";
 import { NoteMetadata } from "../types";
 import { useT } from "../i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 const INDENT = 20;
 
@@ -199,6 +200,7 @@ export default function TreeMapPanel({ onClose }: { onClose: () => void }) {
   const { notes, folders, itemColors, selectNote } = useStore();
   const { root, rootNotes } = buildTree(notes, folders);
   const t = useT();
+  const dialogRef = useDialogFocus();
 
   const handleNote = async (id: string) => {
     await selectNote(id);
@@ -206,7 +208,7 @@ export default function TreeMapPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Vue d'ensemble")}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >

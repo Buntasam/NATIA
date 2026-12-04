@@ -37,7 +37,7 @@ export default function TitleBar() {
   const win = () => getCurrentWindow();
   const btn = "h-full w-11 flex items-center justify-center text-muted hover:text-primary hover:bg-hover transition-colors";
   return (
-    <div
+    <header
       data-tauri-drag-region
       className="fixed top-0 inset-x-0 z-[700] flex items-center bg-sidebar border-b border-border select-none"
       style={{ height: HEIGHT }}
@@ -72,6 +72,6 @@ export default function TitleBar() {
           <X size={15} />
         </button>
       </div>
-    </div>
+    </header>
   );
 }

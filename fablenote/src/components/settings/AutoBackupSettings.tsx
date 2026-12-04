@@ -73,6 +73,7 @@ export default function AutoBackupSettings() {
           <button
             role="switch"
             aria-checked={config.enabled}
+            aria-label={t("Sauvegarder automatiquement")}
             onClick={() => update({ enabled: !config.enabled })}
             className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${config.enabled ? "bg-accent" : "bg-border"}`}
           >

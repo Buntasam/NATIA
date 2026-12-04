@@ -1,6 +1,25 @@
 import { create } from "zustand";
 import { locale, tr } from "../i18n";
 
+// Créer un Intl.DateTimeFormat coûte cher (toLocaleString en crée un à chaque appel) : avec
+// des milliers de notes dans la liste, on garde un formateur par langue et par format.
+const formats = new Map<string, Intl.DateTimeFormat>();
+function format(kind: "weekday" | "short" | "shortYear" | "full", d: Date): string {
+  const loc = locale();
+  const key = `${loc}|${kind}`;
+  let f = formats.get(key);
+  if (!f) {
+    const opts: Intl.DateTimeFormatOptions =
+      kind === "weekday" ? { weekday: "long" }
+      : kind === "short" ? { day: "numeric", month: "short" }
+      : kind === "shortYear" ? { day: "numeric", month: "short", year: "numeric" }
+      : { dateStyle: "long", timeStyle: "short" };
+    f = new Intl.DateTimeFormat(loc, opts);
+    formats.set(key, f);
+  }
+  return f.format(d);
+}
+
 /** Date de modification lisible d'un coup d'œil : « à l'instant », « il y a 5 min »,
  *  « il y a 2 h », « hier », le jour de la semaine, puis la date. */
 export function relativeDate(iso: string, now = Date.now()): string {
@@ -16,15 +35,15 @@ export function relativeDate(iso: string, now = Date.now()): string {
   if (sameDay) return tr("il y a {n} h", { n: Math.floor(min / 60) });
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   if (d.toDateString() === yesterday.toDateString()) return tr("hier");
-  if (diff < 6 * 86_400_000) return d.toLocaleDateString(locale(), { weekday: "long" });
+  if (diff < 6 * 86_400_000) return format("weekday", d);
   const sameYear = d.getFullYear() === today.getFullYear();
-  return d.toLocaleDateString(locale(), sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  return format(sameYear ? "short" : "shortYear", d);
 }
 
 /** Date complète, pour l'infobulle. */
 export function fullDate(iso: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" });
+  return Number.isNaN(d.getTime()) ? "" : format("full", d);
 }
 
 /** Horloge partagée, avancée chaque minute : les dates relatives restent justes sans un

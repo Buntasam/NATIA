@@ -1,12 +1,20 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { msg } from "../i18n";
 
 // Dictée vocale sur ce PC (whisper.cpp, src-tauri/src/whisper.rs) : l'audio enregistré est
 // converti ici en WAV 16 kHz mono, puis transcrit par le moteur local. Rien n'est envoyé.
 
 export interface WhisperModel { id: string; name: string; size: number; installed: boolean }
 export interface WhisperStatus { engine_installed: boolean; engine_size: number; models: WhisperModel[]; recommended: string }
+
+/** Description de chaque modèle, dans les listes de choix (dictée, réunion). */
+export const MODEL_HINTS: Record<string, string> = {
+  base: msg("Rapide · qualité correcte"),
+  small: msg("Recommandé · bon en français"),
+  turbo: msg("Le plus précis · plus lent sans carte graphique"),
+};
 
 export const getWhisperStatus = () => invoke<WhisperStatus>("whisper_status");
 

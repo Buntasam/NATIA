@@ -283,7 +283,7 @@ export default function AiSettings({ form, set, setForm }: SettingsFormProps) {
             <p className="text-sm text-secondary">{t("Historique de conversation")}</p>
             <p className="text-[10px] text-muted mt-0.5">{t("Nombre de messages passés envoyés à l'IA")}</p>
           </div>
-          <select value={form.context_messages} onChange={(e) => set("context_messages", Number(e.target.value))}
+          <select value={form.context_messages} onChange={(e) => set("context_messages", Number(e.target.value))} aria-label={t("Historique de conversation")}
             className="text-xs bg-hover border border-border rounded-lg px-2 py-1.5 text-secondary focus:outline-none focus:border-accent/50">
             <option value={0}>{t("Illimité")}</option>
             <option value={10}>{t("{n} messages", { n: 10 })}</option>

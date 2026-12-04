@@ -17,8 +17,13 @@ import {
   Lightbulb,
   TriangleAlert,
   OctagonAlert,
+  Sigma,
+  Radical,
+  Workflow,
 } from "lucide-react";
 import type { CalloutType } from "../../extensions/Callout";
+import { EDIT_MATH_EVENT, type EditMathDetail } from "../../extensions/Math";
+import { DIAGRAM_LANGUAGE } from "../../extensions/CodeBlock";
 import { msg, tr, useT } from "../../i18n";
 import React from "react";
 
@@ -86,6 +91,38 @@ const SLASH_ITEMS: SlashItem[] = [
     apply: (e) => e?.chain().focus().toggleCodeBlock().run(),
   },
   {
+    id: "math", label: msg("Formule"), desc: msg("Équation LaTeX centrée"), icon: <Sigma size={14} />,
+    keywords: ["formule", "math", "equation", "latex", "katex"],
+    apply: (e) => {
+      if (!e) return;
+      e.chain().focus().insertContent({ type: "blockMath", attrs: { latex: "" } }).run();
+      // La formule insérée est juste avant le curseur : on l'ouvre pour l'écrire.
+      const pos = e.state.selection.from - 1;
+      const node = e.state.doc.nodeAt(Math.max(0, pos));
+      const at = node?.type.name === "blockMath" ? pos : e.state.selection.$from.before();
+      openMath(at, true);
+    },
+  },
+  {
+    id: "math-inline", label: msg("Formule dans le texte"), desc: msg("Ou tapez $$x^2$$"), icon: <Radical size={14} />,
+    keywords: ["formule", "math", "inline", "latex"],
+    apply: (e) => {
+      if (!e) return;
+      const pos = e.state.selection.from;
+      e.chain().focus().insertContent({ type: "inlineMath", attrs: { latex: "" } }).run();
+      openMath(pos, false);
+    },
+  },
+  {
+    id: "diagram", label: msg("Diagramme"), desc: msg("Schéma Mermaid : flux, séquence, Gantt…"), icon: <Workflow size={14} />,
+    keywords: ["diagramme", "diagram", "mermaid", "schema", "flowchart", "gantt"],
+    apply: (e) => e?.chain().focus().insertContent({
+      type: "codeBlock",
+      attrs: { language: DIAGRAM_LANGUAGE },
+      content: [{ type: "text", text: DIAGRAM_TEMPLATE }],
+    }).run(),
+  },
+  {
     id: "table", label: msg("Tableau"), desc: msg("Tableau 3×3"), icon: <TableIcon size={14} />,
     keywords: ["tableau", "table", "grid"],
     apply: (e) => {
@@ -115,6 +152,13 @@ const SLASH_ITEMS: SlashItem[] = [
     apply: (e) => e?.chain().focus().setHorizontalRule().run(),
   },
 ];
+
+/** Exemple de départ d'un diagramme : à modifier directement dans le bloc. */
+const DIAGRAM_TEMPLATE = ["flowchart LR", "  A[Idée] --> B{Validée ?}", "  B -- Oui --> C[On lance]", "  B -- Non --> A"].join("\n");
+
+function openMath(pos: number, block: boolean) {
+  setTimeout(() => window.dispatchEvent(new CustomEvent<EditMathDetail>(EDIT_MATH_EVENT, { detail: { pos, latex: "", block } })), 0);
+}
 
 export function filterSlashItems(query: string): SlashItem[] {
   if (!query) return SLASH_ITEMS;

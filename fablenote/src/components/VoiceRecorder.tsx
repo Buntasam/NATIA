@@ -3,19 +3,13 @@ import { listen } from "@tauri-apps/api/event";
 import { Check, ChevronDown, ChevronUp, Download, GripVertical, Loader2, Mic, MicOff, Pause, Play, Sparkles, X } from "lucide-react";
 import { aiStream } from "../lib/aiInvoke";
 import { aiReady } from "../lib/aiSetup";
-import { WhisperStatus, chooseModel, chosenModel, getWhisperStatus, installWhisper, transcribe, useWhisperSetup } from "../lib/whisper";
+import { MODEL_HINTS, WhisperStatus, chooseModel, chosenModel, getWhisperStatus, installWhisper, transcribe, useWhisperSetup } from "../lib/whisper";
 import { useStore } from "../store";
-import { msg, tr, trError, useLang, useT } from "../i18n";
+import { tr, trError, useLang, useT } from "../i18n";
 
 // Dictée vocale : enregistrement du micro, puis transcription sur ce PC par Whisper
 // (lib/whisper.ts). Le moteur de reconnaissance de Chrome n'existe pas dans NATIA (WebView2) :
 // il échouait toujours avec « network ».
-
-const MODEL_HINTS: Record<string, string> = {
-  base: msg("Rapide · qualité correcte"),
-  small: msg("Recommandé · bon en français"),
-  turbo: msg("Le plus précis · plus lent sans carte graphique"),
-};
 
 interface Props { onInsert: (text: string) => void; }
 
@@ -253,7 +247,7 @@ export default function VoiceRecorder({ onInsert }: Props) {
               {(isRecording || isPaused) && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isPaused ? "bg-amber-400" : "bg-red-400 animate-pulse"}`} />}
               {isTranscribing && <Loader2 size={11} className="animate-spin text-accent shrink-0" />}
               <span className="text-xs text-muted truncate">{headline}</span>
-              {(isRecording || isPaused) && <span className="text-[11px] text-muted/70 tabular-nums">{mmss(seconds)}</span>}
+              {(isRecording || isPaused) && <span className="text-[11px] text-muted tabular-nums">{mmss(seconds)}</span>}
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <button onPointerDown={(e) => e.stopPropagation()} onClick={() => setCollapsed((c) => !c)} className="p-0.5 text-muted hover:text-primary transition-colors" title={collapsed ? t("Agrandir") : t("Réduire")}>

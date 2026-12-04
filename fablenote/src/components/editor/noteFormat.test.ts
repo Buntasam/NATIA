@@ -41,4 +41,15 @@ describe("format des notes", () => {
       "📅 2026-12-01", "🔁 chaque lundi",
     ]) expect(once).toContain(keep);
   });
+
+  it("formules et diagrammes : gardés, avec leur texte pour la recherche", () => {
+    const html = '<p>Aire <span data-type="inline-math" data-latex="\\pi r^2">\\pi r^2</span></p>'
+      + '<div data-type="block-math" data-latex="a &lt; b">a &lt; b</div>'
+      + '<pre><code class="language-mermaid">flowchart LR\n  A --&gt; B</code></pre>';
+    const once = roundTrip(html);
+    expect(roundTrip(once)).toBe(once);
+    expect(once).toContain('<span data-latex="\\pi r^2" data-type="inline-math">\\pi r^2</span>');
+    expect(once).toContain('<div data-latex="a < b" data-type="block-math">a &lt; b</div>');
+    expect(once).toContain('<code class="language-mermaid">flowchart LR\n  A --&gt; B</code>');
+  });
 });

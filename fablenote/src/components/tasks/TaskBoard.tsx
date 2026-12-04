@@ -155,7 +155,7 @@ export function TaskBoard({ tasks, onToggle, onDrop, onOpen, dueLabel }: {
                   <p className="text-[10px] text-muted text-center py-1">{t("… et {n} autres", { n: items.length - shown.length })}</p>
                 )}
                 {items.length === 0 && canDrop && (
-                  <p className="text-[10px] text-muted/70 text-center py-3">{t("Glissez une tâche ici")}</p>
+                  <p className="text-[10px] text-muted text-center py-3">{t("Glissez une tâche ici")}</p>
                 )}
               </div>
             </section>

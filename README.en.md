@@ -53,6 +53,8 @@ The installer is not code-signed, so Windows SmartScreen shows "Windows protecte
 - **Links between notes** with `[[Title]]`. The notes that link to the open note are listed as backlinks.
 - **Outline** of the note (`Ctrl+Shift+O`) and **find / replace** (`Ctrl+F`, `Ctrl+H`).
 - **Voice dictation**, transcribed on your PC by Whisper, offline.
+- **Meeting mode** (`Ctrl+Shift+M`): the meeting is transcribed live on your PC, then the AI writes the minutes (summary, decisions, tasks with due dates).
+- **LaTeX formulas** (`$$x^2$$`) and **Mermaid diagrams** (flowchart, sequence, Gantt…), editable in the note.
 - **Autosave** and **version history** with compare and restore (`Ctrl+Shift+H`).
 
 ### Organizing
@@ -66,6 +68,8 @@ The installer is not code-signed, so Windows SmartScreen shows "Windows protecte
 - **Daily note** (`Ctrl+D`), **calendar**, **reminders** and note **templates**.
 - **Quick capture** from any application (`Ctrl+Alt+N`).
 - **Related notes**: notes about the same topic, even without a link. NATIA also **suggests tags**.
+- **Link graph** (`Ctrl+Shift+G`) of all your notes, or around the open note.
+- **Web clipper**: an extension for Chrome and Edge sends a page, a selection or a link to NATIA, without going through the internet.
 - **Multi-select** in the sidebar (`Ctrl+click`, `Shift+click`), fully usable from the keyboard (`Ctrl+Shift+E`).
 
 ### Finding
@@ -112,6 +116,8 @@ The installer is not code-signed, so Windows SmartScreen shows "Windows protecte
 | `Ctrl+D` | Daily note |
 | `Ctrl+Alt+N` | Quick capture, from anywhere |
 | `Ctrl+Shift+T` | Tasks |
+| `Ctrl+Shift+M` | Meeting mode |
+| `Ctrl+Shift+G` | Link graph |
 | `Ctrl+Shift+A` | AI panel |
 | `Ctrl+Shift+O` | Note outline |
 | `Ctrl+Shift+H` | Version history |

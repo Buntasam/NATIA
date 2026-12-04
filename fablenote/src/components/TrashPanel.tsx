@@ -5,6 +5,7 @@ import { useStore } from "../store";
 import { TrashItem } from "../types";
 import { locale, useT } from "../i18n";
 import { Skeleton } from "./Motion";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 function fmtDate(iso: string) {
   try {
@@ -19,6 +20,7 @@ export default function TrashPanel() {
   const { toggleTrash, getTrash, restoreFromTrash, emptyTrash, permanentDeleteItem } = useStore();
   const [items, setItems] = useState<TrashItem[]>([]);
   const t = useT();
+  const dialogRef = useDialogFocus();
   const [loading, setLoading] = useState(true);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -60,7 +62,7 @@ export default function TrashPanel() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Corbeille")} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-panel border border-border rounded-xl w-[520px] max-h-[80vh] overflow-hidden flex flex-col shadow-2xl">
 
         {/* Header */}

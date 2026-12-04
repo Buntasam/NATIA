@@ -428,6 +428,48 @@ pub async fn get_all_tasks(state: State<'_, AppState>) -> Result<Vec<TaskItem>, 
     Ok(tasks)
 }
 
+/// Identifiants des notes liées par `[[…]]` dans ce HTML (attribut `data-note-id`), sans doublon.
+pub(crate) fn linked_ids(html: &str) -> Vec<String> {
+    const ATTR: &str = "data-note-id=\"";
+    let mut out: Vec<String> = Vec::new();
+    let mut rest = html;
+    while let Some(i) = rest.find(ATTR) {
+        rest = &rest[i + ATTR.len()..];
+        let Some(end) = rest.find('"') else { break };
+        let id = &rest[..end];
+        if !id.is_empty() && id.len() <= 64 && !out.iter().any(|x| x == id) {
+            out.push(id.to_string());
+        }
+        rest = &rest[end..];
+    }
+    out
+}
+
+/// Liens entre notes, pour la vue graphe : (note qui contient le lien, note visée).
+#[tauri::command]
+pub async fn get_note_links(state: State<'_, AppState>) -> Result<Vec<(String, String)>, String> {
+    crate::require_unlocked(&state)?;
+    let key = state.enc_key.lock().map_err(|e| e.to_string())?.clone();
+    let ids: Vec<String> = {
+        let db = state.db.lock().map_err(|e| e.to_string())?;
+        let mut stmt = db.prepare("SELECT id FROM notes WHERE deleted_at IS NULL").map_err(|e| e.to_string())?;
+        let mapped = stmt.query_map([], |r| r.get(0)).map_err(|e| e.to_string())?;
+        let collected: SqlResult<Vec<String>> = mapped.collect();
+        collected.map_err(|e| e.to_string())?
+    };
+    let alive: std::collections::HashSet<&str> = ids.iter().map(String::as_str).collect();
+    let mut links = Vec::new();
+    for id in &ids {
+        let raw = std::fs::read_to_string(state.notes_dir.join(format!("{id}.html"))).unwrap_or_default();
+        if !raw.contains("data-note-id") && !raw.starts_with(crate::crypto::ENC_PREFIX) { continue; }
+        for target in linked_ids(&maybe_dec(&key, &raw)) {
+            // Lien vers une note supprimée ou vers elle-même : ignoré.
+            if target != *id && alive.contains(target.as_str()) { links.push((id.clone(), target)); }
+        }
+    }
+    Ok(links)
+}
+
 /// Passage de `plain` d'au plus `EXCERPT_CHARS` caractères autour de la position `at`.
 fn excerpt_at(plain: &str, at: usize) -> String {
     let total = plain.chars().count();
@@ -621,6 +663,16 @@ pub async fn related_notes(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn note_links_are_read_from_wikilinks() {
+        let html = r#"<p>Voir <span data-type="wikilink" data-note-id="a1" data-note-title="A">[[A]]</span> et
+            <span data-type="wikilink" data-note-id="b2">[[B]]</span>, encore <span data-note-id="a1">[[A]]</span>
+            <span data-note-id="">vide</span></p>"#;
+        assert_eq!(super::linked_ids(html), vec!["a1".to_string(), "b2".to_string()]);
+        assert!(super::linked_ids("<p>rien</p>").is_empty());
+    }
+
     use super::*;
 
     #[test]

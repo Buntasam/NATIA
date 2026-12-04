@@ -1,4 +1,5 @@
 import React from "react";
+import { invoke } from "@tauri-apps/api/core";
 import ReactDOM from "react-dom/client";
 import "./debug/logger"; // installe les intercepteurs console + window.onerror dès le boot
 import App from "./App";
@@ -48,3 +49,17 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </ErrorBoundary>
   </React.StrictMode>
 );
+
+// La fenêtre principale est créée cachée : elle apparaît une fois le premier écran peint
+// (logo de démarrage aux couleurs du thème), sans flash d'une page vide.
+if (window.location.hash !== "#capture") {
+  let revealed = false;
+  const reveal = () => {
+    if (revealed) return;
+    revealed = true;
+    invoke("reveal_main_window").catch(() => {});
+  };
+  requestAnimationFrame(() => requestAnimationFrame(reveal));
+  // Une fenêtre cachée peut suspendre ses images : on n'attend pas indéfiniment.
+  setTimeout(reveal, 200);
+}

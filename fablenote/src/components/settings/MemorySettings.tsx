@@ -25,6 +25,7 @@ export default function MemorySettings() {
           <button
             role="switch"
             aria-checked={memoryEnabled}
+            aria-label={t("Mémoire persistante")}
             onClick={() => setMemoryEnabled(!memoryEnabled)}
             className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${memoryEnabled ? "bg-accent" : "bg-border"}`}
           >
@@ -42,6 +43,7 @@ export default function MemorySettings() {
               <button
                 role="switch"
                 aria-checked={memoryGraphEnabled}
+                aria-label={t("Graphe neuronal")}
                 onClick={() => setMemoryGraphEnabled(!memoryGraphEnabled)}
                 className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${memoryGraphEnabled ? "bg-accent" : "bg-border"}`}
               >

@@ -6,6 +6,7 @@ import { useStore } from "../store";
 import { useLocale, useT } from "../i18n";
 import { TaskItem, getAllTasks } from "../lib/tasks";
 import { dueOf, withoutDue } from "../lib/taskDates";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -41,6 +42,7 @@ interface Props {
 export default function CalendarPanel({ onClose }: Props) {
   const { notes, selectNote, activeNote, createNote, updateNote } = useStore();
   const t = useT();
+  const dialogRef = useDialogFocus();
   const loc = useLocale();
   const today = new Date();
   const [view, setView] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -112,7 +114,7 @@ export default function CalendarPanel({ onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Calendrier")} className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-black/30" onClick={onClose} />
       <div className="relative z-10 bg-panel border border-border rounded-xl shadow-2xl w-[480px] max-h-[80vh] flex flex-col overflow-hidden">
 

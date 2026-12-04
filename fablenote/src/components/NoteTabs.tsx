@@ -8,7 +8,8 @@ const TAB_MIME = "application/x-natia-tab";
 
 /**
  * Onglets des notes ouvertes, au-dessus de l'éditeur. Clic du milieu ou × pour fermer,
- * glisser pour réordonner ; Ctrl+Tab, Ctrl+W et Ctrl+1…9 au clavier (Layout.tsx).
+ * glisser pour réordonner ; Ctrl+Tab, Ctrl+W et Ctrl+1…9 au clavier (Layout.tsx), et sur un
+ * onglet : flèches, Début, Fin, Suppr.
  */
 export default function NoteTabs() {
   const t = useT();
@@ -39,6 +40,7 @@ export default function NoteTabs() {
             key={id}
             role="tab"
             aria-selected={active}
+            aria-keyshortcuts="Delete"
             tabIndex={active ? 0 : -1}
             draggable
             onDragStart={(e) => { e.dataTransfer.setData(TAB_MIME, id); e.dataTransfer.effectAllowed = "move"; }}
@@ -50,6 +52,18 @@ export default function NoteTabs() {
               if (dragged) { e.preventDefault(); moveTab(dragged, i); }
             }}
             onClick={() => { if (!active) selectNote(id); }}
+            onKeyDown={(e) => {
+              // Clavier : flèches, Début et Fin passent d'un onglet à l'autre ; Suppr ferme.
+              const go = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1
+                : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+              if (go !== null) {
+                e.preventDefault();
+                const next = tabs[(go + tabs.length) % tabs.length];
+                selectNote(next);
+                requestAnimationFrame(() => document.querySelector<HTMLElement>(`[role="tab"][data-tab-id="${next}"]`)?.focus());
+              } else if (e.key === "Delete") { e.preventDefault(); closeTab(id); }
+            }}
+            data-tab-id={id}
             onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } }}
             title={note.folder ? `${note.folder} / ${note.title}` : note.title}
             // Largeur minimale : les titres restent lisibles ; au-delà, la barre défile.
@@ -61,13 +75,16 @@ export default function NoteTabs() {
           >
             <FileText size={11} className={`shrink-0 ${active ? "" : "opacity-70"}`} style={color ? { color } : undefined} />
             <span className="truncate flex-1">{note.title || t("Sans titre")}</span>
-            <button
+            {/* Pour la souris seulement : au clavier et au lecteur d'écran, l'onglet se ferme avec
+                Suppr (ou Ctrl+W) ; un bouton dans un onglet serait un contrôle dans un contrôle. */}
+            <span
+              aria-hidden
               onClick={(e) => { e.stopPropagation(); closeTab(id); }}
-              aria-label={t("Fermer l'onglet {title}", { title: note.title || t("Sans titre") })}
+              title={t("Fermer l'onglet {title}", { title: note.title || t("Sans titre") })}
               className={`shrink-0 p-0.5 rounded hover:bg-hover hover:text-primary ${active ? "opacity-70" : "opacity-0 group-hover:opacity-70"}`}
             >
               <X size={11} />
-            </button>
+            </span>
           </div>
         );
       })}

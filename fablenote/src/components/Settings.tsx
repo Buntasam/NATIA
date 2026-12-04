@@ -15,6 +15,7 @@ import ManualSettings from "./settings/ManualSettings";
 import LegalSettings from "./settings/LegalSettings";
 import { msg, useT } from "../i18n";
 import { localizePrompts, usePromptLang } from "../i18n/prompts";
+import { useDialogFocus } from "../lib/useDialogFocus";
 
 // ─── Catégories de la navigation latérale ─────────────────────────────────────
 
@@ -27,7 +28,7 @@ const NAV: { key: SettingsCat; label: string; desc: string; icon: React.ReactNod
   { key: "memory",     label: msg("Mémoire IA"),                desc: msg("Mémoire persistante et graphe neuronal"),               icon: <BrainCircuit size={14} />, keywords: msg("memoire graphe noeud neuronal collecte") },
   { key: "security",   label: msg("Sécurité"),                  desc: msg("Mot de passe, chiffrement, verrouillage automatique"),  icon: <Shield size={14} />,       keywords: msg("securite mot de passe pin verrouillage chiffrement aes argon lock recuperation") },
   { key: "data",       label: msg("Données"),                   desc: msg("Export, sauvegarde automatique, synchronisation, import, désinstallation"),          icon: <Database size={14} />,     keywords: msg("export zip sauvegarde donnees dossier desinstaller backup archive import synchronisation sync onedrive dropbox obsidian notion restaurer") },
-  { key: "app",        label: msg("Application"),               desc: msg("Démarrage, mises à jour, outils de développement"),     icon: <Wrench size={14} />,       keywords: msg("guide demarrage bienvenue debogage debug developpement mise a jour fermeture windows") },
+  { key: "app",        label: msg("Application"),               desc: msg("Démarrage, mises à jour, outils de développement"),     icon: <Wrench size={14} />,       keywords: msg("guide demarrage bienvenue debogage debug developpement mise a jour fermeture windows capture web extension navigateur chrome edge clipper page") },
   { key: "legal",      label: msg("Confidentialité"),           desc: msg("Conditions d'utilisation, politique de confidentialité, RGPD"), icon: <FileText size={14} />, keywords: msg("rgpd gdpr confidentialite vie privee conditions utilisation cgu cnil droits donnees personnelles licence") },
   { key: "manual",     label: msg("Manuel"),                    desc: msg("Guide d'utilisation : installer une IA, utiliser l'app, sécurité, sauvegardes"), icon: <BookOpen size={14} />, keywords: msg("manuel aide guide tutoriel installation ollama api cle claude cli node modele utilisation raccourcis sauvegarde recuperation") },
 ];
@@ -37,6 +38,7 @@ const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-�
 export default function Settings() {
   const { settings, saveSettings, toggleSettings } = useStore();
   const t = useT();
+  const dialogRef = useDialogFocus();
   const [form, setForm] = useState<SettingsType>({ ...settings });
 
   // Langue des prompts changée : le formulaire ouvert suit, comme les réglages du store.
@@ -101,7 +103,7 @@ export default function Settings() {
 
   // ── Layout : navigation latérale + contenu + footer ─────────────────────────
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("Paramètres")} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className="bg-panel border border-border rounded-xl w-[880px] max-w-[95vw] h-[85vh] max-h-[720px] overflow-hidden flex flex-col shadow-2xl">
 
         {/* Header */}
@@ -212,7 +214,7 @@ export default function Settings() {
             </>
           ) : (
             <>
-              <span className={`flex-1 text-xs transition-colors ${dirty ? "text-amber-700 dark:text-amber-300" : "text-muted/50"}`}>
+              <span className={`flex-1 text-xs transition-colors ${dirty ? "text-amber-700 dark:text-amber-300" : "text-muted"}`}>
                 {dirty ? `● ${t("Modifications non sauvegardées")}` : t("Aucune modification en attente")}
               </span>
               <button

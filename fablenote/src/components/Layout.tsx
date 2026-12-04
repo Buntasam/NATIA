@@ -16,11 +16,14 @@ import SplitPane from "./SplitPane";
 import NoteTabs from "./NoteTabs";
 import WhatsNew from "./WhatsNew";
 import TaskDueDaemon from "./TaskDueDaemon";
+import WebClipDaemon from "./WebClipDaemon";
 import UndoDeleteToast from "./UndoDeleteToast";
 import { openDailyNote } from "../lib/dailyNote";
 import CommandPalette from "./CommandPalette";
 import { setFocusFullscreen } from "../lib/focus";
 import { focusSidebar } from "./sidebar/keyboard";
+import { meetingBusy, openMeetingPanel } from "../lib/meeting";
+import { openLinkGraph, useLinkGraph } from "../lib/linkGraph";
 // Chargés à l'ouverture : ces panneaux (et d3 / diff) ne pèsent plus sur le démarrage.
 // Chargés à la première ouverture : le panneau IA, la conversation et leurs dépendances (diff…).
 const AiPanel = lazy(() => import("./AiPanel"));
@@ -33,8 +36,11 @@ const AttachmentsPanel = lazy(() => import("./AttachmentsPanel"));
 const VersionTree = lazy(() => import("./VersionTree"));
 const TasksPanel = lazy(() => import("./TasksPanel"));
 const ConflictsPanel = lazy(() => import("./ConflictsPanel"));
+const MeetingPanel = lazy(() => import("./MeetingPanel"));
+const LinkGraph = lazy(() => import("./LinkGraph"));
 
 export default function Layout() {
+  const t = useT();
   const {
     showAiPanel, showVersionPanel, showSettings, showTrash, showAttachments, showTasks, showConflicts,
     createNote, toggleSettings, toggleAiPanel, toggleVersionPanel,
@@ -49,7 +55,8 @@ export default function Layout() {
     if (!minutes || isLocked) return;
     const ms = minutes * 60 * 1000;
     let timer: ReturnType<typeof setTimeout>;
-    const reset = () => { clearTimeout(timer); timer = setTimeout(() => { lockSafely(); }, ms); };
+    // Pendant une réunion, personne ne touche au PC : pas de verrouillage pour inactivité.
+    const reset = () => { clearTimeout(timer); timer = setTimeout(() => { if (meetingBusy()) reset(); else lockSafely(); }, ms); };
     window.addEventListener("mousemove", reset, { passive: true });
     window.addEventListener("keydown", reset, { passive: true });
     window.addEventListener("pointerdown", reset, { passive: true });
@@ -76,6 +83,7 @@ export default function Layout() {
     return () => { window.removeEventListener("dragover", block); window.removeEventListener("drop", block); };
   }, []);
 
+  const showLinkGraph = useLinkGraph((s) => s.open);
   const [convOpen, setConvOpen] = useState(false);
   /** Palette ouverte (avec son texte de départ), ou null. */
   const [quickOpen, setQuickOpen] = useState<string | null>(null);
@@ -112,6 +120,10 @@ export default function Layout() {
       if (ctrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === "t") { e.preventDefault(); useStore.getState().toggleTasks(); return; }
       // Ctrl+Shift+E : aller dans la barre latérale (puis flèches, Entrée, Suppr).
       if (ctrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === "e") { e.preventDefault(); focusSidebar(); return; }
+      // Ctrl+Shift+M : mode réunion
+      if (ctrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === "m") { e.preventDefault(); openMeetingPanel(); return; }
+      // Ctrl+Shift+G : graphe des liens entre notes
+      if (ctrl && e.shiftKey && !e.altKey && e.key.toLowerCase() === "g") { e.preventDefault(); openLinkGraph(); return; }
 
       // F11 : mode focus en plein écran
       if (e.key === "F11") { e.preventDefault(); toggleFocusMode(); return; }
@@ -204,6 +216,7 @@ export default function Layout() {
 
         {showAiPanel && !convOpen && (
           <aside
+            aria-label={t("Assistant IA")}
             className="natia-from-right relative shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel"
             style={{ width: aiPanelWidth }}
           >
@@ -228,7 +241,7 @@ export default function Layout() {
         )}
 
         {showVersionPanel && (
-          <aside className="natia-from-right w-72 shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel">
+          <aside aria-label={t("Historique des versions")} className="natia-from-right w-72 shrink-0 border-l border-border overflow-hidden flex flex-col bg-panel">
             <Suspense fallback={null}><VersionTree /></Suspense>
           </aside>
         )}
@@ -241,6 +254,8 @@ export default function Layout() {
         {showTasks && <TasksPanel />}
         {showConflicts && <ConflictsPanel />}
         {shortcutsOpen && <ShortcutsOverlay onClose={() => setShortcutsOpen(false)} />}
+        <MeetingPanel />
+        {showLinkGraph && <LinkGraph />}
       </Suspense>
       <D20Roller />
       <ReminderDaemon />
@@ -249,6 +264,7 @@ export default function Layout() {
       <SyncDaemon />
       <WhatsNew />
       <TaskDueDaemon />
+      <WebClipDaemon />
       <UndoDeleteToast />
 
 
