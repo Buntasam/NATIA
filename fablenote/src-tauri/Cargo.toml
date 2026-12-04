@@ -28,7 +28,7 @@ aes-gcm = { version = "0.10", features = ["aes"] }
 rand = "0.8"
 base64 = "0.22"
 zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs", "aes-crypto"] }
-ammonia = "~4.1.8"
+ammonia = "~4.2.5"
 pulldown-cmark = { version = "=0.13.6", default-features = false, features = ["html"] }
 # Texte des PDF joints, pour la recherche.
 pdf-extract = "=0.12.1"
@@ -36,11 +36,11 @@ keyring = { version = "3", features = ["windows-native", "apple-native"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-notification = "2"
 zeroize = "1"
-tauri-plugin-opener = "=2.5.5"
+tauri-plugin-opener = "=2.7.3"
 # Mises à jour en .exe / .msi : la décompression ZIP du plugin (et zip 4.x) est inutile.
-tauri-plugin-updater = { version = "=2.12.0", default-features = false, features = ["rustls-tls", "system-proxy"] }
-tauri-plugin-single-instance = "=2.4.1"
-tauri-plugin-autostart = "=2.5.1"
+tauri-plugin-updater = { version = "=2.14.1", default-features = false, features = ["rustls-tls", "system-proxy"] }
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-autostart = "=2.7.0"
 tauri-plugin-global-shortcut = "=2.4.1"
 
 [features]
